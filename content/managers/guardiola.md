@@ -39,7 +39,7 @@ The hardest part of breaking down a compact defence is getting the ball between 
 
 The final third is where positional play pays off. Guardiola’s wingers stay very wide, often with their boots on the touchline, and that is deliberate. A winger that wide forces the opposition full-back to choose: stay inside and leave the winger free, or go out to him and open a gap between himself and his centre-back. Guardiola calls it making the pitch as big as possible.
 
-City then *overload to isolate*. They crowd one side with four or five players, drawing the defence across, and then switch the ball quickly to the winger on the other side, who is now one against one. Leroy Sané, Raheem Sterling and later Jérémy Doku were all used this way.
+City then [[overload-to-isolate|overload to isolate]]. They crowd one side with four or five players, drawing the defence across, and then switch the ball quickly to the winger on the other side, who is now one against one. Leroy Sané, Raheem Sterling and later Jérémy Doku were all used this way.
 
 The signature chance is the **cut-back**. An 8 runs from the half-space into the channel between full-back and centre-back, reaches the byline, and pulls the ball back to the edge of the six-yard box or the penalty spot, where a runner arrives facing the goal. Defenders are running towards their own goal and cannot see the man behind them. It became the most recognisable chance of Guardiola’s City.
 
@@ -51,7 +51,7 @@ The 15-pass idea is the clearest example. Perarnau quotes him: “If there isn�
 
 Behind the counter-press sits a careful [[rest-defence|rest defence]]: the players who stay back while the team attacks, positioned to stop the counter before it starts. In 2022–23 that meant two or three centre-backs plus Rodri. When the counter-press fails, City often commit a small, early foul in the middle of the pitch, the “tactical foul”, to stop the break before it reaches their back line. Fernandinho and then Rodri were masters of it.
 
-When the opponent does get settled possession, City usually press high, man to man near the ball, aiming to force a long ball they can win. Against stronger opponents in recent seasons they have also been willing to sit in a compact 4-4-2 for spells and wait.
+When the opponent does get settled possession, City usually press high, man to man near the ball, aiming to force a long ball they can win. Against stronger opponents in recent seasons they have also been willing to sit in a compact [[low-block|mid-block]] 4-4-2 for spells and wait.
 
 ## The roles
 

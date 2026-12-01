@@ -166,7 +166,7 @@ function boot(D, A) {
   });
   /* ---------- long-form reading ---------- */
   let deepObs = null;
-  const CATS = ['With the ball', 'Without the ball', 'Transitions', 'Roles'];
+  const CATS = ['With the ball', 'Without the ball', 'Transitions', 'Roles', 'Set pieces'];
   function renderDeep(m) {
     const art = A.M[m.id], el = $('deep');
     if (!art) { el.hidden = true; el.innerHTML = ''; return; }

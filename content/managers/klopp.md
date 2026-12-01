@@ -56,11 +56,11 @@ The result was asymmetric. Robertson usually overlapped higher and earlier; Alex
 
 ## The back line
 
-Pressing high only works if the space behind the press is protected. Liverpool defended with a high line and an aggressive offside trap, led by Virgil van Dijk, who arrived in January 2018. His pace and reading of the game let the line stay up; Alisson, who arrived that summer, swept behind it and started attacks with long, accurate passes. Those two signings turned a thrilling but fragile team into champions.
+Pressing high only works if the space behind the press is protected. Liverpool defended with a [[high-line|high line and an aggressive offside trap]], led by Virgil van Dijk, who arrived in January 2018. His pace and reading of the game let the line stay up; Alisson, who arrived that summer, swept behind it and started attacks with long, accurate passes. Those two signings turned a thrilling but fragile team into champions.
 
 ## Set pieces and details
 
-Klopp’s staff looked for gains in small places. In 2018 Liverpool hired **Thomas Grønnemark**, a Danish throw-in specialist, to teach players to keep the ball from throws and use them to start attacks. Alexander-Arnold’s delivery from corners and free kicks became a major source of goals, and Van Dijk, Joël Matip and Joe Gomez gave Liverpool a strong aerial threat.
+Klopp’s staff looked for gains in small places, including [[set-pieces|set pieces]]. In 2018 Liverpool hired **Thomas Grønnemark**, a Danish throw-in specialist, to teach players to keep the ball from throws and use them to start attacks. Alexander-Arnold’s delivery from corners and free kicks became a major source of goals, and Van Dijk, Joël Matip and Joe Gomez gave Liverpool a strong aerial threat.
 
 ## How it changed
 
