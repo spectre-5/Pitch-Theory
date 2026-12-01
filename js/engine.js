@@ -1,0 +1,202 @@
+import { reduce, clamp, dist, cp, f2, P, MV, toward, rnd, eIO, eOut } from './util.js';
+
+/* ======================= ENGINE ======================= */
+export function shiftAll(base, ref, b, k, gk) {
+  const dx = (b.x - ref.x) * k.x, dy = (b.y - ref.y) * k.y;
+  return base.map((p, i) => i === 0 && gk ? { x: clamp(p.x + dx * 0.5, 1.5, 103.5), y: clamp(p.y + dy * 0.3, 26, 42) } : { x: clamp(p.x + dx, 1.5, 103.5), y: clamp(p.y + dy, 2, 66) });
+}
+/* Defending side: never deeper than its six-yard line (the block squeezes instead), outfield never behind the keeper,
+   keeper between 1 m and ~22 m off his line depending on the ball and his back line. */
+export function holdLine(d, b, goalX) {
+  const s = goalX > 50 ? 1 : -1, capS = goalX > 50 ? 98.6 : -6.4;
+  const xs = d.slice(1).map(p => p.x * s), deep = Math.max(...xs), front = Math.min(...xs);
+  if (deep > capS) {
+    const k = front < capS - 6 ? (capS - front) / Math.max(1, deep - front) : 0.35;
+    d = d.map((p, i) => { if (!i) return p; let x = front + (p.x * s - front) * k; if (front >= capS - 6) x = Math.min(p.x * s, capS); return { x: Math.min(x, capS) * s, y: p.y }; });
+  }
+  const back = s > 0 ? 105 - Math.max(...d.slice(1).map(p => p.x)) : Math.min(...d.slice(1).map(p => p.x));
+  const off = clamp(Math.max(1 + dist(b, { x: goalX, y: 34 }) * 0.1, back - 30), 1.2, 22);
+  d[0] = { x: goalX - s * off, y: clamp(34 + (b.y - 34) * 0.25, 29, 39) };
+  return d;
+}
+/* the pressing player steps to the ball goal-side, but never onto or behind the goal line, and nobody presses a shot */
+export function pressBall(def, b, goalX, reach, skip) {
+  if (Math.abs(b.x - goalX) < 5) return -1;
+  let pi = -1, pd = Infinity;
+  def.forEach((p, i) => { if (!i || (skip && skip[i])) return; const d = dist(p, b); if (d < pd) { pd = d; pi = i; } });
+  if (pd >= reach) return -1;
+  const t = toward(b, { x: goalX, y: 34 }, 1.9), lim = goalX > 50 ? 103 : 2;
+  def[pi] = { x: goalX > 50 ? Math.min(t.x, lim) : Math.max(t.x, lim), y: t.y };
+  return pi;
+}
+export function curveCtl(a, z, ball, strong) {
+  const L = dist(a, z); if (L < 1) return null;
+  const mx = (a.x + z.x) / 2, my = (a.y + z.y) / 2, px = -(z.y - a.y) / L, py = (z.x - a.x) / L;
+  const s = (px * (ball.x - mx) + py * (ball.y - my)) >= 0 ? 1 : -1, bend = strong ? Math.min(3.2, L * 0.16) : Math.min(1.6, L * 0.08);
+  return { x: mx + px * bend * s, y: my + py * bend * s };
+}
+export const bez = (a, c, z, u) => c ? { x: (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * c.x + u * u * z.x, y: (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * c.y + u * u * z.y } : { x: a.x + (z.x - a.x) * u, y: a.y + (z.y - a.y) * u };
+export const curvePts = (a, c, z, n = 14) => Array.from({ length: n + 1 }, (_, k) => bez(a, c, z, k / n));
+export function hull(pts) {
+  if (pts.length < 3) return pts;
+  const p = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y), cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  lo.pop(); up.pop(); return lo.concat(up);
+}
+/* The side with the ball moves up with it: every authored position is "where he stands for the ball at that moment",
+   and as the ball moves on, players behind it follow (about 40% of the ball's progress), players ahead of it move less,
+   and nobody is left more than ~44 m behind the ball. The keeper follows his back line. */
+export function possessionShape(carry, anchors, b, dir) {
+  return carry.map((p, i) => {
+    const an = anchors[i]; if (!an) return { ...p };
+    const behind = dir > 0 ? p.x < an.x : p.x > an.x;
+    let x = p.x + (b.x - an.x) * (behind ? 0.4 : 0.15), y = p.y + (b.y - an.y) * 0.15;
+    if (i) { x = dir > 0 ? Math.max(x, b.x - 44) : Math.min(x, b.x + 44); }
+    return { x: clamp(x, 1.5, 103.5), y: clamp(y, 1.5, 66.5) };
+  }).map((p, i, arr) => {
+    if (i) return p;
+    const line = dir > 0 ? Math.min(...arr.slice(1).map(q => q.x)) : Math.max(...arr.slice(1).map(q => q.x));
+    return dir > 0 ? { x: clamp(Math.max(carry[0].x, line - 28), 3, 34), y: p.y } : { x: clamp(Math.min(carry[0].x, line + 28), 71, 102), y: p.y };
+  });
+}
+export function simulate(seq, defend) {
+  const att = seq.side === 'att', dir = att ? 1 : -1, k = seq.k ? { x: seq.k[0], y: seq.k[1] } : { x: 0.35, y: 0.45 };
+  const teamBase = P(seq.base), oppBase = P(seq.opp);
+  const carry = att ? cp(teamBase) : cp(oppBase), anchors = carry.map(() => null);
+  const over = {}; let ref = null, prev = null; const out = [];
+  seq.steps.forEach((st, si) => {
+    const mvA = MV(att ? st.mv : st.om), mvD = MV(att ? st.om : st.mv);
+    for (const i in mvA) { carry[i] = mvA[i]; anchors[i] = null; }
+    Object.assign(over, mvD);
+    let b;
+    if (typeof st.b === 'number') {
+      const prevBall = prev ? prev.ball : null;
+      const hp = anchors[st.b] && prevBall ? possessionShape(carry, anchors, prevBall, dir)[st.b] : carry[st.b];
+      b = { x: clamp(hp.x + (att ? 1.2 : -1.2), 0.5, 104.5), y: hp.y + 0.4 };
+    } else b = { x: st.b[0], y: st.b[1] };
+    anchors.forEach((a, i) => { if (!a) anchors[i] = { ...b }; });
+    if (!ref) ref = { ...b };
+    const mine = possessionShape(carry, anchors, b, dir);
+    if (typeof st.b === 'number') mine[st.b] = { x: b.x - (att ? 1.2 : -1.2), y: b.y - 0.4 };
+    let def;
+    if (defend) def = defend(cp(mine), b, si);
+    else {
+      def = holdLine(shiftAll(att ? oppBase : teamBase, ref, b, att ? { x: 0.35, y: 0.45 } : k, true), b, att ? 105 : 0);
+      for (const i in over) def[i] = { ...over[i] };
+      if (!Object.values(over).some(p => dist(p, b) < 5)) pressBall(def, b, att ? 105 : 0, seq.press || 18, over);
+    }
+    separate(mine, def, b);
+    const team = att ? mine : def, opp = att ? def : mine;
+    const arrows = [], mvT = MV(st.mv), mvO = defend ? {} : MV(st.om);
+    if (prev) {
+      if (dist(prev.ball, b) > 6) arrows.push({ kind: 'pass', a: { ...prev.ball }, z: { ...b }, c: dist(prev.ball, b) > 28 ? curveCtl(prev.ball, b, { x: 52, y: 34 }, false) : null });
+      for (const i in mvT) { const a = prev.team[i], z = team[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'run' : 'press', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, true) }); }
+      for (const i in mvO) { const a = prev.opp[i], z = opp[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'press' : 'orun', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, false) }); }
+    }
+    out.push({ team, opp, ball: b, side: seq.side, arrows, vac: (st.vac || []).filter(() => prev).map(i => ({ ...prev.team[i] })), zones: st.zone || [], spot: st.spot || [], float: st.float || [], rest: st.rest || seq.rest || [], cap: st.cap || '', beat: st.beat || '', movers: new Set(Object.keys(mvT).map(Number)), omovers: new Set(Object.keys(mvO).map(Number)) });
+    prev = out[out.length - 1];
+  });
+  return out;
+}
+
+export function Motion() {
+  const S = { team: null, opp: null, ball: { x: 52.5, y: 34 }, tw: null, holder: null, loft: 0, inFlight: false, p: 9, passAt: 0, T: 1 };
+  const findHolder = (T, O, B) => { let best = null, bd = 3; T.forEach((p, i) => { const d = dist(p, B); if (d < bd) { bd = d; best = { i, opp: false }; } }); if (O) O.forEach((p, i) => { const d = dist(p, B); if (d < bd) { bd = d; best = { i, opp: true }; } }); return best; };
+  S.go = (st, o = {}) => {
+    const toT = cp(st.team), toO = st.opp ? cp(st.opp) : null, B = st.ball;
+    if (!S.team || o.snap || reduce) { S.tw = null; S.team = toT; S.opp = toO; S.ball = { ...B }; S.loft = 0; S.inFlight = false; S.p = 9; S.passAt = 0; S.T = 1; S.holder = findHolder(toT, toO, B); o.done && o.done(); return; }
+    if (toO && !S.opp) S.opp = cp(toO);
+    if (!toO) S.opp = null;
+    const mv = o.movers || new Set(), om = o.omovers || new Set(), T = (o.dur || 1700) * (o.slow || 1);
+    const plan = (from, to, isT) => from.map((a, i) => {
+      const z = to[i], mover = isT ? mv.has(i) : om.has(i), c = curveCtl(a, z, B, mover);
+      if (mover) return { a: { ...a }, z, c, d0: 0, d1: 0.9, mover };
+      const j = i + (isT ? 0 : 20), d0 = clamp(0.05 + dist(a, B) / 70 * 0.34 + rnd(j, 1) * 0.07, 0.04, 0.46);
+      return { a: { ...a }, z, c, d0, d1: d0 + (1 - d0) * (0.7 + 0.3 * rnd(j, 2)), mover: false };
+    });
+    const pT = plan(S.team, toT, true), pO = S.opp && toO ? plan(S.opp, toO, false) : null, bd = dist(S.ball, B);
+    let ball;
+    if (bd < 0.6) ball = { a: { ...S.ball }, z: { ...B }, c: null, s: 0, e: 0.3, kind: 'still' };
+    else if (bd < 7) ball = { a: { ...S.ball }, z: { ...B }, c: null, s: 0, e: 0.9, kind: 'carry' };
+    else { const tt = Math.min(0.8, (320 + bd * 17) / T), s = clamp(0.92 - tt, 0.1, 0.9); ball = { a: { ...S.ball }, z: { ...B }, c: bd > 28 ? curveCtl(S.ball, B, { x: 52, y: 34 }, false) : null, s, e: s + tt, kind: 'pass', loft: bd > 28 }; }
+    S.passAt = ball.s; S.T = T; S.holder = findHolder(toT, toO, B);
+    S.tw = { t0: performance.now(), T, pT, pO, ball, end: Math.max(1, ball.e), done: o.done };
+  };
+  S.set = (team, opp, ball) => { S.tw = null; S.team = team; S.opp = opp; S.ball = ball; S.loft = 0; S.holder = null; S.p = 9; };
+  S.update = now => {
+    const tw = S.tw; if (!tw) return;
+    const t = (now - tw.t0) / tw.T; S.p = t;
+    const run = (P0, arr) => arr.forEach((p, i) => { const u = clamp((t - p.d0) / (p.d1 - p.d0), 0, 1); P0[i] = bez(p.a, p.c, p.z, p.mover ? eIO(u) : eOut(u)); });
+    run(S.team, tw.pT); if (tw.pO && S.opp) run(S.opp, tw.pO);
+    const b = tw.ball, ub = clamp((t - b.s) / Math.max(0.01, b.e - b.s), 0, 1);
+    S.inFlight = b.kind === 'pass' && ub > 0 && ub < 1;
+    S.ball = bez(b.a, b.c, b.z, b.kind === 'pass' ? eOut(ub) : eIO(ub));
+    S.loft = b.loft && S.inFlight ? Math.sin(Math.PI * ub) : 0;
+    if (t >= tw.end) { S.tw = null; S.inFlight = false; S.loft = 0; S.p = 9; tw.done && tw.done(); }
+  };
+  const drift = (i, opp, t) => { if (reduce || S.still) return { x: 0, y: 0 }; const j = i + (opp ? 31 : 0), A = i === 0 ? 0.18 : 0.5; return { x: A * (0.6 * Math.sin(t * (0.55 + rnd(j, 3) * 0.5) + rnd(j, 4) * 6.28) + 0.4 * Math.sin(t * (1.1 + rnd(j, 5) * 0.6) + rnd(j, 6) * 6.28)), y: A * (0.6 * Math.cos(t * (0.5 + rnd(j, 7) * 0.5) + rnd(j, 8) * 6.28) + 0.4 * Math.sin(t * (1 + rnd(j, 9) * 0.7) + rnd(j, 10) * 6.28)) }; };
+  S.frame = now => {
+    const t = now / 1000;
+    const T = S.team.map((p, i) => { const d = drift(i, false, t); return { x: p.x + d.x, y: p.y + d.y }; });
+    const O = S.opp ? S.opp.map((p, i) => { const d = drift(i, true, t); return { x: p.x + d.x, y: p.y + d.y }; }) : null;
+    let B = { ...S.ball }; if (S.holder && !S.inFlight) { const d = drift(S.holder.i, S.holder.opp, t); B.x += d.x; B.y += d.y; }
+    return { T, O, B, lift: S.loft, p: S.p };
+  };
+  return S;
+}
+
+export const GC = 42, GR = 27;
+export function control(T, O, nc = GC, nr = GR) {
+  const g = new Float32Array(nc * nr);
+  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+    const x = (c + 0.5) * 105 / nc, y = (r + 0.5) * 68 / nr; let tt = 99, to = 99;
+    for (const p of T) { const d = Math.hypot(p.x - x, p.y - y) / 7.2; if (d < tt) tt = d; }
+    if (O) for (const p of O) { const d = Math.hypot(p.x - x, p.y - y) / 7.2; if (d < to) to = d; }
+    g[r * nc + c] = 1 / (1 + Math.exp(-(to - tt) / 0.45));
+  }
+  return g;
+}
+export function boxShare(T, O) {
+  const g = control(T, O); let s = 0, n = 0;
+  for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) { const x = (c + 0.5) * 105 / GC, y = (r + 0.5) * 68 / GR; if (x > 88.5 && y > 13.84 && y < 54.16) { s += g[r * GC + c] > 0.5 ? 1 : 0; n++; } }
+  return s / n;
+}
+export function contour(g, nc, nr) {
+  let d = ''; const cw = 105 / nc, ch = 68 / nr, X = c => (c + 0.5) * cw, Y = r => (r + 0.5) * ch, lerp = (v1, v2) => (0.5 - v1) / ((v2 - v1) || 1e-6);
+  for (let r = 0; r < nr - 1; r++) for (let c = 0; c < nc - 1; c++) {
+    const a = g[r * nc + c], b = g[r * nc + c + 1], e = g[(r + 1) * nc + c + 1], f = g[(r + 1) * nc + c], pts = [];
+    if ((a > .5) !== (b > .5)) pts.push([X(c) + cw * lerp(a, b), Y(r)]);
+    if ((b > .5) !== (e > .5)) pts.push([X(c + 1), Y(r) + ch * lerp(b, e)]);
+    if ((f > .5) !== (e > .5)) pts.push([X(c) + cw * lerp(f, e), Y(r + 1)]);
+    if ((a > .5) !== (f > .5)) pts.push([X(c), Y(r) + ch * lerp(a, f)]);
+    for (let k = 0; k + 1 < pts.length; k += 2) d += `M${f2(pts[k][0])} ${f2(pts[k][1])}L${f2(pts[k + 1][0])} ${f2(pts[k + 1][1])}`;
+  }
+  return d;
+}
+export const circlePts = (cx, cy, r, a0 = 0, a1 = Math.PI * 2, n = 40) => Array.from({ length: n + 1 }, (_, k) => { const a = a0 + (a1 - a0) * k / n; return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r }; });
+export const rect = (x, y, w, h) => [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }, { x, y }];
+export const PITCH_LINES = [rect(0, 0, 105, 68), [{ x: 52.5, y: 0 }, { x: 52.5, y: 68 }], circlePts(52.5, 34, 9.15), rect(0, 13.84, 16.5, 40.32), rect(0, 24.84, 5.5, 18.32), rect(88.5, 13.84, 16.5, 40.32), rect(99.5, 24.84, 5.5, 18.32), circlePts(16.5, 34, 9.15, -0.93, 0.93, 14), circlePts(88.5, 34, 9.15, Math.PI - 0.93, Math.PI + 0.93, 14), rect(-2, 30.34, 2, 7.32), rect(105, 30.34, 2, 7.32)];
+export const dense = pts => pts.length > 20 ? pts : pts.flatMap((p, k) => k ? curvePts(pts[k - 1], null, p, 6).slice(1) : [p]);
+export function wobble(pts, seed, j) {
+  let d = '';
+  for (let s = 0; s < pts.length - 1; s++) {
+    const a = pts[s], b = pts[s + 1], L = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(L / 4)), px = -(b.y - a.y) / (L || 1), py = (b.x - a.x) / (L || 1);
+    for (let k = s ? 1 : 0; k <= n; k++) { const u = k / n, w = j * Math.sin(seed * 3.1 + (s * 10 + k) * 0.7) + j * 0.4 * Math.sin(seed * 7.7 + (s * 10 + k) * 1.9); d += (d ? 'L' : 'M') + f2(a.x + (b.x - a.x) * u + px * w) + ' ' + f2(a.y + (b.y - a.y) * u + py * w); }
+  }
+  return d;
+}
+
+
+/* Players closer than they could really stand are eased apart (the ball carrier and his presser keep their gap). */
+export function separate(T, O, b) {
+  const all = [...T.map((p, i) => ({ p, k: 't' + i })), ...(O || []).map((p, i) => ({ p, k: 'o' + i }))];
+  for (let it = 0; it < 3; it++) for (let a = 0; a < all.length; a++) for (let c = a + 1; c < all.length; c++) {
+    const P1 = all[a].p, P2 = all[c].p, same = all[a].k[0] === all[c].k[0], min = same ? 3 : 1.6, d = dist(P1, P2);
+    if (d >= min || d < 1e-3) continue;
+    const near1 = dist(P1, b) < 1.6, near2 = dist(P2, b) < 1.6, push = (min - d) / 2, ux = (P2.x - P1.x) / d, uy = (P2.y - P1.y) / d;
+    const w1 = near1 ? 0 : near2 ? 2 : 1, w2 = near2 ? 0 : near1 ? 2 : 1;
+    P1.x -= ux * push * w1; P1.y -= uy * push * w1; P2.x += ux * push * w2; P2.y += uy * push * w2;
+  }
+  all.forEach(({ p }) => { p.x = clamp(p.x, 0.6, 104.4); p.y = clamp(p.y, 0.6, 67.4); });
+}
