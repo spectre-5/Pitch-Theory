@@ -39,7 +39,7 @@ export function Stage(host, opts = {}) {
   const off = document.createElement('canvas'); off.width = GC; off.height = GR; const octx = off.getContext('2d'), img = octx.createImageData(GC, GR);
   let rings = [], floats = [];
   const paint2d = () => {
-    tN.forEach((n, i) => { n.body.setAttribute('fill', i ? X.team.kit : X.team.gk); n.t.setAttribute('fill', i ? X.team.txt : '#fff'); n.t.textContent = X.labels ? (X.lab[i] || '') : ''; });
+    tN.forEach((n, i) => { n.body.setAttribute('fill', i ? X.team.kit : X.team.gk); const lightKit = i && lum(X.team.kit) > 0.8; n.body.setAttribute('stroke', lightKit ? '#2a3038' : 'none'); n.body.setAttribute('stroke-width', lightKit ? '.28' : '0'); n.t.setAttribute('fill', i ? X.team.txt : '#fff'); n.t.textContent = X.labels ? (X.lab[i] || '') : ''; });
     oN.forEach((n, i) => { n.body.setAttribute('fill', i ? X.team.opp2 : '#5d6673'); n.t.textContent = ''; });
     contourP.setAttribute('stroke', lum(X.team.kit) > 0.5 ? '#3c4656' : X.team.kit);
   };

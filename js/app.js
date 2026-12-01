@@ -21,7 +21,7 @@ function boot(D) {
   const MG = Object.fromEntries(D.M.map(m => [m.id, m]));
   const famLab = m => D.FAM[m.fam].lab;
   const sheetState = m => ({ team: P(D.FAM[m.fam].p), opp: null, ball: { x: 52.5, y: 34 }, side: 'att', arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], beat: `${m.form || D.FAM[m.fam].name} on paper`, cap: 'The formation on the teamsheet. Switch phases to see what the same eleven actually do.', movers: new Set(), omovers: new Set() });
-  /* every manager gets moves: five fully animated, the rest a one-step move per phase with opponents in place */
+  /* every manager gets moves: authored step-by-step sequences where they exist (SEQ), otherwise a one-step move per phase with opponents in place */
   function oneStep(m, ph) {
     const d = m.ph[ph], hl = d.hl || [];
     const beat = hl.length ? hl.map(h => h[1]).join(' · ') : NAMES[ph];
@@ -80,7 +80,7 @@ function boot(D) {
     $('chips').innerHTML = [['all', 'All'], ['animated', 'Fully animated'], ...Object.keys(D.SCHOOLS).map(k => [k, D.SCHOOLS[k].name])].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(n)}</button>`).join('');
     const q = $('search').value.trim().toLowerCase();
     const list = D.M.filter(m => (filter === 'all' || (filter === 'animated' ? m.animated : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q))).sort((a, b) => (b.animated - a.animated));
-    $('schoolNote').textContent = filter === 'all' || filter === 'animated' ? `${list.length} managers · five with full moves for every phase` : D.SCHOOLS[filter].note;
+    $('schoolNote').textContent = filter === 'all' || filter === 'animated' ? `${list.length} managers · ${D.M.filter(m => m.animated).length} with full moves for every phase` : D.SCHOOLS[filter].note;
     $('grid').innerHTML = list.length ? list.map(m => `<a class="card" href="#m-${m.id}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.animated ? '<span class="badge">Full moves</span>' : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">Now: <b>${esc(m.now)}</b></span></a>`).join('') : '<p class="muted">No managers match that search.</p>';
   }
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderGrid(); });
@@ -124,7 +124,7 @@ function boot(D) {
     $('pVar').innerHTML = vs && vs.length > 1 ? vs.map((v, i) => `<button class="btn" data-i="${i}" aria-pressed="${i === vi}">${esc(v.label)}</button>`).join('') : '';
     const v = vs ? vs[vi] : null;
     $('phText').textContent = ph === 'sheet' ? `${cur.form || D.FAM[cur.fam].name} on the teamsheet. Switch phases to see what the same eleven actually do.` : (v && v.desc) || (cur.ph[ph] ? cur.ph[ph].t : '');
-    $('phNote').textContent = cur.animated || ph === 'sheet' ? '' : 'One shape for this phase, with opponents in place. Full step-by-step moves come with the next batch of managers.';
+    $('phNote').textContent = cur.animated || ph === 'sheet' ? '' : 'One shape for this phase, with opponents in place. Step-by-step moves for this manager are coming in a later batch.';
     stP.setTeam(cur.team, famLab(cur));
     pP.load(ph === 'sheet' ? [sheetState(cur)] : v.states);
     if (auto && !reduce && pP.list.length > 1) pP.play();
