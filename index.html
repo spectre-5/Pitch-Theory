@@ -5,22 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pitch Theory: how the best coaches really play</title>
 <meta name="description" content="Watch 24 elite football managers' teams move, phase by phase, on a 3D match camera or a coach's whiteboard. Cover shadows, space control, real goals from match data and Manager vs Manager.">
-<meta name="theme-color" content="#07090c">
+<meta name="theme-color" content="#edf2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a120e" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pitch Theory">
 <meta property="og:title" content="Pitch Theory: how the best coaches really play">
 <meta property="og:description" content="24 elite managers' playing styles, animated phase by phase on a 3D match camera or a coach's whiteboard.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700;800&family=Kalam:wght@400;700&display=swap">
+<link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<script>try { const t = localStorage.getItem('pt-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}</script>
 <link rel="stylesheet" href="css/site.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#managers" aria-label="Pitch Theory home"><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="1" width="28" height="20" rx="2" fill="none" stroke="#eef1f4" stroke-width="1.6"/><line x1="15" y1="1" x2="15" y2="21" stroke="#eef1f4" stroke-width="1.1"/><circle cx="15" cy="11" r="3.6" fill="none" stroke="#eef1f4" stroke-width="1.1"/><path d="M5.5 17 Q9 6.5 21.5 6.8" fill="none" stroke="#ffd400" stroke-width="2.2" stroke-linecap="round"/><path d="M18.6 4.4 L22.2 6.8 L18.9 9.4" fill="none" stroke="#ffd400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pitch Theory</a>
+  <a class="logo" href="#managers" aria-label="Pitch Theory home"><svg viewBox="0 0 30 22" aria-hidden="true"><rect class="lm-line" x="1" y="1" width="28" height="20" rx="2" fill="none" stroke-width="1.6"/><line class="lm-line" x1="15" y1="1" x2="15" y2="21" stroke-width="1.1"/><circle class="lm-line" cx="15" cy="11" r="3.6" fill="none" stroke-width="1.1"/><path class="lm-pen" d="M5.5 17 Q9 6.5 21.5 6.8" fill="none" stroke-width="2.4" stroke-linecap="round"/><path class="lm-pen" d="M18.6 4.4 L22.2 6.8 L18.9 9.4" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pitch Theory</a>
+  <div class="navwrap">
   <nav class="main" aria-label="Sections">
     <a href="#managers" data-nav="managers">Managers</a>
     <a href="#versus" data-nav="versus">Manager vs Manager</a>
@@ -28,6 +31,8 @@
     <a href="#puzzle" data-nav="puzzle">Daily puzzle</a>
     <a href="#method" data-nav="method">How it works</a>
   </nav>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
+  </div>
 </div></header>
 
 <main class="wrap" id="v-managers">

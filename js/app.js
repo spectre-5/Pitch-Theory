@@ -4,6 +4,18 @@ import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect } from 
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
 
+/* light / dark: follows the device until the visitor picks one, then remembers it */
+{
+  const btn = document.getElementById('themeBtn'), mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const current = () => document.documentElement.dataset.theme || (mq && mq.matches ? 'dark' : 'light');
+  const label = () => btn.setAttribute('aria-label', current() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  if (btn) {
+    label();
+    btn.addEventListener('click', () => { const t = current() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('pt-theme', t); } catch (_) {} label(); });
+    if (mq && mq.addEventListener) mq.addEventListener('change', label);
+  }
+}
+
 /* ======================= SITE ======================= */
 function boot(D) {
   const MG = Object.fromEntries(D.M.map(m => [m.id, m]));

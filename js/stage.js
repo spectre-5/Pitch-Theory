@@ -28,12 +28,12 @@ export function Stage(host, opts = {}) {
   const contourP = el('path', { fill: 'none', 'stroke-width': .26, 'stroke-linecap': 'round', opacity: .55 });
   const gZone = el('g', {}), gSmudge = el('g', { opacity: .09, fill: 'none', 'stroke-linecap': 'round' }), gArr = el('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
   const trailP = el('path', { fill: 'none', stroke: '#2456c9', 'stroke-width': .3, 'stroke-dasharray': '1 .7', 'stroke-linecap': 'round' });
-  const restP = el('path', { fill: 'none', stroke: '#e3a500', 'stroke-width': .35, 'stroke-dasharray': '.15 .9', 'stroke-linecap': 'round' });
+  const restP = el('path', { fill: 'none', stroke: '#2f9a5e', 'stroke-width': .35, 'stroke-dasharray': '.15 .9', 'stroke-linecap': 'round' });
   const gOpp = el('g', {}), gTeam = el('g', {}), gRing = el('g', { fill: 'none', stroke: '#d12b1f', 'stroke-width': .3, 'stroke-linecap': 'round' }), gBall = el('g', {});
   const title = el('text', { x: VB.x + 3, y: VB.y + 4.6, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 3.3, fill: '#22262b' });
   [['#1f2328', 114], ['#c62a1f', 107], ['#2456c9', 100]].forEach(([c, x]) => el('path', { d: `M${x} 70.2 L${x + 5.6} 70.2`, stroke: c, 'stroke-width': 1.4, 'stroke-linecap': 'round' }));
   el('rect', { x: VB.x, y: VB.y, width: VB.w, height: VB.h, fill: `url(#${id}sh)`, opacity: .35, 'pointer-events': 'none' });
-  const mag = g => { const m = el('g', {}, g); el('circle', { cx: .22, cy: .38, r: 1.82, fill: 'rgba(20,24,30,.28)' }, m); const body = el('circle', { r: 1.75 }, m); el('circle', { r: 1.38, fill: 'none', stroke: 'rgba(255,255,255,.28)', 'stroke-width': .16 }, m); el('path', { d: 'M-1.2 -.7 A1.45 1.45 0 0 1 .4 -1.45', fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': .22, 'stroke-linecap': 'round' }, m); const t = el('text', { y: .5, 'text-anchor': 'middle', 'font-family': 'Archivo,sans-serif', 'font-weight': 800, 'font-size': 1.32 }, m); return { m, body, t }; };
+  const mag = g => { const m = el('g', {}, g); el('circle', { cx: .22, cy: .38, r: 1.82, fill: 'rgba(20,24,30,.28)' }, m); const body = el('circle', { r: 1.75 }, m); el('circle', { r: 1.38, fill: 'none', stroke: 'rgba(255,255,255,.28)', 'stroke-width': .16 }, m); el('path', { d: 'M-1.2 -.7 A1.45 1.45 0 0 1 .4 -1.45', fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': .22, 'stroke-linecap': 'round' }, m); const t = el('text', { y: .5, 'text-anchor': 'middle', 'font-family': 'Barlow,sans-serif', 'font-weight': 800, 'font-size': 1.32 }, m); return { m, body, t }; };
   const tN = Array.from({ length: 11 }, () => mag(gTeam)), oN = Array.from({ length: 11 }, () => mag(gOpp));
   el('circle', { cx: .2, cy: .3, r: .95, fill: 'rgba(0,0,0,.25)' }, gBall); el('circle', { r: .9, fill: '#fff', stroke: '#1f2328', 'stroke-width': .22 }, gBall); el('path', { d: 'M-.35 -.2 L0 -.55 L.38 -.22 L.24 .25 L-.22 .25 Z', fill: '#1f2328' }, gBall);
   const off = document.createElement('canvas'); off.width = GC; off.height = GR; const octx = off.getContext('2d'), img = octx.createImageData(GC, GR);
@@ -54,10 +54,10 @@ export function Stage(host, opts = {}) {
       const e = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(e.y - q.y, e.x - q.x), h = 1.5;
       el('path', { d: `M${f2(e.x - h * Math.cos(ang - .42))} ${f2(e.y - h * Math.sin(ang - .42))}L${f2(e.x)} ${f2(e.y)}L${f2(e.x - h * Math.cos(ang + .42))} ${f2(e.y - h * Math.sin(ang + .42))}`, stroke: ink2[a.kind], 'stroke-width': w, class: 'inkhead', style: `animation-delay:${Math.round(delay + 780)}ms` }, gArr);
     });
-    (s.zones || []).forEach(([x, y, w, h, t]) => { el('rect', { x, y, width: w, height: h, rx: 1.2, fill: 'rgba(255,214,0,.28)' }, gZone); if (t) el('text', { x: x + 1, y: y + 3.2, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 2.7, fill: '#6b5200' }, gZone).textContent = t; });
+    (s.zones || []).forEach(([x, y, w, h, t]) => { el('rect', { x, y, width: w, height: h, rx: 1.2, fill: 'rgba(72,196,120,.24)' }, gZone); if (t) el('text', { x: x + 1, y: y + 3.2, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 2.7, fill: '#1d6b3f' }, gZone).textContent = t; });
     (s.vac || []).forEach(p => { el('circle', { cx: f2(p.x), cy: f2(p.y), r: 2, fill: 'none', stroke: '#8d949c', 'stroke-width': .28, 'stroke-dasharray': '.6 .5' }, gZone); el('text', { x: f2(p.x), y: f2(p.y + 4.3), 'text-anchor': 'middle', 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 2.4, fill: '#5d6673' }, gZone).textContent = 'space'; });
     rings = (s.spot || []).map((_, n) => el('path', { d: wobble(circlePts(0, 0, 2.65, .4, 6.95, 22), n + 11, .1) }, gRing));
-    floats = (s.float || []).map(() => el('circle', { r: 2.5, fill: 'none', stroke: '#e3a500', 'stroke-width': .26, 'stroke-dasharray': '.6 .45' }, gRing));
+    floats = (s.float || []).map(() => el('circle', { r: 2.5, fill: 'none', stroke: '#2f9a5e', 'stroke-width': .26, 'stroke-dasharray': '.6 .45' }, gRing));
   }
   X.setMode = m => { X.mode = m; cv3.toggleAttribute('hidden', m !== '3d'); svg.toggleAttribute('hidden', m !== '2d'); scr.classList.toggle('flat', m === '2d'); host.classList.toggle('is-flat', m === '2d'); sizes(); };
   X.setTeam = (team, lab) => { X.team = team; X.lab = lab; const b = scr.querySelector('.bug b'); b.style.cssText = `background:${team.kit};color:${team.txt}`; b.textContent = team.abbr; paint2d(); };
@@ -114,9 +114,9 @@ export function Stage(host, opts = {}) {
       const s0 = pr(52, 72, 0), s1 = pr(52, 104, 18), gr = c3.createLinearGradient(0, s0.y, 0, s1.y);
       gr.addColorStop(0, '#161d26'); gr.addColorStop(1, '#090c10');
       poly([{ x: -80, y: 72, z: 0 }, { x: 185, y: 72, z: 0 }, { x: 185, y: 104, z: 18 }, { x: -80, y: 104, z: 18 }]); c3.fillStyle = gr; c3.fill();
-      for (let r = 0; r < 12; r++) { const yy = 73.5 + r * 2.5, zz = (yy - 72) / 32 * 18; for (let k = 0; k < 120; k++) { const xx = -42 + k * 1.55 + (r % 2) * 0.7, q = pr(xx, yy, zz + 0.4), sz = Math.max(1, q.s * 0.45), c = rnd(k, r); c3.fillStyle = c < .25 ? 'rgba(200,16,46,.55)' : c < .5 ? 'rgba(220,225,232,.35)' : c < .7 ? 'rgba(255,212,0,.25)' : 'rgba(90,110,140,.35)'; c3.fillRect(q.x - sz / 2, q.y - sz, sz, sz); } }
+      for (let r = 0; r < 12; r++) { const yy = 73.5 + r * 2.5, zz = (yy - 72) / 32 * 18; for (let k = 0; k < 120; k++) { const xx = -42 + k * 1.55 + (r % 2) * 0.7, q = pr(xx, yy, zz + 0.4), sz = Math.max(1, q.s * 0.45), c = rnd(k, r); c3.fillStyle = c < .25 ? 'rgba(200,16,46,.55)' : c < .5 ? 'rgba(220,225,232,.35)' : c < .7 ? 'rgba(143,240,180,.22)' : 'rgba(90,110,140,.35)'; c3.fillRect(q.x - sz / 2, q.y - sz, sz, sz); } }
       poly([{ x: -80, y: 70.5, z: 0 }, { x: 185, y: 70.5, z: 0 }, { x: 185, y: 70.5, z: 0.95 }, { x: -80, y: 70.5, z: 0.95 }]); c3.fillStyle = '#0f2340'; c3.fill();
-      for (let k = 0; k < 20; k++) { const x0 = -42 + k * 10; poly([{ x: x0 + 1, y: 70.45, z: 0.25 }, { x: x0 + 7, y: 70.45, z: 0.25 }, { x: x0 + 7, y: 70.45, z: 0.7 }, { x: x0 + 1, y: 70.45, z: 0.7 }]); c3.fillStyle = k % 3 ? 'rgba(255,255,255,.55)' : 'rgba(255,212,0,.8)'; c3.fill(); }
+      for (let k = 0; k < 20; k++) { const x0 = -42 + k * 10; poly([{ x: x0 + 1, y: 70.45, z: 0.25 }, { x: x0 + 7, y: 70.45, z: 0.25 }, { x: x0 + 7, y: 70.45, z: 0.7 }, { x: x0 + 1, y: 70.45, z: 0.7 }]); c3.fillStyle = k % 3 ? 'rgba(255,255,255,.55)' : 'rgba(143,240,180,.85)'; c3.fill(); }
     }
     [[0, -1], [105, 1]].forEach(([gx, d]) => { // goals with nets
       const back = gx + d * 2;
@@ -128,7 +128,7 @@ export function Stage(host, opts = {}) {
       poly([{ x: gx, y: 30.34, z: 0 }, { x: gx, y: 30.34, z: 2.44 }, { x: gx, y: 37.66, z: 2.44 }, { x: gx, y: 37.66, z: 0 }]); c3.stroke();
     });
     const p = (now - X.t0) / (X.info.T || 1500);
-    (dc.zones || []).forEach(([x, y, w, h]) => { poly(rect(x, y, w, h)); c3.fillStyle = 'rgba(255,212,0,.12)'; c3.fill(); c3.strokeStyle = 'rgba(255,212,0,.8)'; c3.lineWidth = Math.max(1, W / 600); c3.setLineDash([8, 6]); c3.stroke(); c3.setLineDash([]); });
+    (dc.zones || []).forEach(([x, y, w, h]) => { poly(rect(x, y, w, h)); c3.fillStyle = 'rgba(143,240,180,.12)'; c3.fill(); c3.strokeStyle = 'rgba(143,240,180,.85)'; c3.lineWidth = Math.max(1, W / 600); c3.setLineDash([8, 6]); c3.stroke(); c3.setLineDash([]); });
     const defT = dc.side === 'def' ? F.T : F.O;
     if (X.shadow && defT) defT.forEach((q, i) => {
       if (!i || dist(q, F.B) > 26 || dist(q, F.B) < .8) return;
@@ -136,18 +136,18 @@ export function Stage(host, opts = {}) {
       const s0 = pr(q.x, q.y), s1 = pr((a1.x + a2.x) / 2, (a1.y + a2.y) / 2), gr = c3.createLinearGradient(s0.x, s0.y, s1.x, s1.y);
       gr.addColorStop(0, 'rgba(255,255,255,.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); poly([q, a1, a2]); c3.fillStyle = gr; c3.fill();
     });
-    if ((dc.rest || []).length >= 3) { poly(hull(dc.rest.map(i => F.T[i]))); c3.fillStyle = 'rgba(255,212,0,.13)'; c3.fill(); }
+    if ((dc.rest || []).length >= 3) { poly(hull(dc.rest.map(i => F.T[i]))); c3.fillStyle = 'rgba(143,240,180,.13)'; c3.fill(); }
     if (X.trail && X.trail.length > 1) { c3.save(); c3.lineCap = 'round'; c3.lineJoin = 'round'; c3.strokeStyle = 'rgba(255,255,255,.75)'; c3.lineWidth = Math.max(1.5, W / 520); c3.setLineDash([W / 110, W / 160]); poly(X.trail); c3.stroke(); c3.restore(); }
     (dc.arrows || []).forEach(a => {
       const start = a.kind === 'pass' ? (X.info.passFrac || 0) : 0, u = clamp((p - start) / .5, 0, 1); if (u <= 0) return;
-      const pts = curvePts(a.a, a.c, a.z, 24).slice(0, Math.max(2, Math.round(24 * u) + 1)), col = a.kind === 'run' ? '#ffd400' : a.kind === 'pass' ? '#ffffff' : '#ff5a4f';
+      const pts = curvePts(a.a, a.c, a.z, 24).slice(0, Math.max(2, Math.round(24 * u) + 1)), col = a.kind === 'run' ? '#8ff0b4' : a.kind === 'pass' ? '#ffffff' : '#ff5a4f';
       c3.save(); c3.lineCap = 'round'; c3.lineWidth = Math.max(2, W / (a.kind === 'pass' ? 420 : 300)); c3.strokeStyle = col; c3.shadowColor = col; c3.shadowBlur = W / 120;
       if (a.kind === 'pass') c3.setLineDash([W / 90, W / 140]);
       poly(pts); c3.stroke(); c3.restore();
       if (u >= 1) { const e = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(e.y - q.y, e.x - q.x), h = 1.8; poly([{ x: e.x - h * Math.cos(ang - .5), y: e.y - h * Math.sin(ang - .5) }, e, { x: e.x - h * Math.cos(ang + .5), y: e.y - h * Math.sin(ang + .5) }]); c3.strokeStyle = col; c3.lineWidth = Math.max(2, W / 300); c3.stroke(); }
     });
-    sp.forEach(i => { const q = F.T[i]; if (!q) return; const u = clamp(p / .6, 0, 1); c3.save(); c3.strokeStyle = '#ffd400'; c3.lineWidth = Math.max(2, W / 260); c3.shadowColor = '#ffd400'; c3.shadowBlur = W / 100; poly(circlePts(q.x, q.y, 2.6, -1.2, -1.2 + Math.PI * 2.1 * u, 36)); c3.stroke(); c3.restore(); });
-    (dc.float || []).forEach(i => { const q = F.T[i]; c3.save(); c3.strokeStyle = 'rgba(255,212,0,.85)'; c3.lineWidth = Math.max(1.5, W / 420); c3.setLineDash([W / 160, W / 200]); poly(circlePts(q.x, q.y, 2.3)); c3.stroke(); c3.restore(); });
+    sp.forEach(i => { const q = F.T[i]; if (!q) return; const u = clamp(p / .6, 0, 1); c3.save(); c3.strokeStyle = '#8ff0b4'; c3.lineWidth = Math.max(2, W / 260); c3.shadowColor = '#8ff0b4'; c3.shadowBlur = W / 100; poly(circlePts(q.x, q.y, 2.6, -1.2, -1.2 + Math.PI * 2.1 * u, 36)); c3.stroke(); c3.restore(); });
+    (dc.float || []).forEach(i => { const q = F.T[i]; c3.save(); c3.strokeStyle = 'rgba(143,240,180,.85)'; c3.lineWidth = Math.max(1.5, W / 420); c3.setLineDash([W / 160, W / 200]); poly(circlePts(q.x, q.y, 2.3)); c3.stroke(); c3.restore(); });
     const figs = [...F.T.map((q, i) => ({ q, mine: true, i })), ...(F.O || []).map((q, i) => ({ q, mine: false, i }))].map(o => ({ ...o, z: pr(o.q.x, o.q.y).s })).sort((a, b) => a.z - b.z);
     figs.forEach(({ q, mine, i }) => {
       const g = pr(q.x, q.y), hd = pr(q.x, q.y, 1.9), r = Math.max(2, g.s * .55);
@@ -156,7 +156,7 @@ export function Stage(host, opts = {}) {
       c3.strokeStyle = col; c3.lineCap = 'round'; c3.lineWidth = r * 1.5; c3.beginPath(); c3.moveTo(g.x, g.y - r * .4); c3.lineTo(hd.x, hd.y + r * .9); c3.stroke();
       if (lum(col) > 0.85) { c3.strokeStyle = 'rgba(0,0,0,.18)'; c3.lineWidth = Math.max(1, r * .18); c3.beginPath(); c3.moveTo(g.x + r * .75, g.y - r * .4); c3.lineTo(hd.x + r * .75, hd.y + r * .9); c3.stroke(); }
       c3.fillStyle = mine ? '#f0c8a8' : '#d9b08c'; c3.beginPath(); c3.arc(hd.x, hd.y, r * .62, 0, Math.PI * 2); c3.fill();
-      if (mine && X.labels && r > 4) { c3.font = `700 ${Math.round(r * 1.2)}px "Barlow Condensed",sans-serif`; c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', hd.x, hd.y - r * 1.1); }
+      if (mine && X.labels && r > 4) { c3.font = `700 ${Math.round(r * 1.2)}px "Big Shoulders Display",sans-serif`; c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', hd.x, hd.y - r * 1.1); }
     });
     const bh = pr(F.B.x, F.B.y, .11 + F.lift * 5), bg = pr(F.B.x, F.B.y), br = Math.max(2, bg.s * .22);
     c3.fillStyle = 'rgba(0,0,0,.4)'; c3.beginPath(); c3.ellipse(bg.x, bg.y, br, br * .4, 0, 0, Math.PI * 2); c3.fill();
