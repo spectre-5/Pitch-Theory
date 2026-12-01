@@ -34,11 +34,12 @@ npm install
 npx playwright install chromium   # once
 npm run check   # engine: no defender behind his keeper, players on the pitch, rest defence follows play, replay speeds
 npm test        # engine checks plus a browser run through every manager, phase, version and view at desktop and phone width
+SITE_URL=https://pitch-theory.spectre-dev-9.workers.dev/ npm run test:live   # the same browser run against the live site
 ```
 
 ## Deploying (free)
 
-Cloudflare Pages, Netlify and GitHub Pages all work with no configuration:
+The live site runs on Cloudflare Workers at https://pitch-theory.spectre-dev-9.workers.dev/ and redeploys on every push to `main`. Cloudflare Pages, Netlify and GitHub Pages also work with no configuration:
 
 - **Cloudflare Pages:** connect this repository, leave the build command empty and set the output directory to `/`.
 - **GitHub Pages:** Settings → Pages → deploy from the `main` branch, root folder.

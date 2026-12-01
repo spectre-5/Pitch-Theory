@@ -1,5 +1,6 @@
 // Browser checks: every manager, phase, version and view, at desktop and phone width.
 // Run with `npm test` (needs `npm install` and `npx playwright install chromium` once).
+// Set SITE_URL to test a deployed copy instead, e.g. SITE_URL=https://pitch-theory.spectre-dev-9.workers.dev/ npm run test:live
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -13,7 +14,7 @@ const server = createServer(async (req, res) => {
   try { const body = await readFile(join(root, path)); res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }); res.end(body); }
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
-const base = `http://localhost:${server.address().port}/index.html`;
+const base = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/?$/, '/') : `http://localhost:${server.address().port}/index.html`;
 
 const errs = [];
 const br = await chromium.launch();
