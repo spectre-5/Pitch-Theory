@@ -3,7 +3,7 @@ id: third-man
 name: The third man
 cat: With the ball
 sum: When a pass to a teammate is blocked, play it via another player who passes first time. The third man receives facing forward.
-who: guardiola, luis-enrique, de-zerbi, arteta, alonso, maresca
+who: guardiola, luis-enrique, de-zerbi, arteta, alonso, maresca, cruyff
 see: positional-play, half-spaces
 fig: {"T": [[28,22,"CB"],[42,34,"6"],[58,20,"8"]], "O": [[44,21],[52,33],[66,24]], "ball": [29.5,22.5], "arrows": [[29.5,22.5,40.5,33,"pass"],[42,35,56.5,21,"pass"],[66,40,62,26,"run"]], "view": [18,6,80,48], "cap": "The direct pass from the centre-back to the 8 is blocked. The ball goes to the 6, who plays it on first time: the 8 receives already facing the goal."}
 ---

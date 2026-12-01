@@ -3,7 +3,7 @@ id: counter-pressing
 name: Counter-pressing
 cat: Transitions
 sum: Win the ball back in the first seconds after losing it, while the opponent is still spread out for defending.
-who: klopp, guardiola, slot, nagelsmann, arteta, flick, iraola, kompany, postecoglou
+who: klopp, guardiola, slot, nagelsmann, arteta, flick, iraola, kompany, postecoglou, michels, heynckes
 see: rest-defence, pressing-traps, positional-play
 fig: {"T": [[64,26,"8"],[75,24,"W"],[63,38,"8"],[74,39,"9"],[56,32,"6"]], "O": [[70,31],[80,20],[82,44],[60,22],[60,46]], "ball": [69,32], "arrows": [[64,26,68,30,"press"],[75,24,71,29.5,"press"],[63,38,67,34,"press"],[74,39,71,35,"press"],[56,32,58,32,"run"]], "zones": [[59,21,22,22,"trap"]], "view": [44,10,96,56], "cap": "The ball is lost and four players close in at once. The 6 steps up to cut off the pass back out."}
 ---

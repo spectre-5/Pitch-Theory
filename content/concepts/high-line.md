@@ -3,7 +3,7 @@ id: high-line
 name: High line and offside trap
 cat: Without the ball
 sum: Hold the back line far from goal and step up together to catch runners offside. It keeps the team compact, if the timing is perfect.
-who: flick, klopp, postecoglou, guardiola, de-zerbi, iraola
+who: flick, klopp, postecoglou, guardiola, de-zerbi, iraola, sacchi, michels
 see: counter-pressing, pressing-traps, rest-defence
 fig: {"T": [[70,8,"W"],[68,24,"9"],[68,44,"10"],[70,60,"W"],[63,29,"8"],[63,39,"8"],[54,12,"FB"],[54,27,"CB"],[54,41,"CB"],[54,56,"FB"],[30,34,"GK"]], "O": [[74,34],[51,26],[51,40],[60,18]], "ball": [74.5,35], "arrows": [[54,12,57,12,"run"],[54,27,57,27,"run"],[54,41,57,41,"run"],[54,56,57,56,"run"]], "zones": [[49.5,4,3.5,60,""]], "view": [24,0,90,68], "cap": "The back four step up together as the pass is about to be played, leaving the two runners offside. The goalkeeper covers the space behind."}
 ---

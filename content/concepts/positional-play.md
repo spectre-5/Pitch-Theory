@@ -3,8 +3,8 @@ id: positional-play
 name: Positional play
 cat: With the ball
 sum: Players hold set zones so the ball can always find a free man. The structure, not the individual, creates the chance.
-who: guardiola, arteta, luis-enrique, maresca, kompany, de-zerbi, alonso, flick
-see: half-spaces, third-man, rest-defence, build-up-shapes
+who: guardiola, arteta, luis-enrique, maresca, kompany, de-zerbi, alonso, flick, cruyff, michels, van-gaal, menotti
+see: half-spaces, third-man, rest-defence, build-up-shapes, total-football
 fig: {"lanes": true, "T": [[6,34,"GK"],[30,16,"CB"],[27,34,"CB"],[30,52,"CB"],[42,28,"6"],[42,42,"6"],[64,21,"8"],[64,47,"8"],[72,3,"W"],[72,65,"W"],[78,34,"9"]], "O": [[78,15],[80,28],[80,40],[78,53],[57,17],[56,29],[56,40],[57,51],[47,22],[47,46],[101,34]], "ball": [43.5,27.5], "cap": "A 3-2-5 against a 4-4-2. Five lanes, never more than two players in one, and every attacker standing between two defenders."}
 ---
 

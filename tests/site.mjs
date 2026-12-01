@@ -24,8 +24,8 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   pg.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errs.push(`${w}px console: ${m.text()}`); });
   const go = async (path, wait = 600) => { await pg.goto(base + path); await pg.waitForTimeout(wait); };
   await go('/', 1500);
-  const ids = await pg.evaluate(() => [...document.querySelectorAll('#grid .card')].map(a => a.getAttribute('href').split('/')[2]));
-  if (ids.length !== 24) errs.push(`expected 24 managers, found ${ids.length}`);
+  const ids = await pg.evaluate(() => [...document.querySelectorAll('#grid .card, #lgrid .card')].map(a => a.getAttribute('href').split('/')[2]));
+  if (ids.length !== 36) errs.push(`expected 36 managers and legends, found ${ids.length}`);
   for (const id of (w > 600 ? ids : ids.slice(0, 5))) {
     await pg.goto(`${base}/managers/${id}/`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, `m-${id}`); await pg.waitForTimeout(150);
     const phs = await pg.evaluate(() => [...document.querySelectorAll('#pPh [data-k]')].map(b => b.dataset.k));
@@ -33,7 +33,8 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
       await pg.click(`#pPh [data-k=${ph}]`); await pg.waitForTimeout(100);
       const nv = await pg.evaluate(() => document.querySelectorAll('#pVar [data-i]').length || 1);
       for (let v = 0; v < nv; v++) {
-        if (nv > 1) { await pg.click(`#pVar [data-i="${v}"]`); await pg.waitForTimeout(80); }
+        if (nv > 1) { await pg.click(`#pVar [data-i="${v}"]`); await pg.waitForTimeout(ph === 'real' ? 400 : 80); }
+        if (ph === 'real') { await pg.waitForFunction(() => !/Loading the match data/.test(document.getElementById('phText').textContent), null, { timeout: 8000 }).catch(() => errs.push(`${id}: real move did not load`)); }
         for (const mode of ['2d', '3d']) {
           await pg.click(`#v-profile .seg [data-mode="${mode}"]`);
           if (ph !== 'real') for (let k = 0; k < 8; k++) await pg.evaluate(() => { const b = document.getElementById('pNext'); if (!b.disabled) b.click(); });

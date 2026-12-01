@@ -1,5 +1,5 @@
 import { reduce, $, dist, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
-import { NAMES, PH_ORDER, teamOf } from './teams.js';
+import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect } from './engine.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
@@ -20,7 +20,7 @@ import { inline, sectionsHTML, tocHTML, figSVG, minutes } from './read.js';
 /* ======================= SITE ======================= */
 function boot(D, A) {
   const MG = Object.fromEntries(D.M.map(m => [m.id, m]));
-  const famLab = m => D.FAM[m.fam].lab;
+  const famLab = m => m.lab || D.FAM[m.fam].lab;   /* a manager can rename a role, e.g. a free 10 in a 3-5-2 */
   const sheetState = m => ({ team: P(D.FAM[m.fam].p), opp: null, ball: { x: 52.5, y: 34 }, side: 'att', arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], beat: `${m.form || D.FAM[m.fam].name} on paper`, cap: 'The formation on the teamsheet. Switch phases to see what the same eleven actually do.', movers: new Set(), omovers: new Set() });
   /* every manager gets moves: authored step-by-step sequences where they exist (SEQ), otherwise a one-step move per phase with opponents in place */
   function oneStep(m, ph) {
@@ -37,7 +37,9 @@ function boot(D, A) {
     phs.forEach(ph => { const s = D.SEQ[m.id] && D.SEQ[m.id][ph]; const vs = s ? (s.variants || [s]) : [oneStep(m, ph)]; vs.forEach(v => { v.states = simulate(v); }); m.moves[ph] = vs; });
     m.animated = !!D.SEQ[m.id];
     m.team = teamOf(m.id);
-    m.real = D.RP[m.id] ? { ...D.REAL[m.id], ...D.RP[m.id] } : null;
+    /* a manager can have several Real moves; the first one is his main one */
+    m.reals = [].concat(D.REAL[m.id] || []).map(meta => ({ ...meta }));
+    m.real = m.reals[0] || null;
   });
   const keyState = (m, ph) => ph === 'sheet' ? sheetState(m) : (() => { const v = m.moves[ph][0]; return v.states[v.key || 0]; })();
   const sideTag = sc => `<span class="school" style="--sc:var(--sc-${sc})">${esc(D.SCHOOLS[sc].name)}</span>`;
@@ -80,9 +82,13 @@ function boot(D, A) {
   function renderGrid() {
     $('chips').innerHTML = [['all', 'All'], ['real', 'With a Real move'], ...Object.keys(D.SCHOOLS).map(k => [k, D.SCHOOLS[k].name])].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(n)}</button>`).join('');
     const q = $('search').value.trim().toLowerCase();
-    const list = D.M.filter(m => (filter === 'all' || (filter === 'real' ? !!m.real : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q))).sort((a, b) => (!!b.real - !!a.real));
-    $('schoolNote').textContent = filter === 'all' || filter === 'real' ? `${list.length} managers · full moves for every phase · ${D.M.filter(m => m.real).length} with a real goal rebuilt from match data` : D.SCHOOLS[filter].note;
-    $('grid').innerHTML = list.length ? list.map(m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? '<span class="badge">Real move</span>' : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">Now: <b>${esc(m.now)}</b></span></a>`).join('') : '<p class="muted">No managers match that search.</p>';
+    const keep = m => (filter === 'all' || (filter === 'real' ? !!m.real : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q));
+    const byReal = (a, b) => (!!b.real - !!a.real);
+    const list = D.M.filter(m => !m.legend && keep(m)).sort(byReal), legends = D.M.filter(m => m.legend && keep(m)).sort(byReal);
+    $('schoolNote').textContent = filter === 'all' || filter === 'real' ? `${list.length} managers · full moves for every phase · ${D.M.filter(m => !m.legend && m.real).length} with real goals rebuilt from match data` : D.SCHOOLS[filter].note;
+    const card = m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? `<span class="badge">${m.reals.length > 1 ? m.reals.length + ' Real moves' : 'Real move'}</span>` : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">${m.legend ? esc(m.now) : `Now: <b>${esc(m.now)}</b>`}</span></a>`;
+    $('grid').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">No managers match that search.</p>';
+    $('legends').hidden = !legends.length; $('lgrid').innerHTML = legends.map(card).join('');
   }
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderGrid(); });
   $('search').addEventListener('input', renderGrid);
@@ -114,9 +120,9 @@ function boot(D, A) {
   function setPhase(k, auto) {
     ph = k; vi = 0; pP.stop(); repStop(); rep.on = k === 'real';
     $('pPh').innerHTML = phases(cur).map(p => `<button class="btn" data-k="${p}" aria-pressed="${p === k}">${NAMES[p]}</button>`).join('');
-    $('pSeqCtl').hidden = rep.on; $('pRepCtl').hidden = !rep.on; $('rNar').hidden = !rep.on; $('sbRep').hidden = !rep.on;
+    $('pSeqCtl').hidden = rep.on; $('pRepCtl').hidden = !rep.on; $('rNar').hidden = !rep.on; $('sbRep').hidden = !rep.on; $('lrRep').hidden = true;
     $('phName').textContent = NAMES[k];
-    if (k === 'real') { $('pVar').innerHTML = ''; $('pVar').hidden = true; startReplay(); return; }
+    if (k === 'real') { cur.real = cur.reals[0]; realButtons(); startReplay(); return; }
     loadVariant(auto);
   }
   function loadVariant(auto) {
@@ -131,16 +137,34 @@ function boot(D, A) {
     if (auto && !reduce && pP.list.length > 1) pP.play();
   }
   $('pPh').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setPhase(b.dataset.k, true); });
-  $('pVar').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; vi = +b.dataset.i; [...$('pVar').children].forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.i === vi))); loadVariant(true); });
+  function realButtons() {
+    const rs = cur.reals; $('pVar').hidden = rs.length < 2;
+    $('pVar').innerHTML = rs.length > 1 ? rs.map((r, i) => `<button class="btn" data-i="${i}" aria-pressed="${i === vi}">${esc(r.label || r.title)}</button>`).join('') : '';
+  }
+  $('pVar').addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (!b) return; vi = +b.dataset.i; [...$('pVar').children].forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.i === vi)));
+    if (ph === 'real') { repStop(); cur.real = cur.reals[vi]; startReplay(); } else loadVariant(true);
+  });
   /* real move replay in the same stage */
   const rDur = () => cur.real.dur;
   const repFrame = t => { if (!cur.real.sim) cur.real.sim = buildReplay(cur.real); return cur.real.sim.at(t); };
-  const narSay = (r, n) => n[1] === 'Opp' ? `${r.opp}: ${n[3]} ${n[2]}` : `${n[1] === 'Shot' ? 'Shot' : n[1] === 'Ball Recovery' ? 'Wins ball' : 'Pass'} · ${r.labels[n[2]]} (${n[3]})`;
+  const narSay = (r, n) => n[1] === 'Opp' ? `${r.opp}: ${n[3] ? n[3] + ' ' : ''}${n[2]}` : `${n[1] === 'Shot' ? 'Shot' : n[1] === 'Ball Recovery' ? 'Wins ball' : 'Pass'} · ${r.labels[n[2]]}${n[3] ? ` (${n[3]})` : ''}`;
+  /* the frames of every Real move live in data/real.json, fetched the first time someone opens one */
+  let realFrames = null;
+  const loadFrames = () => realFrames || (realFrames = getJSON(BASE + 'data/real.json'));
   function startReplay() {
-    const r = cur.real; rep.t = 0;
-    stP.setTeam(teamOf(cur.id, true), r.labels);
-    stP.show({ arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], side: 'rep', beat: r.title, cap: r.sub }, { bug: r.s360 ? 'Real move · StatsBomb 360 data' : 'Real move · StatsBomb data', title: `${r.title} — real move`, T: 1 });
-    $('phText').textContent = r.note; $('phNote').textContent = r.s360 ? 'Rebuilt from StatsBomb open data. Every touch comes from the match events, and every player the camera could see is placed from StatsBomb 360 freeze-frames at each event. Players out of shot hold their team’s shape around the ball.' : 'Rebuilt from StatsBomb open event data. Every touch (who, where and when) is real. Event data does not record players away from the ball, so they hold their team’s shape around the ball and run to where the data next places them.';
+    const r = cur.real, m = cur;
+    if (!r.P) {
+      $('phText').textContent = 'Loading the match data…';
+      loadFrames().then(F => { m.reals.forEach((x, i) => Object.assign(x, F[m.id][i])); if (cur === m && ph === 'real' && cur.real === r) startReplay(); })
+        .catch(() => { $('phText').textContent = 'The match data could not load. Reload the page to try again.'; });
+      return;
+    }
+    rep.t = 0;
+    stP.setTeam(r.kit ? kitTeam(r.kit) : teamOf(cur.id, true), r.labels);
+    stP.show({ arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], side: 'rep', beat: r.title, cap: r.sub }, { bug: r.track ? 'Real move · tracking data' : r.s360 ? 'Real move · StatsBomb 360 data' : 'Real move · StatsBomb data', title: `${r.title} — real move`, T: 1 });
+    $('sbRep').hidden = !!r.track; $('lrRep').hidden = !r.track;
+    $('phText').textContent = r.note; $('phNote').textContent = r.track ? 'Rebuilt from tracking data: every player in the broadcast picture is placed 20 times a second, so the off-ball runs are real too. The few players out of the picture hold their team’s shape around the ball.' : r.s360 ? 'Rebuilt from StatsBomb open data. Every touch comes from the match events, and every player the camera could see is placed from StatsBomb 360 freeze-frames at each event. Players out of shot hold their team’s shape around the ball.' : 'Rebuilt from StatsBomb open event data. Every touch (who, where and when) is real. Event data does not record players away from the ball, so they hold their team’s shape around the ball and run to where the data next places them.';
     const yr = (r.sub.match(/\d{4}/) || [''])[0], scorer = (r.nar.find(n => n[1] === 'Shot') || [])[3] || '';
     $('rYT').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${r.title.replace('–', '-')} ${yr} ${scorer} goal`);
     $('rNar').innerHTML = r.nar.map(n => `<li${n[1] === 'Opp' ? ' class="opp"' : ''}>${n[0].toFixed(1)}s · ${esc(narSay(r, n))}</li>`).join('');
@@ -198,9 +222,9 @@ function boot(D, A) {
 
   function renderProfile(m) {
     cur = m; renderDeep(m);
-    $('pSchool').outerHTML = `<span class="school" id="pSchool" style="--sc:var(--sc-${m.school})">${esc(D.SCHOOLS[m.school].name)}${m.real ? ' <span class="badge">Real move</span>' : ''}</span>`;
+    $('pSchool').outerHTML = `<span class="school" id="pSchool" style="--sc:var(--sc-${m.school})">${esc(D.SCHOOLS[m.school].name)}${m.legend ? ' <span class="badge">Legend</span>' : ''}${m.real ? ' <span class="badge">Real move</span>' : ''}</span>`;
     $('pName').textContent = m.name; $('pVer').textContent = `Version shown: ${m.ver}`; $('pThesis').textContent = m.thesis || m.idea;
-    $('pMeta').innerHTML = `<dt>Now</dt><dd>${esc(m.now)}</dd><dt>Teamsheet</dt><dd>${esc(m.form || D.FAM[m.fam].name)}</dd><dt>Record</dt><dd>${esc(m.honours)}</dd>`;
+    $('pMeta').innerHTML = `<dt>${m.legend ? 'Today' : 'Now'}</dt><dd>${esc(m.now)}</dd><dt>Teamsheet</dt><dd>${esc(m.form || D.FAM[m.fam].name)}</dd><dt>Record</dt><dd>${esc(m.honours)}</dd>`;
     $('toCompare').onclick = () => { cmp.a = m.id; };
     const rel = (m.rel || []).filter(id => MG[id]).map(id => `<a class="btn" href="${href('m-' + id)}">${esc(MG[id].name)}</a>`).join('');
     const views = (m.views || []).map(([who, txt, url]) => `<li><b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(who)}</a>` : esc(who)}</b>${esc(txt)}</li>`).join('');
@@ -334,10 +358,10 @@ function boot(D, A) {
   const VIEWS = ['managers', 'profile', 'versus', 'compare', 'puzzle', 'learn', 'concept', 'method'];
   const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
   const FIXED_META = {
-    managers: [HOME_TITLE, 'Watch 24 elite football managers’ teams move, phase by phase, on a 3D match camera or a coach’s whiteboard, with in-depth guides to how each one plays.'],
+    managers: [HOME_TITLE, 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
     versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
     compare: ['Compare managers · Pitch Theory', 'Two managers side by side in the same phase: back line, length, width and who leaves his position.'],
-    puzzle: ['Daily puzzle · Pitch Theory', 'One team shape a day from one of 24 elite managers. Two guesses to name the coach.'],
+    puzzle: ['Daily puzzle · Pitch Theory', 'One team shape a day from one of the managers or legends. Two guesses to name the coach.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
     method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.']
   };

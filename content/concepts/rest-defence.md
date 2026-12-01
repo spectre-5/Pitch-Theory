@@ -3,7 +3,7 @@ id: rest-defence
 name: Rest defence
 cat: Transitions
 sum: The players who stay back while the team attacks, positioned to stop the counter-attack before it starts.
-who: guardiola, arteta, luis-enrique, slot, alonso, maresca, kompany
+who: guardiola, arteta, luis-enrique, slot, alonso, maresca, kompany, bilardo
 see: counter-pressing, inverted-full-back, positional-play
 fig: {"T": [[30,34,"GK"],[50,18,"CB"],[48,34,"CB"],[50,50,"CB"],[60,34,"6"],[80,6,"W"],[82,62,"W"],[86,24,"8"],[86,44,"8"],[92,34,"9"]], "O": [[58,26],[58,42],[96,18],[98,30],[98,40],[96,50],[86,34],[80,20],[80,48],[101,34]], "ball": [83,8], "zones": [[44,12,22,44,"rest defence"]], "view": [24,0,105,68], "cap": "Five attack, five stay behind the ball: three centre-backs and the 6 mark the space around the two forwards waiting to counter."}
 ---

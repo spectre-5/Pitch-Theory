@@ -92,7 +92,11 @@ def load_360(mid):
             urllib.request.urlretrieve(f'{BASE}/three-sixty/{mid}.json', path)
         except Exception:
             return {}
-    return {f['event_uuid']: f['freeze_frame'] for f in json.load(open(path))}
+    try:
+        return {f['event_uuid']: f['freeze_frame'] for f in json.load(open(path))}
+    except ValueError:   # a few files in the open data are damaged; fall back to events only
+        print(f'warning: 360 data for match {mid} is unreadable, using events only', file=sys.stderr)
+        return {}
 
 
 def sstep(u):
@@ -457,30 +461,9 @@ def build(match_id, team, goal_no=1, max_len=30.0, lead=1.0):
             'touch': tch, 's360': s360, 'nar': nar, 'opp': opp, 'minute': g['minute'], 'scorer': nick[g['player']['id']]}
 
 
-MOVES = {   # manager: (match id, team, goal number among that team's shots that scored, seconds before the goal)
-    'guardiola': (18236, 'Barcelona', 1, 16),
-    'luis-enrique': (18242, 'Barcelona', 1, 58),
-    'klopp': (3754208, 'Liverpool', 1, 20),
-    'simeone': (3825787, 'Atlético Madrid', 1, 16),
-    'alonso': (3895232, 'Bayer Leverkusen', 2, 22),
-    'flick': (3857263, 'Germany', 1, 9),
-    'ancelotti': (18241, 'Real Madrid', 2, 29),
-    'mourinho': (69324, 'Real Madrid', 2, 13),
-    'emery': (3825617, 'Sevilla', 1, 25),
-    'nagelsmann': (3930158, 'Germany', 2, 31),
-    'tuchel': (3890301, 'Borussia Dortmund', 2, 45),
-    'pochettino': (3754197, 'Tottenham Hotspur', 4, 15),
-    'gasperini': (3879865, 'Genoa', 3, 15),
-}
 
 if __name__ == '__main__':
-    P = os.path.join(os.path.dirname(__file__), '..', 'data', 'site.json')
-    d = json.load(open(P))
-    only = sys.argv[1:] or list(MOVES)
-    for mid in only:
-        m, team, n, mx = MOVES[mid]
-        r = build(m, team, n, mx)
-        d['RP'][mid] = {k: r[k] for k in ('v', 'labels', 'dur', 'dt', 'P', 'bdt', 'B', 'touch', 's360', 'nar', 'opp')}
-        print(mid, r['scorer'], r['minute'], 'dur', r['dur'], '360' if r['s360'] else 'events', len(json.dumps(d['RP'][mid])) // 1024, 'KB')
-    json.dump(d, open(P, 'w'), ensure_ascii=False, indent=1)
-    open(P, 'a').write('\n')
+    # one move as JSON, for testing; the site's list of moves lives in tools/real_moves.py
+    m, team, n = int(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+    r = build(m, team, n, float(sys.argv[4]) if len(sys.argv) > 4 else 30.0)
+    print(json.dumps({k: r[k] for k in ('labels', 'dur', 's360', 'nar', 'opp')}, ensure_ascii=False, indent=1))

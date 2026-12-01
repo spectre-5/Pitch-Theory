@@ -81,7 +81,7 @@ for (const k of KEYS) {
 /* link-preview images, 1200 × 630, in the dark theme */
 await pg.setViewportSize({ width: 1200, height: 630 });
 await open('managers');
-const thumbs = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#grid .card')].map(a => [a.getAttribute('href').split('/')[2], a.querySelector('svg').outerHTML])));
+const thumbs = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#grid .card, #lgrid .card')].map(a => [a.getAttribute('href').split('/')[2], a.querySelector('svg').outerHTML])));
 const LOGO = '<svg viewBox="0 0 30 22" width="46" height="34" aria-hidden="true"><rect x="1" y="1" width="28" height="20" rx="2" fill="none" stroke="#e7efe9" stroke-width="1.6"/><line x1="15" y1="1" x2="15" y2="21" stroke="#e7efe9" stroke-width="1.1"/><circle cx="15" cy="11" r="3.6" fill="none" stroke="#e7efe9" stroke-width="1.1"/><path d="M5.5 17 Q9 6.5 21.5 6.8" fill="none" stroke="#5cc48b" stroke-width="2.4" stroke-linecap="round"/><path d="M18.6 4.4 L22.2 6.8 L18.9 9.4" fill="none" stroke="#5cc48b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const card = (eyebrow, title, sub, art, foot) => `<div id="og" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 90% at 85% 10%,#14301f 0%,#0a120e 60%);color:#e7efe9;display:grid;grid-template-columns:1fr 1.02fr;gap:44px;padding:56px 60px 52px;font-family:var(--body);box-sizing:border-box">
@@ -101,7 +101,7 @@ const shot = async (name, html) => {
 await mkdir(join(root, 'img/og'), { recursive: true });
 const pitchBox = svg => `<div style="width:100%;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px #000">${svg.replace('<svg ', '<svg style="display:block;width:100%;height:auto" ')}</div>`;
 const four = ['guardiola', 'klopp', 'simeone', 'arteta'].filter(id => thumbs[id]);
-await shot('home', card('24 managers · phase by phase', 'How the best coaches really play', 'Watch elite managers’ teams move on a 3D match camera or a coach’s whiteboard, then read how each one plays.', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%">${four.map(id => pitchBox(thumbs[id])).join('')}</div>`, 'Managers · Tactics explained · Daily puzzle'));
+await shot('home', card('26 managers · 10 legends', 'How the best coaches really play', 'Watch elite managers’ teams move on a 3D match camera or a coach’s whiteboard, then read how each one plays.', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%">${four.map(id => pitchBox(thumbs[id])).join('')}</div>`, 'Managers · Tactics explained · Daily puzzle'));
 const SCH = D.SCHOOLS;
 for (const m of D.M) {
   await shot('m-' + m.id, card(SCH[m.school].name, m.name, m.ver + ' · ' + (m.form || D.FAM[m.fam].name), pitchBox(thumbs[m.id]), 'Playing style, phase by phase'));

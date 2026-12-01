@@ -47,7 +47,7 @@
   <section class="hero">
     <div>
       <h1>How the best coaches <span>really</span> play</h1>
-      <p>A teamsheet says 4-3-3. On the pitch the same eleven become a 3-2-5 with the ball and a 4-4-2 without it. Watch 24 managers’ teams move, phase by phase, with the passing lanes they block and the space they win.</p>
+      <p>A teamsheet says 4-3-3. On the pitch the same eleven become a 3-2-5 with the ball and a 4-4-2 without it. Watch the teams of 26 of today’s managers and 10 legends move, phase by phase, with the passing lanes they block and the space they win.</p>
       <div class="row"><a class="btn solid" href="/managers/klopp/">Start with Klopp</a><a class="btn" href="/versus/">Manager vs Manager</a></div>
     </div>
     <div><div id="stHome"><p class="loading">Loading the pitch…</p></div><p class="feat-cap" id="featCap"></p></div>
@@ -55,6 +55,7 @@
   <div class="sec-title"><h2>The managers</h2><p class="small" id="schoolNote"></p></div>
   <div class="filters"><input id="search" type="search" placeholder="Search managers or clubs" aria-label="Search managers or clubs"><div class="row" id="chips" role="group" aria-label="Filter by school"></div></div>
   <div class="grid" id="grid"></div>
+  <section class="legends" id="legends"><div class="sec-title"><h2>Legends</h2><p class="small">Retired or late coaches who changed how the game is played: full moves, an in-depth article each, and real goals from their own matches where the data exists.</p></div><div class="grid" id="lgrid"></div></section>
 </main>
 
 <main class="wrap" id="v-profile" hidden>
@@ -77,7 +78,7 @@
   </div>
   <div class="under">
     <div class="stats"><div class="stat"><span>Back line</span><b id="sLine">–</b></div><div class="stat"><span>Team length</span><b id="sLen">–</b></div><div class="stat"><span>Team width</span><b id="sWid">–</b></div><div class="stat"><span id="s4l">–</span><b id="s4">–</b></div></div>
-    <div class="phtext"><h2 id="phName"></h2><p id="phText"></p><ul class="nar" id="rNar" hidden></ul><p class="small" id="phNote" style="margin-top:8px"></p><a class="sb" id="sbRep" hidden href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a></div>
+    <div class="phtext"><h2 id="phName"></h2><p id="phText"></p><ul class="nar" id="rNar" hidden></ul><p class="small" id="phNote" style="margin-top:8px"></p><a class="sb" id="sbRep" hidden href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p class="small lr" id="lrRep" hidden>Tracking data: <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> by Ricardo Tavares, shared through Friends of Tracking.</p></div>
   </div>
   <section class="deep" id="deep" hidden></section>
   <div class="dossier" id="dossier"></div>
@@ -85,7 +86,7 @@
 </main>
 
 <main class="wrap" id="v-versus" hidden>
-  <div class="page-head"><h1>Manager vs Manager</h1><p>Pick an attacking move from any of the 24 managers, then any of the 24 defences. The defence keeps its own shape and line, and the space map shows who wins the penalty area.</p></div>
+  <div class="page-head"><h1>Manager vs Manager</h1><p>Pick an attacking move from any manager or legend, then any defence. The defence keeps its own shape and line, and the space map shows who wins the penalty area.</p></div>
   <div class="vs-ctl">
     <label>Attack<select class="sel" id="vsA"></select></label>
     <label>Move<select class="sel" id="vsP"></select></label>
@@ -99,7 +100,7 @@
   </div>
   <div class="vs-out">
     <div><p id="vsHead"></p><p class="big" id="vsBig"></p><p id="vsVerdict" class="muted"></p></div>
-    <div><p>Box space this move finds against all 24 defences</p><ul class="rank" id="vsRank"></ul><p class="small" style="margin-top:10px">A simple model, not a match simulation: each defence keeps its own shape and line height, slides with the ball, never drops behind its six-yard line, and man-marking teams follow their opponents. The figure is the share of the penalty area the attack would reach first at the final ball.</p></div>
+    <div><p>Box space this move finds against every defence</p><ul class="rank" id="vsRank"></ul><p class="small" style="margin-top:10px">A simple model, not a match simulation: each defence keeps its own shape and line height, slides with the ball, never drops behind its six-yard line, and man-marking teams follow their opponents. The figure is the share of the penalty area the attack would reach first at the final ball.</p></div>
   </div>
 </main>
 
@@ -114,7 +115,7 @@
 </main>
 
 <main class="wrap" id="v-puzzle" hidden>
-  <div class="page-head"><h1>Whose team is this?</h1><p id="pzSub">One shape a day from one of the 24 managers. Two guesses. A new puzzle unlocks at midnight your time.</p></div>
+  <div class="page-head"><h1>Whose team is this?</h1><p id="pzSub">One shape a day from one of the managers or legends. Two guesses. A new puzzle unlocks at midnight your time.</p></div>
   <div class="puzzle">
     <div><div id="stZ"></div><p class="small" style="margin-top:8px">The team attacks to the right. Player roles are hidden until you answer.</p></div>
     <div><h2 class="verdict" id="pzPhase" style="margin-top:0"></h2><p class="muted" id="pzClue" style="margin-top:6px"></p><div class="opts" id="pzOpts"></div>
@@ -143,19 +144,21 @@
   <div class="prose">
     <h2>A match camera, and a whiteboard</h2>
     <p>Every manager plays on the same stage. The 3D view follows the ball like a broadcast camera, slows down and draws on the key moment, and shows cover shadows: the passing lanes each defender blocks just by where he stands. The whiteboard shows exactly the same move from above, drawn in marker, for anyone who prefers a flat diagram.</p>
-    <p>Every manager has full moves of three to six steps for every phase, with versions such as Arteta’s 2023–24 and 2025–26 build-ups.</p>
+    <p>Every manager has full moves of three to six steps for every phase, with versions such as Arteta’s 2023–24 and 2025–26 build-ups. The Legends section adds ten retired or late coaches, from Rinus Michels to Louis van Gaal, built the same way and dated to the team they are best known for.</p>
     <h2>How players move</h2>
     <p>Runners start first and move along curved paths. Players near the ball react sooner than those far away. A pass is timed to reach the runner as he arrives, and long balls lift off the pitch. As the ball moves up the pitch, the players behind it follow: a team attacking the box keeps its rest defence near the halfway line of the opponent’s half, not on its own. A defending side never drops behind its six-yard line, the block squeezes instead, and the keeper stands between his line and about 20 m out depending on his back line.</p>
     <h2>The space map</h2>
     <p>Each patch of grass is coloured by which team would reach it first, with every player running at the same speed. It is a simple version of the “pitch control” models professional analysts use, and it updates every frame as players move.</p>
     <h2>Real moves from match data</h2>
-    <p>Thirteen managers have a Real move: a goal from one of their teams rebuilt from <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a>. Every touch is real: who had the ball, where and when, and the ball stays with whoever has it. For goals with StatsBomb 360 data (Alonso’s, Flick’s and Nagelsmann’s), every player the camera could see is placed from freeze-frames taken at each event. Event data alone does not record anyone else, so players the data doesn’t place hold their team’s shape around the ball (the side with the ball spread and onside, the other side a compact block between ball and goal) and run to the next place the data puts them, at realistic speeds. Every Real move links to a YouTube search for the goal itself, since the site cannot embed or host match footage. StatsBomb shares this data free for non-commercial use, and asks for credit and their logo on anything built from it.</p>
+    <p>Twenty-three managers and legends have Real moves, 40 goals in all, rebuilt from <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a>, from the 1970 World Cup final to the 2024 WSL title race. Every touch is real: who had the ball, where and when, and the ball stays with whoever has it. For goals with StatsBomb 360 data (from recent internationals and the 2023–24 Bundesliga), every player the camera could see is placed from freeze-frames taken at each event. Event data alone does not record anyone else, so players the data doesn’t place hold their team’s shape around the ball (the side with the ball spread and onside, the other side a compact block between ball and goal) and run to the next place the data puts them, at realistic speeds. Every Real move links to a YouTube search for the goal itself, since the site cannot embed or host match footage. StatsBomb shares this data free for non-commercial use, and asks for credit and their logo on anything built from it.</p>
+    <p>Two of Klopp’s goals come from tracking data instead: <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a>, a set of 19 Liverpool goals from 2019 tracked from video by Ricardo Tavares and shared through Friends of Tracking. There, every player near the ball is placed 20 times a second, so the runs off the ball are real too; the few players out of the picture hold their team’s shape.</p>
     <a class="sb sb-lg" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="160" height="26" alt="StatsBomb"></a>
     <h2>Ideas from analysts</h2>
     <p>The moves borrow ideas from <a href="https://x.com/saundzo" target="_blank" rel="noopener">@saundzo</a> (anchors and floaters), <a href="https://x.com/htomufc" target="_blank" rel="noopener">@htomufc</a> (moves as chains of beats, and showing when plans fail), <a href="https://x.com/ftblnatt" target="_blank" rel="noopener">@ftblnatt</a> (the run informs the pass), <a href="https://x.com/cirotexts" target="_blank" rel="noopener">@cirotexts</a> (fluid teams depend on timing and fitness) and <a href="https://x.com/ThePurist_" target="_blank" rel="noopener">The Purist</a> (one clear argument per manager). Their views are summarised in our own words and linked on each profile.</p>
     <h2>Data the site can use</h2>
     <div class="tbl"><table><thead><tr><th>Source</th><th>What it has</th><th>Use here</th></tr></thead><tbody>
       <tr><td>StatsBomb open data</td><td>Event data incl. Barcelona 2004–21, La Liga and Premier League 2015–16, Champions League finals</td><td class="ok">Yes while non-commercial, with credit and logo (used here)</td></tr>
+      <tr><td>Last Row (Friends of Tracking)</td><td>19 Liverpool goals from 2019, tracked from video</td><td class="ok">Yes, with credit (used here)</td></tr>
       <tr><td>Wyscout public dataset (2019)</td><td>1,941 matches of event data</td><td class="ok">Yes, with attribution (CC BY 4.0)</td></tr>
       <tr><td>SkillCorner open data</td><td>10 A-League 2024–25 tracking matches</td><td class="ok">Yes, with attribution (MIT)</td></tr>
       <tr><td>FBref, Understat, WhoScored, Sofascore, FotMob</td><td>Stats, xG, ratings</td><td class="no">No scraping; read and cite only</td></tr>
@@ -165,6 +168,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><p>Pitch Theory 0.5. Diagrams and text are original. Real moves use <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a>.</p><a class="sb" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p>Jobs checked December 2026</p></div></footer>
+<footer><div class="wrap"><p>Pitch Theory 0.5. Diagrams and text are original. Real moves use <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a> and <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> tracking data.</p><a class="sb" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p>Jobs checked December 2026</p></div></footer>
 </body>
 </html>

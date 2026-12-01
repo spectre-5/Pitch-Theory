@@ -3,7 +3,7 @@ id: build-up-shapes
 name: Build-up shapes
 cat: With the ball
 sum: How a team arranges itself to bring the ball out from the back: 3-2, 2-3, 4-2 or the box, chosen to beat the opponent’s press.
-who: guardiola, arteta, maresca, de-zerbi, alonso, kompany, luis-enrique, inzaghi
+who: guardiola, arteta, maresca, de-zerbi, alonso, kompany, luis-enrique, inzaghi, van-gaal, cruyff, hayes
 see: inverted-full-back, positional-play, rest-defence
 fig: {"T": [[6,34,"GK"],[22,18,"CB"],[20,34,"CB"],[22,50,"CB"],[34,28,"6"],[34,40,"6"],[52,22,"8"],[52,46,"8"],[62,4,"W"],[62,64,"W"],[68,34,"9"]], "O": [[36,20],[38,34],[36,48],[50,30],[50,40]], "ball": [7.5,34.5], "zones": [[16,12,24,44,"3-2 base"]], "view": [0,0,75,68], "cap": "A 3-2 base against a front three: three centre-backs against three forwards, plus two in front of them. Someone is always free."}
 ---

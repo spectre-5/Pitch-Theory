@@ -3,7 +3,7 @@ id: half-spaces
 name: Half-spaces
 cat: With the ball
 sum: The two channels between the centre and the wings. A player there can see the goal, the wing and the middle, and is hard to mark.
-who: guardiola, arteta, de-zerbi, alonso, klopp, kompany, maresca
+who: guardiola, arteta, de-zerbi, alonso, klopp, kompany, maresca, wenger, heynckes
 see: positional-play, third-man, inverted-full-back
 fig: {"lanes": true, "zones": [[50,13.84,46,11,"half-space"],[50,43.16,46,11,"half-space"]], "T": [[40,34,"6"],[66,19,"8"],[66,49,"8"],[74,3,"W"],[80,34,"9"]], "O": [[80,14],[82,28],[82,40],[80,54],[58,10.5],[58,28],[58,40],[60,53]], "ball": [41.5,34], "arrows": [[41.5,34,64,20,"pass"]], "view": [30,0,105,68], "cap": "The half-spaces run between the edge of the six-yard box and the edge of the penalty area. The 8 receives between full-back, centre-back and midfielder."}
 ---

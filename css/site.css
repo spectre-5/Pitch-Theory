@@ -82,7 +82,7 @@ nav.main a[aria-current=page]::after{content:"";position:absolute;left:12px;righ
 .chk input{width:20px;height:20px;accent-color:var(--accent)}
 .school{display:inline-flex;align-items:center;gap:7px;font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sc)}
 .school::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sc)}
-.badge{font:600 11px/1 var(--mono);letter-spacing:.06em;padding:4px 7px;border-radius:4px;border:1px solid var(--accent);color:var(--accent);text-transform:uppercase}
+.badge{font:600 11px/1 var(--mono);letter-spacing:.06em;padding:4px 7px;white-space:nowrap;border-radius:4px;border:1px solid var(--accent);color:var(--accent);text-transform:uppercase}
 .muted{color:var(--muted)}
 .small{font-size:14px;color:var(--muted)}
 
@@ -123,7 +123,7 @@ nav.main a[aria-current=page]::after{content:"";position:absolute;left:12px;righ
 .card{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 10px 12px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--accent);color:var(--ink);transform:translateY(-2px)}
 .card svg{width:100%;height:auto;border-radius:7px;display:block}
-.card .r{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
+.card .r{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;margin-top:2px}
 .card h3{font:800 30px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
 .card .v{font-size:15px;color:var(--muted)}
 .card .now{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
@@ -379,3 +379,5 @@ html.has-full .tabbar{display:none}
 @media(max-width:600px){
   .crumbs a,.pnav a{display:inline-flex;align-items:center;min-height:44px}
 }
+
+.legends{margin-top:48px}

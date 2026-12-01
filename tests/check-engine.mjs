@@ -21,8 +21,10 @@ for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
     }
   }));
 }
-for (const k in D.RP) {
-  const r = buildReplay(D.RP[k]);
+const RP = JSON.parse(readFileSync(new URL('../data/real.json', import.meta.url)));
+const RPS = Object.entries(RP).flatMap(([k, v]) => [].concat(v).map((rp, i) => [i ? `${k}#${i + 1}` : k, rp]));
+for (const [k, rp] of RPS) {
+  const r = buildReplay(rp);
   for (let n = 1; n < r.T.length; n++) for (const A of ['T', 'O']) r[A][n].forEach((p, i) => {
     const v = dist(p, r[A][n - 1][i]) / r.DT;
     if (v > 11.5) fails.push(`replay ${k}: player moves at ${v.toFixed(1)} m/s at ${(n * r.DT).toFixed(1)} s`);
@@ -46,7 +48,7 @@ for (const k in D.RP) {
       }
     }
   });
-  for (const k in D.RP) { const r = buildReplay(D.RP[k]); for (let n = 1; n < r.B.length; n++) { const v = dist(r.B[n], r.B[n - 1]) / r.DT; if (v > 36) fails.push(`replay ${k}: ball moves at ${v.toFixed(0)} m/s at ${(n * r.DT).toFixed(1)} s`); } }
+  for (const [k, rp] of RPS) { const r = buildReplay(rp); for (let n = 1; n < r.B.length; n++) { const v = dist(r.B[n], r.B[n - 1]) / r.DT; if (v > 36) fails.push(`replay ${k}: ball moves at ${v.toFixed(0)} m/s at ${(n * r.DT).toFixed(1)} s`); } }
 }
 if (fails.length) { console.error(fails.slice(0, 40).join('\n')); console.error(`${fails.length} problem(s)`); process.exit(1); }
 console.log('Engine checks passed.');
