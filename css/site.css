@@ -169,6 +169,13 @@ nav.main a[aria-current=page]::after{content:"";position:absolute;left:12px;righ
 .sw2 span{display:block;font:600 11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .related{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .reading{margin:0;padding-left:18px;color:var(--soft)}
+.numbers .eyebrow{margin:-2px 0 12px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:0;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nums div{background:var(--panel);padding:12px 14px}
+.nums dt{font:600 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nums dd{margin:4px 0 0;font:700 20px/1.25 var(--display);letter-spacing:.01em;color:var(--ink);text-transform:uppercase}
+.numbers .small{margin-top:10px}
+.sources{margin:0;padding-left:22px;color:var(--soft);font-size:15px;display:grid;gap:4px}
 .pnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 .pnav a{text-decoration:none;font-weight:700}
 

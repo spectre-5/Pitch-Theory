@@ -25,10 +25,10 @@ function boot(D) {
   function oneStep(m, ph) {
     const d = m.ph[ph], hl = d.hl || [];
     const beat = hl.length ? hl.map(h => h[1]).join(' · ') : NAMES[ph];
-    if (ph === 'build') return { side: 'att', opp: D.OS.D_HIGH, base: d.p, steps: [{ b: d.b, beat, cap: d.t, spot: hl.map(h => h[0]), rest: d.rest }] };
-    if (ph === 'attack') return { side: 'att', opp: D.OS.D_LOW, base: d.p, steps: [{ b: d.b, beat, cap: d.t, spot: hl.map(h => h[0]), rest: d.rest }] };
-    if (ph === 'press') return { side: 'def', opp: D.OS.A_BUILD, base: d.p, steps: [{ b: 2, beat, cap: d.t, spot: hl.map(h => h[0]) }] };
-    return { side: 'def', opp: D.OS.A_MID, base: d.p, steps: [{ b: 5, beat, cap: d.t, spot: hl.map(h => h[0]) }] };
+    if (ph === 'build') return { side: 'att', opp: D.OS.D_HIGH, base: d.p, steps: [{ b: d.b, beat, cap: '', spot: hl.map(h => h[0]), rest: d.rest }] };
+    if (ph === 'attack') return { side: 'att', opp: D.OS.D_LOW, base: d.p, steps: [{ b: d.b, beat, cap: '', spot: hl.map(h => h[0]), rest: d.rest }] };
+    if (ph === 'press') return { side: 'def', opp: D.OS.A_BUILD, base: d.p, steps: [{ b: 2, beat, cap: '', spot: hl.map(h => h[0]) }] };
+    return { side: 'def', opp: D.OS.A_MID, base: d.p, steps: [{ b: 5, beat, cap: '', spot: hl.map(h => h[0]) }] };
   }
   D.M.forEach(m => {
     m.moves = {};
@@ -170,7 +170,9 @@ function boot(D) {
     $('toCompare').onclick = () => { cmp.a = m.id; };
     const rel = (m.rel || []).filter(id => MG[id]).map(id => `<a class="btn" href="#m-${id}">${esc(MG[id].name)}</a>`).join('');
     const views = (m.views || []).map(([who, txt, url]) => `<li><b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(who)}</a>` : esc(who)}</b>${esc(txt)}</li>`).join('');
+    const st = m.stats;
     $('dossier').innerHTML = `
+      ${st ? `<section class="wide numbers"><h2>By the numbers</h2><p class="eyebrow">${esc(st.title)}</p><dl class="nums">${st.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${st.note ? `<p class="small">${esc(st.note)}</p>` : ''}</section>` : ''}
       <section><h2>The idea</h2><p>${esc(m.idea)}</p><p><b>In transition.</b> ${esc(m.trans)}</p>${m.setp ? `<p><b>Set pieces.</b> ${esc(m.setp)}</p>` : ''}</section>
       <section><h2>Signature roles</h2><ul class="list">${m.roles.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ul></section>
       ${views ? `<section class="wide"><h2>What analysts say</h2><ul class="list views">${views}</ul></section>` : ''}
@@ -178,7 +180,8 @@ function boot(D) {
       <section><h2>How it evolved</h2><p>${esc(m.evo)}</p></section>
       <section><h2>Strengths and weak spots</h2><div class="sw2"><div><span>Strength</span>${esc(m.str)}</div><div><span>How opponents beat it</span>${esc(m.weak)}</div></div></section>
       <section><h2>Family tree</h2><p>Influenced by ${esc(m.infl)}.</p>${rel ? `<div class="related">${rel}</div>` : ''}</section>
-      <section class="wide"><h2>Further reading</h2><ul class="reading">${m.read.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>`;
+      <section class="wide"><h2>Further reading</h2><ul class="reading">${m.read.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>
+      ${m.src ? `<section class="wide"><h2>Sources</h2><ol class="sources">${m.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol></section>` : ''}`;
     const i = D.M.indexOf(m), pv = D.M[(i - 1 + D.M.length) % D.M.length], nx = D.M[(i + 1) % D.M.length];
     $('pnav').innerHTML = `<a href="#m-${pv.id}">← ${esc(pv.name)}</a><a href="#m-${nx.id}">${esc(nx.name)} →</a>`;
     setPhase(m.moves.build ? 'build' : 'sheet', true);

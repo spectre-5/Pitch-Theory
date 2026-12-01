@@ -518,7 +518,7 @@
          7
         ],
         "beat": "Up to the right 8 · winger stays wide",
-        "cap": "Through to the right 8 (Ødegaard), dropping into the right half-space. The right winger stays wide."
+        "cap": "Through to the right 8, dropping into the right half-space. The right winger stays wide."
        },
        {
         "b": 10,
@@ -527,7 +527,7 @@
          10
         ],
         "beat": "Right winger 1v1",
-        "cap": "The winger (Saka) receives 1v1 against the full-back. Arsenal’s right side is set up."
+        "cap": "The winger receives 1v1 against the full-back. Arsenal’s right side is set up."
        }
       ]
      },
@@ -882,7 +882,7 @@
      {
       "b": 5,
       "beat": "6 receives under pressure",
-      "cap": "The 6 (Vitinha) receives with the press arriving."
+      "cap": "The 6 receives with the press arriving."
      },
      {
       "b": 9,
@@ -1124,7 +1124,7 @@
      {
       "b": 2,
       "beat": "GK → left CB",
-      "cap": "Pass to the left centre-back (Van Dijk)."
+      "cap": "Pass to the left centre-back."
      },
      {
       "b": 4,
@@ -1176,7 +1176,7 @@
        4
       ],
       "beat": "Out to the right-back · time to cross",
-      "cap": "Out to the right-back (Alexander-Arnold), who has time because the winger has gone inside."
+      "cap": "Out to the right-back, who has time because the winger has gone inside."
      },
      {
       "b": 8,
@@ -1595,12 +1595,12 @@
    "school": "positional",
    "fam": "433",
    "ver": "Manchester City 2022–23",
-   "now": "Left Manchester City in May 2026",
-   "honours": "Barcelona 2008–12, Bayern 2013–16, Man City 2016–26. Champions League 2009, 2011, 2023.",
+   "now": "City Football Group ambassador (left Manchester City in May 2026)",
+   "honours": "Barcelona 2008–12, Bayern 2013–16, Man City 2016–26. Champions League 2009, 2011, 2023; six Premier League titles with City.",
    "idea": "Control the ball to control the space. Players hold set zones so the ball can always find a free man between the lines, and the team defends by not losing the ball cheaply.",
    "ph": {
     "build": {
-     "t": "A 3+2 that forms during the move. After the first pass the full-backs tuck in to make a back three, and only when the opponent commits does a centre-back step into midfield beside the 6.",
+     "t": "A 3-2-4-1 built during the move. Stones starts in the back line and steps into midfield beside Rodri, the other defenders form a back three, the wingers stay wide and the two 8s push up into the half-spaces as 10s.",
      "p": "6,34 15,13 13,34 30,41 15,55 30,27 46,24 46,45 56,5 66,34 58,63",
      "b": [
       7.5,
@@ -1646,7 +1646,7 @@
      "man": false
     },
     "press": {
-     "t": "A 4-4-2 with an 8 jumping beside the 9, who curves his run to show the ball wide. The second version shows how a third-man bounce beats it.",
+     "t": "The 3-2-4-1 folds into a 4-4-2 to press: one of the 8s jumps up beside the 9, who curves his run to show the ball wide. The second version shows how a third-man bounce beats it.",
      "p": "32,34 58,12 56,28 56,42 60,56 72,40 74,30 88,26 80,10 90,42 82,58",
      "b": [
       92,
@@ -1662,7 +1662,7 @@
      "man": false
     },
     "block": {
-     "t": "A compact 4-4-2 with a high line. City rarely defend deep for long; the aim is to win the ball and restart.",
+     "t": "A compact 4-4-2 with a high line: one of the two midfielders drops into the back line and a narrow midfield four forces opponents wide. City rarely defend deep for long.",
      "p": "12,34 32,16 30,29 30,40 33,52 44,40 44,28 58,30 46,14 60,38 48,54",
      "b": [
       58,
@@ -1737,14 +1737,75 @@
      "https://x.com/ftblnatt/status/1922388970161266748"
     ],
     [
-     "@htomufc",
-     "Thinks the Premier League has moved away from City-style control towards faster, more direct and physical football.",
-     "https://x.com/htomufc/status/1886724602816082412"
+     "The Coaches’ Voice",
+     "In 2022–23 one of the double pivot dropped into the defensive line and one of the 10s pressed beside the striker, turning the 3-2-4-1 into a 4-4-2 whose narrow midfield forced opponents wide.",
+     "https://learning.coachesvoice.com/cv/manchester-city-pep-guardiola-treble-tactics-haaland/"
     ],
     [
      "Opta Analyst",
-     "City had 33.2% possession at Arsenal in September 2025, the lowest of any Guardiola league match. Even his own team has become more direct.",
-     null
+     "City had 33.2% possession in a 1–1 draw at Arsenal in September 2025, the lowest share any Guardiola team has had in a league match. Even his own team had become more direct.",
+     "https://theanalyst.com/articles/manchester-city-transitions-pep-guardiola-counter-attack-arsenal-tactics"
+    ],
+    [
+     "@htomufc",
+     "Thinks the Premier League has moved away from City-style control towards faster, more direct and physical football.",
+     "https://x.com/htomufc/status/1886724602816082412"
+    ]
+   ],
+   "stats": {
+    "title": "Premier League 2022–23",
+    "rows": [
+     [
+      "Finish",
+      "1st (champions)"
+     ],
+     [
+      "Record",
+      "W28 D5 L5"
+     ],
+     [
+      "Points",
+      "89"
+     ],
+     [
+      "Goals",
+      "94 for, 33 against"
+     ],
+     [
+      "Possession",
+      "65.3% average"
+     ]
+    ],
+    "note": "City also won the FA Cup and the Champions League that season, the treble."
+   },
+   "src": [
+    [
+     "Coaches’ Voice: Manchester City 2022/23, how Guardiola masterminded the treble",
+     "https://learning.coachesvoice.com/cv/manchester-city-pep-guardiola-treble-tactics-haaland/"
+    ],
+    [
+     "Coaches’ Voice: the tactical evolution of Guardiola’s Manchester City (2026)",
+     "https://learning.coachesvoice.com/?p=103507"
+    ],
+    [
+     "Opta Analyst: John Stones’ centre-back/midfield hybrid role",
+     "https://theanalyst.com/2023/05/john-stones-centre-midfield-centre-back-hybrid-role/"
+    ],
+    [
+     "Premier League: possession averages under Guardiola",
+     "https://premierleague.com/news/3450189"
+    ],
+    [
+     "StatCity: Manchester City 2022/23 season record",
+     "https://www.statcity.co.uk/Seasons/2022/23"
+    ],
+    [
+     "Opta Analyst: City’s record-low possession at Arsenal (2025)",
+     "https://theanalyst.com/articles/manchester-city-transitions-pep-guardiola-counter-attack-arsenal-tactics"
+    ],
+    [
+     "SI: Guardiola’s role after leaving City",
+     "https://www.si.com/soccer/pep-guardiola-confirms-next-job-man-city-exit"
     ]
    ]
   },
@@ -1755,7 +1816,7 @@
    "fam": "433",
    "ver": "Arsenal 2023–26",
    "now": "Arsenal",
-   "honours": "Arsenal since December 2019. FA Cup 2020; Premier League 2025–26.",
+   "honours": "Arsenal since December 2019. FA Cup 2020; Premier League 2025–26, Arsenal’s first title in 22 years. Champions League runners-up 2026.",
    "idea": "Positional play learned as Guardiola’s assistant, with a much heavier focus on defensive control and set pieces.",
    "ph": {
     "build": {
@@ -1824,7 +1885,7 @@
      "man": false
     },
     "block": {
-     "t": "A compact mid-block 4-4-2, among the meanest defences in the league in recent seasons.",
+     "t": "A compact mid-block 4-4-2. In 2025–26 Arsenal conceded 27 league goals, eight fewer than anyone else.",
      "p": "10,34 28,16 27,29 27,40 29,52 42,40 42,29 56,40 44,15 58,28 44,53",
      "b": [
       58,
@@ -1836,7 +1897,7 @@
     }
    },
    "trans": "Rest defence comes first: two or three defenders and the 6 stay behind every attack, and fouls stop counters early.",
-   "setp": "Corner routines designed by set-piece coach Nicolas Jover, with screens and blocks around the keeper, are a major source of goals.",
+   "setp": "Corner routines designed by set-piece coach Nicolas Jover, with screens and blocks around the keeper. Arsenal scored a Premier League record 18 goals from corners in 2025–26.",
    "roles": [
     [
      "Inverted full-back",
@@ -1863,9 +1924,9 @@
      "The man-oriented press and quick attacks after winning the ball."
     ],
     [
-     "PSG 1–1 Arsenal (PSG won on penalties)",
-     "Champions League final, 2026",
-     "A compact block protecting a lead. Critics called it too cautious."
+     "PSG 1–1 Arsenal (PSG won 4–3 on penalties)",
+     "Champions League final, Budapest, May 2026",
+     "Havertz scored after six minutes and Arsenal defended deep for long spells; a Dembélé penalty took the game to extra time and a shoot-out."
     ]
    ],
    "str": "Defensive solidity and set pieces.",
@@ -1890,13 +1951,61 @@
     ],
     [
      "The Coaches’ Voice",
-     "In 2025–26 Rice mostly played on the left of a double pivot beside Zubimendi, and the defence conceded just five goals in the first 11 league games.",
-     "https://learning.coachesvoice.com/cv/arsenal-tactics-mikel-arteta-2025/"
+     "After 11 games of 2025–26 Arsenal were top with five goals conceded and seven clean sheets, with Rice joining attacks from a double pivot beside Zubimendi.",
+     "https://learning.coachesvoice.com/?p=95666"
     ],
     [
-     "ESPN",
-     "By mid-January 2026, 35% of Arsenal’s league goals came from set pieces, a higher share than any title-winning side on record.",
-     null
+     "TrebleStats",
+     "The title came with 85 points, 19 clean sheets and a Premier League record 18 goals from corners.",
+     "https://treblestats.co.uk/premier-league/2025-2026/arsenal-premier-league-title-2025-26"
+    ]
+   ],
+   "stats": {
+    "title": "Premier League 2025–26",
+    "rows": [
+     [
+      "Finish",
+      "1st (champions)"
+     ],
+     [
+      "Record",
+      "W26 D7 L5"
+     ],
+     [
+      "Points",
+      "85"
+     ],
+     [
+      "Goals",
+      "71 for, 27 against"
+     ],
+     [
+      "From corners",
+      "18 goals (PL record)"
+     ]
+    ],
+    "note": "Arsenal lost the Champions League final to PSG on penalties the same season."
+   },
+   "src": [
+    [
+     "Coaches’ Voice: Arsenal tactics, Mikel Arteta analysis (Nov 2025)",
+     "https://learning.coachesvoice.com/?p=95666"
+    ],
+    [
+     "TrebleStats: Arsenal 2025/26, the numbers behind a first title in 22 years",
+     "https://treblestats.co.uk/premier-league/2025-2026/arsenal-premier-league-title-2025-26"
+    ],
+    [
+     "Wikipedia: 2025–26 Premier League",
+     "https://en.wikipedia.org/wiki/2025%E2%80%9326_Premier_League"
+    ],
+    [
+     "RTÉ: PSG retain the Champions League on penalties (May 2026)",
+     "https://www.rte.ie/sport/soccer/2026/0530/1576005-psg-retain-their-champions-league-crown-on-penalties/"
+    ],
+    [
+     "Premier League: can Arsenal’s defence break Chelsea’s record?",
+     "https://www.premierleague.com/en/news/4437518/can-arsenals-defence-break-chelseas-record-and-win-them-the-title"
     ]
    ]
   },
@@ -1907,7 +2016,7 @@
    "fam": "433",
    "ver": "PSG 2024–26",
    "now": "PSG",
-   "honours": "Barcelona treble 2015. PSG: Champions League 2025 and 2026.",
+   "honours": "Barcelona treble 2015. PSG: Champions League 2025 and 2026, Ligue 1 2024, 2025 and 2026.",
    "idea": "Collective intensity: everyone presses, rotates and attacks. A Barcelona positional base, now far more fluid, with players swapping places instead of holding fixed lanes.",
    "ph": {
     "build": {
@@ -1994,7 +2103,7 @@
    "roles": [
     [
      "Pressing false 9",
-     "Dembélé drops, links play and leads the press."
+     "Dembélé drops, links play and leads the press. After the 2025 final Luis Enrique said the way Dembélé defended was “how you lead a team”."
     ],
     [
      "Full-back as playmaker",
@@ -2009,8 +2118,13 @@
    "matches": [
     [
      "PSG 5–0 Inter",
-     "Champions League final, 2025",
-     "The man-to-man press and the full-backs in attack."
+     "Champions League final, May 2025",
+     "The man-to-man press and the full-backs in attack: Hakimi’s late run into the box for the first goal."
+    ],
+    [
+     "PSG 1–1 Arsenal (PSG won 4–3 on penalties)",
+     "Champions League final, May 2026",
+     "PSG dominated the ball against the meanest defence in Europe after going behind in the sixth minute."
     ],
     [
      "Juventus 1–3 Barcelona",
@@ -2042,6 +2156,59 @@
      "@saundzo",
      "Vitinha calls the rotations “mobility”: if the 9 leaves, someone goes to 9; if the left-back goes high, someone takes his spot.",
      "https://x.com/saundzo/status/2063601129649315931"
+    ],
+    [
+     "UEFA technical observers",
+     "In the 2025 final Dembélé was PSG’s “presser-in-chief”; the whole team pushed high into Inter’s half whenever he went to the goalkeeper.",
+     "https://www.uefa.com/uefachampionsleague/news/029a-1de9d126962d-87e708b9adaf-1000--in-the-zone-how-paris-movement-bewildered-inter/"
+    ]
+   ],
+   "stats": {
+    "title": "Ligue 1 2024–25",
+    "rows": [
+     [
+      "Finish",
+      "1st (champions)"
+     ],
+     [
+      "Record",
+      "W26 D6 L2"
+     ],
+     [
+      "Points",
+      "84 (record for a 34-game season)"
+     ],
+     [
+      "Goals",
+      "92 for, 35 against"
+     ],
+     [
+      "Possession",
+      "68.2%, the league’s highest"
+     ]
+    ],
+    "note": "They won the Champions League final 5–0 the same season, and retained it in 2026."
+   },
+   "src": [
+    [
+     "Coaches’ Voice: PSG 5 Inter 0, Champions League final tactical analysis",
+     "https://learning.coachesvoice.com/cv/psg-inter-2025-champions-league-final-tactics/"
+    ],
+    [
+     "UEFA: how Paris’ movement bewildered Inter",
+     "https://www.uefa.com/uefachampionsleague/news/029a-1de9d126962d-87e708b9adaf-1000--in-the-zone-how-paris-movement-bewildered-inter/"
+    ],
+    [
+     "PSG: retrospective of the 2024–25 Ligue 1 season",
+     "https://www.psg.fr/pt/content/retrospectiva-2024-25-uma-temporada-de-sonhos"
+    ],
+    [
+     "Outlook India: Ligue 1 points record",
+     "https://www.outlookindia.com/amp/story/sports/football/french-ligue-1-2024-25-final-matchday-wrap"
+    ],
+    [
+     "Ligue 1: 2026–27 preview, Paris Saint-Germain",
+     "https://ligue1.com/en/articles/l1_article_5693-26-27-preview-14-paris-saint-germain"
     ]
    ]
   },
@@ -2661,8 +2828,8 @@
    "school": "pressing",
    "fam": "433",
    "ver": "Liverpool 2018–20",
-   "now": "Red Bull head of global football (not coaching)",
-   "honours": "Dortmund: Bundesliga 2011, 2012. Liverpool: Champions League 2019, Premier League 2019–20.",
+   "now": "Germany head coach (since August 2026)",
+   "honours": "Dortmund: Bundesliga 2011, 2012; DFB-Pokal 2012. Liverpool: Champions League 2019, Club World Cup 2019, Premier League 2019–20, FA Cup 2022, League Cup 2022 and 2024.",
    "idea": "Gegenpressing: the best moment to win the ball is just after you lose it, high up the pitch.",
    "ph": {
     "build": {
@@ -2686,7 +2853,7 @@
      "man": false
     },
     "attack": {
-     "t": "The full-backs are the main creators. Alexander-Arnold crosses early and the front three crowd the box.",
+     "t": "The full-backs are the main creators: in 2019–20 Alexander-Arnold and Robertson had 25 league assists between them. Alexander-Arnold crosses early and the front three crowd the box.",
      "p": "24,34 84,6 50,24 50,44 80,62 60,34 66,22 70,50 90,24 90,36 92,46",
      "b": [
       81.3,
@@ -2746,14 +2913,18 @@
    "roles": [
     [
      "Creative full-backs",
-     "Alexander-Arnold and Robertson."
+     "Alexander-Arnold and Robertson: 25 league assists between them in 2019–20."
     ],
     [
      "Pressing false 9",
-     "Firmino."
+     "Firmino dropped off the front line, linked play and led the counter-press from the front."
+    ],
+    [
+     "Widening right 8",
+     "Henderson made runs out wide around Salah’s movements inside."
     ]
    ],
-   "evo": "Dortmund 2008–15: chaotic, “heavy metal” pressing. Liverpool 2015–24: from that chaos to a more controlled side in 2019–22.",
+   "evo": "Dortmund 2008–15: chaotic, “heavy metal” pressing. Liverpool 2015–24: from that chaos to a more controlled side in 2019–22, with more of the attack built through the full-backs. Red Bull’s head of global soccer in 2025–26, then Germany head coach from August 2026.",
    "matches": [
     [
      "Liverpool 4–0 Barcelona",
@@ -2776,9 +2947,71 @@
    ],
    "read": [
     "Raphael Honigstein, Bring the Noise (book)",
+    "Pep Lijnders, Intensity (book)",
+    "The Coaches’ Voice: Klopp coach watch",
     "Tifo Football"
    ],
-   "thesis": "Klopp’s Liverpool treated losing the ball as the start of their next attack."
+   "thesis": "Klopp’s Liverpool treated losing the ball as the start of their next attack.",
+   "views": [
+    [
+     "The Coaches’ Voice",
+     "His Bundesliga teams were marked by aggressive counter-pressing, efficient regains and strong duelling; at Liverpool the wide areas were fruitful thanks to the full-backs and the right 8’s widening runs.",
+     "https://learning.coachesvoice.com/cv/jurgen-klopp-tactics-liverpool/"
+    ],
+    [
+     "Liverpool FC",
+     "In the title season the club’s analysis noted that pressing and counter-pressing remained “the foundation stones” of the style, even as the team became good at much more.",
+     "https://www.liverpoolfc.com/news/features/402474-liverpool-premier-league-champions-tactics"
+    ]
+   ],
+   "stats": {
+    "title": "Premier League 2019–20",
+    "rows": [
+     [
+      "Finish",
+      "1st (champions)"
+     ],
+     [
+      "Record",
+      "W32 D3 L3"
+     ],
+     [
+      "Points",
+      "99"
+     ],
+     [
+      "Goals",
+      "85 for, 33 against"
+     ],
+     [
+      "Title sealed",
+      "With 7 games to spare"
+     ]
+    ],
+    "note": "A year earlier they finished second on 97 points, one behind City."
+   },
+   "src": [
+    [
+     "Coaches’ Voice: the evolution of Jürgen Klopp’s tactics at Liverpool",
+     "https://learning.coachesvoice.com/cv/jurgen-klopp-tactics-liverpool/"
+    ],
+    [
+     "Coaches’ Voice: where the 2019/20 title was won",
+     "https://learning.coachesvoice.com/?p=31056"
+    ],
+    [
+     "Liverpool FC: the tactics that made Liverpool champions",
+     "https://www.liverpoolfc.com/news/features/402474-liverpool-premier-league-champions-tactics"
+    ],
+    [
+     "Premier League: 2019/20 records",
+     "https://premierleague.com/news/1745296"
+    ],
+    [
+     "Bundesliga.com: Klopp appointed Germany head coach",
+     "https://www.bundesliga.com/en/bundesliga/news/jurgen-klopp-new-germany-head-coach-nagelsmann-liverpool-38077"
+    ]
+   ]
   },
   {
    "id": "ancelotti",
@@ -2909,8 +3142,8 @@
    "school": "reactive",
    "fam": "442",
    "ver": "Atlético Madrid 2013–16",
-   "now": "Atlético Madrid",
-   "honours": "La Liga 2014, 2021. Europa League 2012, 2018.",
+   "now": "Atlético Madrid (contract to 2027)",
+   "honours": "Atlético since December 2011. La Liga 2014, 2021; Europa League 2012, 2018; Copa del Rey 2013. Champions League runners-up 2014, 2016.",
    "idea": "Compact, aggressive and reactive. Win the battle for space, then hurt opponents on the break and from set pieces.",
    "ph": {
     "build": {
@@ -3020,10 +3253,76 @@
     "conte"
    ],
    "read": [
-    "The Athletic",
-    "Tifo Football"
+    "Spielverlagerung: Atlético under Simeone (2014)",
+    "Jonathan Wilson on the narrow 4-4-2 (Bleacher Report, 2014)",
+    "The Coaches’ Voice: Simeone coach watch"
    ],
-   "thesis": "Simeone’s Atlético made the middle of the pitch a no-go zone and dared you to cross."
+   "thesis": "Simeone’s Atlético made the middle of the pitch a no-go zone and dared you to cross.",
+   "views": [
+    [
+     "Spielverlagerung",
+     "Atlético were one of the few teams to use the 4-4-2 both with and without the ball.",
+     "https://spielverlagerung.com/2014/07/16/atletico-madrid-under-diego-simeone-2014/"
+    ],
+    [
+     "Jonathan Wilson",
+     "Described the title team’s shape as an unorthodox, narrow 4-4-2 at the head of the season’s unexpected 4-4-2 revival.",
+     "https://bleacherreport.com/articles/1915390-can-simeones-atletico-madrid-beat-barcelona-with-unorthodox-narrow-4-4-2"
+    ],
+    [
+     "The Coaches’ Voice",
+     "Notes Simeone’s alternative to the high press: the team reorganises into a more compact, deeper block.",
+     "https://learning.coachesvoice.com/?p=28816"
+    ]
+   ],
+   "stats": {
+    "title": "La Liga 2013–14",
+    "rows": [
+     [
+      "Finish",
+      "1st (champions)"
+     ],
+     [
+      "Record",
+      "W28 D6 L4"
+     ],
+     [
+      "Points",
+      "90"
+     ],
+     [
+      "Goals",
+      "77 for, 26 against (best defence)"
+     ],
+     [
+      "2015–16",
+      "18 conceded, joint La Liga record"
+     ]
+    ],
+    "note": "The 2014 title broke the Barcelona/Real Madrid duopoly that had lasted since 2004."
+   },
+   "src": [
+    [
+     "Spielverlagerung: Atlético Madrid under Diego Simeone in 2014",
+     "https://spielverlagerung.com/2014/07/16/atletico-madrid-under-diego-simeone-2014/"
+    ],
+    [
+     "Coaches’ Voice: Diego Simeone coach watch",
+     "https://learning.coachesvoice.com/?p=28816"
+    ],
+    [
+     "LaLiga: Atlético Madrid, 2013–14 champions",
+     "https://www.laliga.com/en-ES/news/special-mention-atletico-madrid-2013-14-liga-bbva-champions"
+    ],
+    [
+     "Atlético de Madrid: Oblak equals the fewest goals conceded in a Liga season",
+     "https://en.atleticodemadrid.com/noticias/oblak-least-scored-goalkeeper-of-the-2015-2016-league"
+    ],
+    [
+     "Into the Calderón: Simeone to stay for 2026/27",
+     "https://www.intothecalderon.com/atletico-madrid-news/22930/diego-simeone-stay-atletico-madrid-contract-news"
+    ]
+   ]
   },
   {
    "id": "mourinho",
@@ -4231,7 +4530,7 @@
    "school": "positional",
    "fam": "433",
    "ver": "Tottenham 2023–24",
-   "now": "Re-check before launch",
+   "now": "Al-Nassr (since July 2026)",
    "honours": "Australia: Asian Cup 2015. Tottenham: Europa League 2025.",
    "idea": "Front-foot attacking football with a very high line, whatever the opponent.",
    "ph": {
@@ -4339,7 +4638,7 @@
    "school": "intensity",
    "fam": "4231",
    "ver": "Tottenham 2016–19",
-   "now": "USA national team (re-check after the 2026 World Cup)",
+   "now": "Manchester United (since November 2026)",
    "honours": "PSG: Ligue 1 2021–22. Tottenham: Champions League final 2019.",
    "idea": "Bielsa-inspired intensity: a high press and attacking full-backs.",
    "ph": {
