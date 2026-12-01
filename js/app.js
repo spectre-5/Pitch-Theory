@@ -132,23 +132,24 @@ function boot(D) {
   $('pPh').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setPhase(b.dataset.k, true); });
   $('pVar').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; vi = +b.dataset.i; [...$('pVar').children].forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.i === vi))); loadVariant(true); });
   /* real move replay in the same stage */
-  const rDur = () => cur.real.frames[cur.real.frames.length - 1][0];
+  const rDur = () => cur.real.dur;
   const repFrame = t => { if (!cur.real.sim) cur.real.sim = buildReplay(cur.real); return cur.real.sim.at(t); };
+  const narSay = (r, n) => n[1] === 'Opp' ? `${r.opp}: ${n[3]} ${n[2]}` : `${n[1] === 'Shot' ? 'Shot' : n[1] === 'Ball Recovery' ? 'Wins ball' : 'Pass'} · ${r.labels[n[2]]} (${n[3]})`;
   function startReplay() {
     const r = cur.real; rep.t = 0;
     stP.setTeam(teamOf(cur.id, true), r.labels);
-    stP.show({ arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], side: 'rep', beat: r.title, cap: r.sub }, { bug: 'Real move · StatsBomb data', title: `${r.title} — real move`, T: 1 });
-    $('phText').textContent = r.note; $('phNote').textContent = 'The ball’s path, the timing and every player on the ball come from StatsBomb open event data. Event data does not record players away from the ball, so they are modelled: the defending side slides as a block, holds its line, presses the ball and tracks runners, and the attacking side keeps its shape and stays onside.';
+    stP.show({ arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], side: 'rep', beat: r.title, cap: r.sub }, { bug: r.s360 ? 'Real move · StatsBomb 360 data' : 'Real move · StatsBomb data', title: `${r.title} — real move`, T: 1 });
+    $('phText').textContent = r.note; $('phNote').textContent = r.s360 ? 'Rebuilt from StatsBomb open data. Every touch comes from the match events, and every player the camera could see is placed from StatsBomb 360 freeze-frames at each event. Players out of shot hold their team’s shape around the ball.' : 'Rebuilt from StatsBomb open event data. Every touch (who, where and when) is real. Event data does not record players away from the ball, so they hold their team’s shape around the ball and run to where the data next places them.';
     const yr = (r.sub.match(/\d{4}/) || [''])[0], scorer = (r.nar.find(n => n[1] === 'Shot') || [])[3] || '';
     $('rYT').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${r.title.replace('–', '-')} ${yr} ${scorer} goal`);
-    $('rNar').innerHTML = r.nar.map(n => `<li>${n[0].toFixed(1)}s · ${n[1] === 'Shot' ? 'Shot' : n[1] === 'Ball Recovery' ? 'Wins ball' : 'Pass'} · ${esc(r.labels[n[2]])} (${esc(n[3])})</li>`).join('');
+    $('rNar').innerHTML = r.nar.map(n => `<li${n[1] === 'Opp' ? ' class="opp"' : ''}>${n[0].toFixed(1)}s · ${esc(narSay(r, n))}</li>`).join('');
     setStats(null); repShow(); if (!reduce) repPlay(true);
   }
   function repShow() {
-    const F = repFrame(rep.t); mP.set(F.T, F.O, F.B);
+    const F = repFrame(rep.t); mP.set(F.T, F.O, F.B); mP.loft = F.lift || 0;
     const tr = []; for (let u = Math.max(0, rep.t - 4); u <= rep.t; u += 0.2) tr.push({ ...repFrame(u).B }); tr.push({ ...F.B }); stP.trail = tr;
     let ev = null; cur.real.nar.forEach(n => { if (n[0] <= rep.t + 0.05) ev = n; });
-    const beat = ev ? `${ev[1] === 'Shot' ? 'Shot' : ev[1] === 'Ball Recovery' ? 'Ball won' : 'Pass'} · ${cur.real.labels[ev[2]]}` : cur.real.title;
+    const beat = ev ? (ev[1] === 'Opp' ? `${cur.real.opp} ${ev[2]}` : `${ev[1] === 'Shot' ? 'Shot' : ev[1] === 'Ball Recovery' ? 'Ball won' : 'Pass'} · ${cur.real.labels[ev[2]]}`) : cur.real.title;
     if (stP.decor.beat !== beat) stP.show({ ...stP.decor, beat, cap: cur.real.sub }, stP.info);
     $('rScrub').value = Math.round(rep.t / rDur() * 1000); $('rTime').textContent = `${rep.t.toFixed(1)} s`;
     let on = -1; cur.real.nar.forEach((n, j) => { if (n[0] <= rep.t + 0.05) on = j; }); [...$('rNar').children].forEach((li, j) => li.classList.toggle('on', j === on));

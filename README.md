@@ -46,6 +46,6 @@ The live site runs on Cloudflare Workers at https://pitch-theory.spectre-dev-9.w
 
 ## Data and credits
 
-- Real moves use [StatsBomb open data](https://github.com/statsbomb/open-data), which is free for non-commercial use with credit. **Before launch, add the StatsBomb logo** as their terms ask.
+- Real moves are built offline with `python3 tools/realmove.py [manager ...]` (list in `MOVES` at the bottom of the file); the site only plays the frames back. They use [StatsBomb open data](https://github.com/statsbomb/open-data), which is free for non-commercial use with credit. **Before launch, add the StatsBomb logo** as their terms ask.
 - All text and diagrams are original. The pitch shows roles, never player names; teams wear plain colours, with no crests, kits, photos or broadcast footage.
 - Managers' jobs were checked in November and December 2026. Each of the five fully animated managers has a `stats` block and a `src` list (sources) in `data/site.json`; add the same when researching the others.

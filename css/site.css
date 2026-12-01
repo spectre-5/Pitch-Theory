@@ -153,6 +153,8 @@ nav.main a[aria-current=page]::after{content:"";position:absolute;left:12px;righ
 .nar{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .nar li{font:500 12px/1.3 var(--mono);padding:5px 9px;border-radius:5px;background:var(--panel2);color:var(--muted)}
 .nar li.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.nar li.opp{border:1px dashed var(--line);background:transparent}
+.nar li.opp.on{background:var(--ink);color:var(--bg);border-style:solid}
 .scrub{flex:1 1 220px;accent-color:var(--accent);min-height:44px}
 .dossier{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 44px;padding-block:44px 0;border-top:1px solid var(--line);margin-top:36px}
 .dossier h2{font:800 36px/1 var(--display);text-transform:uppercase;margin-bottom:12px}
