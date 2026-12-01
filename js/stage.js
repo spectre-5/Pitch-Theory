@@ -139,7 +139,7 @@ export function Stage(host, opts = {}) {
     if ((dc.rest || []).length >= 3) { poly(hull(dc.rest.map(i => F.T[i]))); c3.fillStyle = 'rgba(143,240,180,.13)'; c3.fill(); }
     if (X.trail && X.trail.length > 1) { c3.save(); c3.lineCap = 'round'; c3.lineJoin = 'round'; c3.strokeStyle = 'rgba(255,255,255,.75)'; c3.lineWidth = Math.max(1.5, W / 520); c3.setLineDash([W / 110, W / 160]); poly(X.trail); c3.stroke(); c3.restore(); }
     (dc.arrows || []).forEach(a => {
-      const start = a.kind === 'pass' ? (X.info.passFrac || 0) : 0, u = clamp((p - start) / .5, 0, 1); if (u <= 0) return;
+      const start = a.kind === 'pass' ? (X.info.passFrac || 0) : 0, u = clamp((p - start) / (a.kind === 'pass' ? Math.max(.12, X.info.passDur || .5) : .5), 0, 1); if (u <= 0) return;
       const pts = curvePts(a.a, a.c, a.z, 24).slice(0, Math.max(2, Math.round(24 * u) + 1)), col = a.kind === 'run' ? '#8ff0b4' : a.kind === 'pass' ? '#ffffff' : '#ff5a4f';
       c3.save(); c3.lineCap = 'round'; c3.lineWidth = Math.max(2, W / (a.kind === 'pass' ? 420 : 300)); c3.strokeStyle = col; c3.shadowColor = col; c3.shadowBlur = W / 120;
       if (a.kind === 'pass') c3.setLineDash([W / 90, W / 140]);
@@ -180,7 +180,9 @@ export function bind(stage, motion, getInfo, ui, end) {
     show: (s, i, snap, done) => {
       const list = pl.list, slow = stage.mode === '3d' && s.spot.length > 0 && i > 0 && !snap, dur = stepDur(list, i);
       motion.go(s, { movers: s.movers, omovers: s.omovers, dur, slow: slow ? 1.8 : 1, snap, done });
-      stage.show(s, { ...getInfo(i, list.length, s), slow, T: motion.T || dur, passFrac: motion.passAt, passMs: motion.passAt * (motion.T || dur) });
+      /* the pass arrow follows the ball's real line: from where the passer lets it go to where the receiver takes it */
+      const pa = !snap && motion.passArrow, arrows = pa ? s.arrows.map(a => a.kind === 'pass' ? { ...a, ...pa } : a) : s.arrows;
+      stage.show({ ...s, arrows }, { ...getInfo(i, list.length, s), slow, T: motion.T || dur, passFrac: snap ? 0 : motion.passAt, passDur: snap ? 0 : motion.passDur, passMs: snap ? 0 : motion.passAt * (motion.T || dur) });
     }, ui, end
   });
   return pl;

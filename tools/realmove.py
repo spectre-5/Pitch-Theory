@@ -11,7 +11,7 @@ Only the ball and players on the ball come from the data. Every other position i
 player's average position in that half; js/replay.js models how they really move.
 StatsBomb open data: https://github.com/statsbomb/open-data (non-commercial use, credit StatsBomb).
 """
-import json, os, sys, urllib.request
+import json, math, os, sys, urllib.request
 
 BASE = 'https://raw.githubusercontent.com/statsbomb/open-data/master/data'
 CACHE = '/tmp/sb'
@@ -65,6 +65,9 @@ def on_pitch(events, team, upto_index):
         elif t == 'Substitution' and e['player']['id'] in pos:
             pos[e['substitution']['replacement']['id']] = pos.pop(e['player']['id'])
     return pos
+
+
+VMAX = 30.0
 
 
 def build(match_id, team, goal_no=1, max_len=30.0):
@@ -122,6 +125,20 @@ def build(match_id, team, goal_no=1, max_len=30.0):
                 if k == 'carry' and pid:
                     key(pid, te, end)
     ball.sort(key=lambda b: b[0])
+
+    # A ball can't travel faster than about 30 m/s (a hard shot), but event timestamps and locations don't always
+    # agree. Where they would make it faster, stretch the clock from that point on (ball, players and narration alike).
+    shifts, fixed, acc = [], [ball[0]], 0.0
+    for (ta, a), (tb, b) in zip(ball, ball[1:]):
+        need = math.dist(a, b) / VMAX
+        if tb - ta < need:
+            shifts.append((tb, need - (tb - ta)))
+            acc += need - (tb - ta)
+        fixed.append((round(tb + acc, 2), b))
+    def shift(tt):
+        return round(tt + sum(d for at, d in shifts if tt >= at - 1e-9), 2)
+    ball = fixed
+    keys = {pid: [(shift(tk), p) for tk, p in ks] for pid, ks in keys.items()}
     end_t = ball[-1][0]
 
     def interp(pts, t):
@@ -162,7 +179,7 @@ def build(match_id, team, goal_no=1, max_len=30.0):
     nar = []
     for e in seq:
         if e['team']['name'] == team and e['type']['name'] in names and e.get('player', {}).get('id') in ids:
-            nar.append([round(secs(e['timestamp']) - t0, 1), names[e['type']['name']], ids.index(e['player']['id']), nick[e['player']['id']]])
+            nar.append([round(shift(round(secs(e['timestamp']) - t0, 2)), 1), names[e['type']['name']], ids.index(e['player']['id']), nick[e['player']['id']]])
     return {'labels': labels, 'frames': frames, 'nar': nar, 'minute': g['minute'], 'scorer': nick[g['player']['id']]}
 
 

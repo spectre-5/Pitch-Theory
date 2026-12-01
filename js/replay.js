@@ -79,5 +79,18 @@ export function buildReplay(r) {
     const tt = pos[2].map(p => ({ x: p.x, y: p.y })), oo = pos[3].map(p => ({ x: p.x, y: p.y }));
     T.push(tt); O.push(oo); Bs.push(B);
   }
+  /* the ball belongs to whoever has it: while a player is on it, it stays at his feet as he is shown (not where the raw
+     event says), and between touches it travels from where the last player let it go to where the next one takes it */
+  const heldBy = t => { let best = null, bd = 1e9; for (const s of [2, 3]) iv[s].forEach((L, i) => { for (const [t0, t1] of L) if (t >= t0 - 0.05 && t <= t1 + 0.05) { const d = Math.hypot(rawAt(t, s, i).x - ballAt(t).x, rawAt(t, s, i).y - ballAt(t).y); if (d < bd) { bd = d; best = { s, i }; } } }); return best; };
+  const H = Bs.map((_, n) => heldBy(n * DT));
+  H.forEach((h, n) => { if (!h) return; const t = n * DT, raw = rawAt(t, h.s, h.i), rb = ballAt(t), p = (h.s === 2 ? T : O)[n][h.i]; let ox = rb.x - raw.x, oy = rb.y - raw.y; const m = Math.hypot(ox, oy); if (m > 1) { ox /= m; oy /= m; } Bs[n] = { x: p.x + ox, y: p.y + oy }; });
+  for (let n = 0; n < N; n++) {
+    if (H[n]) continue;
+    let e = n; while (e + 1 < N && !H[e + 1]) e++;
+    const corr = k => k < 0 || k >= N || !H[k] ? { x: 0, y: 0 } : { x: Bs[k].x - ballAt(k * DT).x, y: Bs[k].y - ballAt(k * DT).y };
+    const cA = corr(n - 1), cB = corr(e + 1);
+    for (let k = n; k <= e; k++) { const w = (k - n + 1) / (e - n + 2), rb = ballAt(k * DT); Bs[k] = { x: rb.x + cA.x + (cB.x - cA.x) * w, y: rb.y + cA.y + (cB.y - cA.y) * w }; }
+    n = e;
+  }
   return { DT, dur, T, O, B: Bs, at(t) { const f = clamp(t / DT, 0, N - 1), i = Math.min(N - 2, Math.floor(f)), w = f - i, L = (a, c) => a + (c - a) * w, mix = (A, C) => A.map((p, j) => ({ x: L(p.x, C[j].x), y: L(p.y, C[j].y) })); return { T: mix(T[i], T[i + 1]), O: mix(O[i], O[i + 1]), B: { x: L(Bs[i].x, Bs[i + 1].x), y: L(Bs[i].y, Bs[i + 1].y) }, lift: 0, p: 9 }; } };
 }
