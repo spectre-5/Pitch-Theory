@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pitch-theory.spectre-dev-9.workers.dev/sitemap.xml

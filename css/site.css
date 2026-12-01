@@ -148,7 +148,7 @@ nav.main a[aria-current=page]::after{content:"";position:absolute;left:12px;righ
 .stat span{display:block;font:600 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .stat b{display:block;font:700 30px/1.15 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:4px}
 .stat b small{font:600 13px var(--body);color:var(--muted);margin-left:3px;letter-spacing:0}
-.phtext h3{font:800 32px/1 var(--display);text-transform:uppercase;margin-bottom:8px}
+.phtext h2,.phtext h3{font:800 32px/1 var(--display);text-transform:uppercase;margin-bottom:8px}
 .phtext p{color:var(--soft)}
 .nar{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .nar li{font:500 12px/1.3 var(--mono);padding:5px 9px;border-radius:5px;background:var(--panel2);color:var(--muted)}
@@ -222,7 +222,13 @@ select.sel{min-height:44px;font:600 16px var(--body);padding:0 10px;border-radiu
 .tbl th{font:600 11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
 footer{border-top:1px solid var(--line);margin-top:56px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:20px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding-block:20px;font-size:14px;color:var(--muted)}
+/* StatsBomb credit: their full-colour logo on the page's own panel colour, so it sits in both themes */
+.sb{display:inline-flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--muted);font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;width:fit-content;min-height:36px}
+.sb img{display:block;height:19px;width:auto}
+.sb:hover{border-color:var(--line-strong);color:var(--soft)}
+.sb-lg{margin-top:4px;padding:8px 14px}.sb-lg img{height:26px}
+.phtext .sb{margin-top:12px}
 .loading{padding:60px 0;color:var(--muted)}
 #stP,#stV{max-width:min(100%,calc((100vh - 260px) * 16 / 9));margin-inline:auto}
 #v-profile .ctl,#v-versus>.ctl{max-width:min(100%,calc((100vh - 260px) * 16 / 9));margin-inline:auto}
@@ -323,3 +329,53 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 .f-press{stroke:#d0392b}.f-m-press{fill:#d0392b}
 @media(max-width:1100px){.deep,.concept .cbody{grid-template-columns:1fr}.deep .toc,.concept .cside{position:static;max-height:none}.deep .toc ol{columns:2;column-gap:24px}}
 @media(max-width:600px){.deep .toc ol{columns:1}}
+
+/* ---- phones: bottom tab bar, bigger pitch, full screen ---- */
+.tabbar,.info-btn{display:none}
+.info-btn{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);color:var(--soft);place-items:center}
+.info-btn svg{width:20px;height:20px}
+.info-btn[aria-current=page]{color:var(--accent);border-color:var(--accent)}
+.tocd summary{list-style:none;cursor:pointer}
+.tocd summary::-webkit-details-marker{display:none}
+@media(min-width:601px){.tocd summary{display:none}}
+.screen .fs{position:absolute;right:10px;bottom:10px;z-index:3;width:40px;height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(6,14,10,.55);color:#e9f3ec;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
+.screen .fs:hover{background:rgba(6,14,10,.8)}
+.screen .fs svg{width:20px;height:20px}
+.screen .fs .fs-off,.screen.full .fs .fs-on{display:none}
+.screen.full .fs .fs-off{display:block}
+.screen .rot{display:none}
+.screen.full{position:fixed;inset:0;z-index:100;width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#06140c}
+.screen.full .fs{right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px))}
+html.has-full{overflow:hidden}
+@media(orientation:portrait){.screen.full .rot{display:block;position:absolute;left:0;right:0;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 60px));text-align:center;color:#cfe3d6;font:600 14px/1.3 var(--body);padding:0 24px}}
+@media(max-width:600px){
+  nav.main{display:none}
+  .navwrap{width:auto}
+  header.top .wrap{flex-wrap:nowrap}
+  .logo{font-size:24px}
+  .info-btn{display:inline-grid}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--head-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--muted);text-decoration:none;font:600 11px/1 var(--body);letter-spacing:.02em;border-radius:10px;position:relative}
+  .tabbar a svg{width:23px;height:23px}
+  .tabbar a[aria-current=page]{color:var(--accent)}
+  .tabbar a[aria-current=page]::before{content:"";position:absolute;top:-4px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  .screen{aspect-ratio:4/3}
+  .screen.flat{aspect-ratio:16/9}
+  .screen.full{aspect-ratio:auto}
+  #pPh,#cPh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+  #pPh .btn,#cPh .btn{justify-content:center;padding:0 8px;white-space:normal;text-align:center;line-height:1.1}
+  #pVar{flex-wrap:wrap;overflow:visible}
+  #pVar .btn{white-space:normal}
+  .tocd{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .tocd summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;font-weight:600;color:var(--ink)}
+  .tocd summary::after{content:"+";font:600 20px/1 var(--mono);color:var(--accent)}
+  .tocd[open] summary::after{content:"–"}
+  .tocd ol{margin:0 14px 12px}
+  footer .wrap{flex-direction:column;align-items:flex-start}
+}
+html.has-full .tabbar{display:none}
+.screen.full .lower{right:76px}
+@media(max-width:600px){
+  .crumbs a,.pnav a{display:inline-flex;align-items:center;min-height:44px}
+}

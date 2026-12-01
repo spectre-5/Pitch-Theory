@@ -1,4 +1,4 @@
-import { reduce, $, dist, f2, P, toward, esc, THEIR_GOAL } from './util.js';
+import { reduce, $, dist, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect } from './engine.js';
 import { buildReplay } from './replay.js';
@@ -60,7 +60,7 @@ function boot(D, A) {
   function loadFeat() {
     const [id, ph, vi] = FEAT[featI], m = MG[id], v = m.moves[ph][vi];
     stH.setTeam(m.team, famLab(m));
-    $('featCap').innerHTML = `Now showing: <a href="#m-${id}">${esc(m.name)}</a>, ${esc(NAMES[ph].toLowerCase())}${v.label ? ' (' + esc(v.label) + ')' : ''}. Click a manager below to explore every phase.`;
+    $('featCap').innerHTML = `Now showing: <a href="${href('m-' + id)}">${esc(m.name)}</a>, ${esc(NAMES[ph].toLowerCase())}${v.label ? ' (' + esc(v.label) + ')' : ''}. Click a manager below to explore every phase.`;
     pH.load(v.states); if (!reduce) pH.play();
   }
   stH.setMode('3d');
@@ -82,7 +82,7 @@ function boot(D, A) {
     const q = $('search').value.trim().toLowerCase();
     const list = D.M.filter(m => (filter === 'all' || (filter === 'real' ? !!m.real : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q))).sort((a, b) => (!!b.real - !!a.real));
     $('schoolNote').textContent = filter === 'all' || filter === 'real' ? `${list.length} managers · full moves for every phase · ${D.M.filter(m => m.real).length} with a real goal rebuilt from match data` : D.SCHOOLS[filter].note;
-    $('grid').innerHTML = list.length ? list.map(m => `<a class="card" href="#m-${m.id}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? '<span class="badge">Real move</span>' : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">Now: <b>${esc(m.now)}</b></span></a>`).join('') : '<p class="muted">No managers match that search.</p>';
+    $('grid').innerHTML = list.length ? list.map(m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? '<span class="badge">Real move</span>' : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">Now: <b>${esc(m.now)}</b></span></a>`).join('') : '<p class="muted">No managers match that search.</p>';
   }
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderGrid(); });
   $('search').addEventListener('input', renderGrid);
@@ -114,7 +114,7 @@ function boot(D, A) {
   function setPhase(k, auto) {
     ph = k; vi = 0; pP.stop(); repStop(); rep.on = k === 'real';
     $('pPh').innerHTML = phases(cur).map(p => `<button class="btn" data-k="${p}" aria-pressed="${p === k}">${NAMES[p]}</button>`).join('');
-    $('pSeqCtl').hidden = rep.on; $('pRepCtl').hidden = !rep.on; $('rNar').hidden = !rep.on;
+    $('pSeqCtl').hidden = rep.on; $('pRepCtl').hidden = !rep.on; $('rNar').hidden = !rep.on; $('sbRep').hidden = !rep.on;
     $('phName').textContent = NAMES[k];
     if (k === 'real') { $('pVar').innerHTML = ''; $('pVar').hidden = true; startReplay(); return; }
     loadVariant(auto);
@@ -172,7 +172,7 @@ function boot(D, A) {
     if (!art) { el.hidden = true; el.innerHTML = ''; return; }
     const ideas = Object.entries(A.C).filter(([, c]) => c.who.includes(m.id));
     el.hidden = false;
-    el.innerHTML = `<aside class="toc"><p class="eyebrow">In depth · ${minutes(art.words)} min read</p>${tocHTML(art.secs, 'd')}${ideas.length ? `<p class="eyebrow" style="margin-top:22px">Ideas on this page</p><ul class="chips">${ideas.map(([id, c]) => `<li><a href="#c-${id}">${c.name}</a></li>`).join('')}</ul>` : ''}</aside>
+    el.innerHTML = `<nav class="toc" aria-label="On this page"><p class="eyebrow">In depth · ${minutes(art.words)} min read</p><details class="tocd"${matchMedia('(max-width:600px)').matches ? '' : ' open'}><summary>Contents · ${art.secs.length} sections</summary>${tocHTML(art.secs, 'd')}</details>${ideas.length ? `<p class="eyebrow" style="margin-top:22px">Ideas on this page</p><ul class="chips">${ideas.map(([id, c]) => `<li><a href="${href('c-' + id)}">${c.name}</a></li>`).join('')}</ul>` : ''}</nav>
       <div class="article"><h2 class="deep-h">How ${m.name.split(' ').pop()}’s teams play</h2><p class="dek">${inline(art.dek, A, MG)}</p>${sectionsHTML(art.secs, A, MG, 'd')}</div>`;
     /* highlight the section being read */
     if (window.IntersectionObserver) {
@@ -184,16 +184,15 @@ function boot(D, A) {
   }
   function renderLearn() {
     const all = Object.entries(A.C);
-    $('learnIdx').innerHTML = CATS.map(cat => { const list = all.filter(([, c]) => c.cat === cat); return list.length ? `<section class="lcat"><h2>${cat}</h2><div class="lgrid">${list.map(([id, c]) => `<a class="lcard" href="#c-${id}"><h3>${c.name}</h3><p>${c.sum}</p><span class="who">${c.who.slice(0, 4).map(w => MG[w] ? MG[w].name.split(' ').pop() : '').join(' · ')}${c.who.length > 4 ? ` +${c.who.length - 4}` : ''}</span><span class="rt">${minutes(c.words)} min</span></a>`).join('')}</div></section>` : ''; }).join('');
+    $('learnIdx').innerHTML = CATS.map(cat => { const list = all.filter(([, c]) => c.cat === cat); return list.length ? `<section class="lcat"><h2>${cat}</h2><div class="lgrid">${list.map(([id, c]) => `<a class="lcard" href="${href('c-' + id)}"><h3>${c.name}</h3><p>${c.sum}</p><span class="who">${c.who.slice(0, 4).map(w => MG[w] ? MG[w].name.split(' ').pop() : '').join(' · ')}${c.who.length > 4 ? ` +${c.who.length - 4}` : ''}</span><span class="rt">${minutes(c.words)} min</span></a>`).join('')}</div></section>` : ''; }).join('');
   }
   function renderConcept(id) {
     const c = A.C[id];
-    document.title = `${c.name} · Pitch Theory`;
     $('conc').innerHTML = `<header><p class="eyebrow">${c.cat} · ${minutes(c.words)} min read</p><h1>${c.name}</h1><p class="dek">${c.sum}</p></header>
       ${figSVG(c.fig)}
       <div class="cbody"><div class="article">${sectionsHTML(c.secs, A, MG, 's')}</div>
-      <aside class="cside"><p class="eyebrow">Who uses it</p><ul class="chips">${c.who.filter(w => MG[w]).map(w => `<li><a href="#m-${w}">${MG[w].name}</a></li>`).join('')}</ul>
-      ${c.see.filter(s => A.C[s]).length ? `<p class="eyebrow" style="margin-top:22px">See also</p><ul class="chips">${c.see.filter(s => A.C[s]).map(s => `<li><a href="#c-${s}">${A.C[s].name}</a></li>`).join('')}</ul>` : ''}</aside></div>`;
+      <div class="cside"><p class="eyebrow">Who uses it</p><ul class="chips">${c.who.filter(w => MG[w]).map(w => `<li><a href="${href('m-' + w)}">${MG[w].name}</a></li>`).join('')}</ul>
+      ${c.see.filter(s => A.C[s]).length ? `<p class="eyebrow" style="margin-top:22px">See also</p><ul class="chips">${c.see.filter(s => A.C[s]).map(s => `<li><a href="${href('c-' + s)}">${A.C[s].name}</a></li>`).join('')}</ul>` : ''}</div></div>`;
   }
   document.addEventListener('click', e => { const a = e.target.closest('a[data-jump]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
 
@@ -203,7 +202,7 @@ function boot(D, A) {
     $('pName').textContent = m.name; $('pVer').textContent = `Version shown: ${m.ver}`; $('pThesis').textContent = m.thesis || m.idea;
     $('pMeta').innerHTML = `<dt>Now</dt><dd>${esc(m.now)}</dd><dt>Teamsheet</dt><dd>${esc(m.form || D.FAM[m.fam].name)}</dd><dt>Record</dt><dd>${esc(m.honours)}</dd>`;
     $('toCompare').onclick = () => { cmp.a = m.id; };
-    const rel = (m.rel || []).filter(id => MG[id]).map(id => `<a class="btn" href="#m-${id}">${esc(MG[id].name)}</a>`).join('');
+    const rel = (m.rel || []).filter(id => MG[id]).map(id => `<a class="btn" href="${href('m-' + id)}">${esc(MG[id].name)}</a>`).join('');
     const views = (m.views || []).map(([who, txt, url]) => `<li><b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(who)}</a>` : esc(who)}</b>${esc(txt)}</li>`).join('');
     const st = m.stats;
     $('dossier').innerHTML = `
@@ -218,7 +217,7 @@ function boot(D, A) {
       <section class="wide"><h2>Further reading</h2><ul class="reading">${m.read.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>
       ${m.src ? `<section class="wide"><h2>Sources</h2><ol class="sources">${m.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol></section>` : ''}`;
     const i = D.M.indexOf(m), pv = D.M[(i - 1 + D.M.length) % D.M.length], nx = D.M[(i + 1) % D.M.length];
-    $('pnav').innerHTML = `<a href="#m-${pv.id}">← ${esc(pv.name)}</a><a href="#m-${nx.id}">${esc(nx.name)} →</a>`;
+    $('pnav').innerHTML = `<a href="${href('m-' + pv.id)}">← ${esc(pv.name)}</a><a href="${href('m-' + nx.id)}">${esc(nx.name)} →</a>`;
     setPhase(m.moves.build ? 'build' : 'sheet', true);
   }
 
@@ -316,7 +315,7 @@ function boot(D, A) {
     if (out) {
       pzShow(true); $('pzResult').hidden = false;
       $('pzVerdict').textContent = solved ? (tries.length === 1 ? 'First time' : 'Got it on the second try') : `It was ${pzM.name}`;
-      $('pzWhy').textContent = `${pzM.ver}. ${pzM.ph[pzPh].t}`; $('pzLink').href = `#m-${pzM.id}`; $('pzLink').textContent = `Open ${pzM.name}’s profile`;
+      $('pzWhy').textContent = `${pzM.ver}. ${pzM.ph[pzPh].t}`; $('pzLink').href = href('m-' + pzM.id); $('pzLink').textContent = `Open ${pzM.name}’s profile`;
       $('pzShare').textContent = `Pitch Theory #${puzzleNo} ${tries.map(id => id === pzM.id ? '🟩' : '🟥').join('')}${solved ? '' : ' ⬛'}\nStreak ${streak}`;
       const nx = new Date(today); nx.setDate(nx.getDate() + 1); const ms = nx - Date.now(); $('pzNext').textContent = `next puzzle in ${Math.floor(ms / 36e5)}h ${String(Math.floor(ms % 36e5 / 6e4)).padStart(2, '0')}m`;
     }
@@ -333,12 +332,64 @@ function boot(D, A) {
 
   /* ---------- router ---------- */
   const VIEWS = ['managers', 'profile', 'versus', 'compare', 'puzzle', 'learn', 'concept', 'method'];
-  const TITLE = document.title;
+  const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
+  const FIXED_META = {
+    managers: [HOME_TITLE, 'Watch 24 elite football managers’ teams move, phase by phase, on a 3D match camera or a coach’s whiteboard, with in-depth guides to how each one plays.'],
+    versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
+    compare: ['Compare managers · Pitch Theory', 'Two managers side by side in the same phase: back line, length, width and who leaves his position.'],
+    puzzle: ['Daily puzzle · Pitch Theory', 'One team shape a day from one of 24 elite managers. Two guesses to name the coach.'],
+    learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
+    method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.']
+  };
+  const clip = (t, n = 158) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)) + '…'; };
+  function metaFor(k) {
+    if (k.startsWith('m-')) { const m = MG[k.slice(2)]; return [`${m.name}’s tactics and playing style · Pitch Theory`, clip(`How ${m.name}’s teams play, phase by phase: ${m.thesis || m.idea}`)]; }
+    if (k.startsWith('c-')) { const c = A.C[k.slice(2)]; return [`${c.name}: football tactics explained · Pitch Theory`, clip(c.sum)]; }
+    return FIXED_META[k];
+  }
+  const ogImg = k => `${SITE}/img/og/${k.startsWith('m-') || k.startsWith('c-') ? k : 'home'}.jpg`;
+  function setMeta(k) {
+    const [t, d] = metaFor(k), url = SITE + pathOf(k);
+    document.title = t;
+    const tag = (sel, attr, val, make) => { let e = document.head.querySelector(sel); if (!e) { e = document.createElement(make[0]); Object.entries(make[1]).forEach(([a, v]) => e.setAttribute(a, v)); document.head.appendChild(e); } e.setAttribute(attr, val); };
+    tag('meta[name="description"]', 'content', d, ['meta', { name: 'description' }]);
+    tag('link[rel="canonical"]', 'href', url, ['link', { rel: 'canonical' }]);
+    tag('meta[property="og:title"]', 'content', t.replace(' · Pitch Theory', ''), ['meta', { property: 'og:title' }]);
+    tag('meta[property="og:description"]', 'content', d, ['meta', { property: 'og:description' }]);
+    tag('meta[property="og:url"]', 'content', url, ['meta', { property: 'og:url' }]);
+    tag('meta[property="og:image"]', 'content', ogImg(k), ['meta', { property: 'og:image' }]);
+  }
+  let lastKey = null;
+  function currentKey() {
+    const h = location.hash.slice(1);
+    if (HASHMODE) return KEY_RE.test(h) ? h : (lastKey || 'managers');
+    return keyOf(location.pathname) || 'managers';
+  }
+  const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || A.C[k.slice(2)]);
+  function go(k) {
+    if (!valid(k)) k = 'managers';
+    if (HASHMODE) { if (location.hash.slice(1) === k) route(); else location.hash = k; return; }
+    if (location.pathname !== pathOf(k) || location.hash) history.pushState(null, '', pathOf(k));
+    route();
+  }
+  /* internal links move between views without reloading; new tabs, modified clicks and outside links behave normally */
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-jump')) return;
+    const h = a.getAttribute('href'); let k = null;
+    if (h.startsWith('#')) k = KEY_RE.test(h.slice(1)) ? h.slice(1) : null;
+    else if (h.startsWith('/') && !h.startsWith('//')) k = keyOf(h.split('#')[0]);
+    if (!k) return;
+    e.preventDefault(); go(k);
+  });
   function route() {
-    const h = (location.hash || '').slice(1);
-    if (h.startsWith('d-') || h.startsWith('s-')) { const t = document.getElementById(h); if (t && !t.closest('[hidden]')) { t.scrollIntoView(); return; } }
-    let v = 'managers'; if (h.startsWith('m-') && MG[h.slice(2)]) v = 'profile'; else if (h.startsWith('c-') && A.C[h.slice(2)]) v = 'concept'; else if (VIEWS.includes(h)) v = h;
-    document.title = v === 'profile' ? `${MG[h.slice(2)].name} · Pitch Theory` : TITLE;
+    /* old #links (#m-guardiola) keep working: swap them for the real address */
+    if (!HASHMODE && KEY_RE.test(location.hash.slice(1))) history.replaceState(null, '', pathOf(location.hash.slice(1)));
+    let h = currentKey(); if (!valid(h)) h = 'managers';
+    if (h === lastKey) return;
+    lastKey = h;
+    let v = h.startsWith('m-') ? 'profile' : h.startsWith('c-') ? 'concept' : h;
+    setMeta(h);
     if (v === 'learn') renderLearn();
     if (v === 'concept') renderConcept(h.slice(2));
     VIEWS.forEach(k => { $('v-' + k).hidden = k !== v; });
@@ -350,11 +401,14 @@ function boot(D, A) {
     if (onV && !bootedV) { bootedV = true; vsRun(true); }
     if (cmp.on) renderCompare();
     if (pzOn) { pzShow(tries.includes(pzM.id) || tries.length >= 2); pzPaint(); }
-    window.scrollTo(0, 0);
+    const anchor = !HASHMODE && /^#[ds]-/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (anchor) anchor.scrollIntoView(); else window.scrollTo(0, 0);
+    document.documentElement.dataset.view = h;
   }
-  window.addEventListener('hashchange', route);
+  window.addEventListener(HASHMODE ? 'hashchange' : 'popstate', route);
+  if (!HASHMODE) window.addEventListener('hashchange', route);
   route();
 }
 
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-Promise.all([getJSON('data/site.json'), getJSON('data/articles.json').catch(() => ({ M: {}, C: {} }))]).then(([D, A]) => boot(D, A)).catch(err => { const l = document.querySelector('.loading'); if (l) l.textContent = 'The manager data could not load. Reload the page to try again.'; console.error(err); });
+Promise.all([getJSON(BASE + 'data/site.json'), getJSON(BASE + 'data/articles.json').catch(() => ({ M: {}, C: {} }))]).then(([D, A]) => boot(D, A)).catch(err => { const l = document.querySelector('.loading'); if (l) l.textContent = 'The manager data could not load. Reload the page to try again.'; console.error(err); });

@@ -1,4 +1,4 @@
-import { esc } from './util.js';
+import { esc, href } from './util.js';
 
 /* Long-form reading: manager articles and "Tactics explained" pages, built from data/articles.json
    (written as Markdown in content/, converted by tools/build_articles.py). */
@@ -10,8 +10,8 @@ export const minutes = w => Math.max(1, Math.round(w / 220));
 export function inline(s, A, MG) {
   let h = esc(s);
   h = h.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, ref, txt) => {
-    if (ref.startsWith('m:')) return MG[ref.slice(2)] ? `<a class="ml" href="#m-${ref.slice(2)}">${txt}</a>` : txt;
-    return A.C[ref] ? `<a class="cl" href="#c-${ref}" title="${esc(A.C[ref].sum)}">${txt}</a>` : txt;
+    if (ref.startsWith('m:')) return MG[ref.slice(2)] ? `<a class="ml" href="${href('m-' + ref.slice(2))}">${txt}</a>` : txt;
+    return A.C[ref] ? `<a class="cl" href="${href('c-' + ref)}" title="${esc(A.C[ref].sum)}">${txt}</a>` : txt;
   });
   return h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
 }

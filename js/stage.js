@@ -7,12 +7,24 @@ export let stageN = 0;
 export function Stage(host, opts = {}) {
   const id = 'st' + (++stageN);
   host.innerHTML = `<div class="screen"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Whiteboard view of the move" hidden></svg>
-    <div class="bug"><b></b><span></span></div><div class="tag"><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div></div><div class="cap2"><b></b><p></p></div>`;
+    <div class="bug"><b></b><span></span></div><div class="tag"><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><p class="rot">Turn your phone sideways for a bigger pitch</p></div><div class="cap2"><b></b><p></p></div>`;
   if (opts.noCaption) host.classList.add('nocap');
   const scr = host.querySelector('.screen'), cv3 = scr.querySelector('canvas'), svg = scr.querySelector('svg'), c3 = cv3.getContext('2d');
   const X = { mode: '3d', shadow: true, space: false, labels: true, team: teamOf('klopp'), lab: [], decor: { arrows: [], spot: [], zones: [], rest: [], float: [], vac: [] }, info: { T: 1 }, t0: 0, cam: { x: 60, y: 34, zoom: 1 }, n: 0 };
   const sizes = () => { const r = cv3.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (r.width) { cv3.width = Math.round(r.width * dpr); cv3.height = Math.round(r.height * dpr); } };
   new ResizeObserver(sizes).observe(scr);
+  /* full screen: a fixed overlay works everywhere (iPhone has no element full screen); where the browser allows it,
+     real full screen and a landscape lock are added on top */
+  const fsBtn = scr.querySelector('.fs');
+  const full = on => {
+    scr.classList.toggle('full', on); document.documentElement.classList.toggle('has-full', on);
+    fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    if (on) { try { const r = scr.requestFullscreen && scr.requestFullscreen({ navigationUI: 'hide' }); if (r) r.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (_) {} }, () => {}); } catch (_) {} }
+    else if (document.fullscreenElement === scr) { try { document.exitFullscreen(); } catch (_) {} }
+  };
+  fsBtn.onclick = () => full(!scr.classList.contains('full'));
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && scr.classList.contains('full')) full(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && scr.classList.contains('full')) full(false); });
   const VB = { x: -16.5, y: -6.8, w: 138, h: 77.6 };
   svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
@@ -99,7 +111,7 @@ export function Stage(host, opts = {}) {
     const C = { x: cam.x, y: cam.y - 58, z: 40 }, tg = { x: cam.x, y: cam.y + 2, z: 0 };
     let fx = tg.x - C.x, fy = tg.y - C.y, fz = tg.z - C.z; const fl = Math.hypot(fx, fy, fz); fx /= fl; fy /= fl; fz /= fl;
     let rx = fy, ry = -fx; const rl = Math.hypot(rx, ry); rx /= rl; ry /= rl;
-    const ux = ry * fz, uy = -rx * fz, uz = rx * fy - ry * fx, Fo = W * 0.62 * cam.zoom;
+    const ux = ry * fz, uy = -rx * fz, uz = rx * fy - ry * fx, Fo = Math.min(W, H * 16 / 9) * 0.62 * cam.zoom * (W / H < 1.5 ? 1.3 : 1); /* taller phone screens get a closer camera */
     const pr = (x, y, z = 0) => { const vx = x - C.x, vy = y - C.y, vz = z - C.z, zc = vx * fx + vy * fy + vz * fz; return { x: W / 2 + Fo * (vx * rx + vy * ry) / zc, y: H / 2 - Fo * (vx * ux + vy * uy + vz * uz) / zc, s: Fo / zc }; };
     const poly = pts => { c3.beginPath(); pts.forEach((p, k) => { const q = pr(p.x, p.y, p.z || 0); k ? c3.lineTo(q.x, q.y) : c3.moveTo(q.x, q.y); }); };
     c3.fillStyle = '#0d3a1f'; c3.fillRect(0, 0, W, H);
