@@ -78,11 +78,11 @@ function boot(D, A) {
     return `<svg viewBox="-2 -2 109 72" role="img" aria-label="${esc(m.name)} attacking shape">${o}</svg>`;
   }
   function renderGrid() {
-    $('chips').innerHTML = [['all', 'All'], ['animated', 'Fully animated'], ...Object.keys(D.SCHOOLS).map(k => [k, D.SCHOOLS[k].name])].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(n)}</button>`).join('');
+    $('chips').innerHTML = [['all', 'All'], ['real', 'With a Real move'], ...Object.keys(D.SCHOOLS).map(k => [k, D.SCHOOLS[k].name])].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(n)}</button>`).join('');
     const q = $('search').value.trim().toLowerCase();
-    const list = D.M.filter(m => (filter === 'all' || (filter === 'animated' ? m.animated : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q))).sort((a, b) => (b.animated - a.animated));
-    $('schoolNote').textContent = filter === 'all' || filter === 'animated' ? `${list.length} managers · ${D.M.filter(m => m.animated).length} with full moves for every phase` : D.SCHOOLS[filter].note;
-    $('grid').innerHTML = list.length ? list.map(m => `<a class="card" href="#m-${m.id}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.animated ? '<span class="badge">Full moves</span>' : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">Now: <b>${esc(m.now)}</b></span></a>`).join('') : '<p class="muted">No managers match that search.</p>';
+    const list = D.M.filter(m => (filter === 'all' || (filter === 'real' ? !!m.real : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q))).sort((a, b) => (!!b.real - !!a.real));
+    $('schoolNote').textContent = filter === 'all' || filter === 'real' ? `${list.length} managers · full moves for every phase · ${D.M.filter(m => m.real).length} with a real goal rebuilt from match data` : D.SCHOOLS[filter].note;
+    $('grid').innerHTML = list.length ? list.map(m => `<a class="card" href="#m-${m.id}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? '<span class="badge">Real move</span>' : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">Now: <b>${esc(m.now)}</b></span></a>`).join('') : '<p class="muted">No managers match that search.</p>';
   }
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderGrid(); });
   $('search').addEventListener('input', renderGrid);
@@ -199,7 +199,7 @@ function boot(D, A) {
 
   function renderProfile(m) {
     cur = m; renderDeep(m);
-    $('pSchool').outerHTML = `<span class="school" id="pSchool" style="--sc:var(--sc-${m.school})">${esc(D.SCHOOLS[m.school].name)}${m.animated ? ' <span class="badge">Full moves</span>' : ''}</span>`;
+    $('pSchool').outerHTML = `<span class="school" id="pSchool" style="--sc:var(--sc-${m.school})">${esc(D.SCHOOLS[m.school].name)}${m.real ? ' <span class="badge">Real move</span>' : ''}</span>`;
     $('pName').textContent = m.name; $('pVer').textContent = `Version shown: ${m.ver}`; $('pThesis').textContent = m.thesis || m.idea;
     $('pMeta').innerHTML = `<dt>Now</dt><dd>${esc(m.now)}</dd><dt>Teamsheet</dt><dd>${esc(m.form || D.FAM[m.fam].name)}</dd><dt>Record</dt><dd>${esc(m.honours)}</dd>`;
     $('toCompare').onclick = () => { cmp.a = m.id; };

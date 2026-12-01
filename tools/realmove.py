@@ -465,6 +465,12 @@ MOVES = {   # manager: (match id, team, goal number among that team's shots that
     'alonso': (3895232, 'Bayer Leverkusen', 2, 22),
     'flick': (3857263, 'Germany', 1, 9),
     'ancelotti': (18241, 'Real Madrid', 2, 29),
+    'mourinho': (69324, 'Real Madrid', 2, 13),
+    'emery': (3825617, 'Sevilla', 1, 25),
+    'nagelsmann': (3930158, 'Germany', 2, 31),
+    'tuchel': (3890301, 'Borussia Dortmund', 2, 45),
+    'pochettino': (3754197, 'Tottenham Hotspur', 4, 15),
+    'gasperini': (3879865, 'Genoa', 3, 15),
 }
 
 if __name__ == '__main__':
