@@ -76,6 +76,7 @@ def main():
                 if ref not in out['C']:
                     bad.append(f'{kind}/{k}: see-also {ref} has no page yet')
     json.dump(out, open(os.path.join(ROOT, 'data', 'articles.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    import subprocess, sys; subprocess.run([sys.executable, os.path.join(ROOT, "tools", "split_articles.py")], check=True)
     for b in bad:
         print('note:', b)
     print(f"articles: {len(out['M'])} managers, {len(out['C'])} concepts, "

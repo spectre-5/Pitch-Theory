@@ -29,7 +29,7 @@ const local = `http://localhost:${server.address().port}`;
 
 const D = JSON.parse(await readFile(join(root, 'data/site.json'), 'utf8'));
 const A = JSON.parse(await readFile(join(root, 'data/articles.json'), 'utf8'));
-const KEYS = ['managers', 'learn', 'method', 'versus', 'compare', 'puzzle', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id)];
+const KEYS = ['managers', 'learn', 'method', 'versus', 'compare', 'puzzle', 'builder', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id)];
 /* views whose content is the same for everyone get their text baked in; the others (daily puzzle, live pickers) only get their head tags */
 const BAKE = k => /^(managers|learn|method)$|^[mc]-/.test(k);
 const VIEW = k => k.startsWith('m-') ? 'profile' : k.startsWith('c-') ? 'concept' : k;

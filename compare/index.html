@@ -26,6 +26,7 @@
 <script type="module" src="/js/app.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="logo" href="/" aria-label="Pitch Theory home"><svg viewBox="0 0 30 22" aria-hidden="true"><rect class="lm-line" x="1" y="1" width="28" height="20" rx="2" fill="none" stroke-width="1.6"/><line class="lm-line" x1="15" y1="1" x2="15" y2="21" stroke-width="1.1"/><circle class="lm-line" cx="15" cy="11" r="3.6" fill="none" stroke-width="1.1"/><path class="lm-pen" d="M5.5 17 Q9 6.5 21.5 6.8" fill="none" stroke-width="2.4" stroke-linecap="round"/><path class="lm-pen" d="M18.6 4.4 L22.2 6.8 L18.9 9.4" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pitch Theory</a>
   <div class="navwrap">
@@ -34,6 +35,7 @@
     <a href="/versus/" data-nav="versus">Manager vs Manager</a>
     <a href="/compare/" data-nav="compare" aria-current="page">Compare</a>
     <a href="/puzzle/" data-nav="puzzle">Daily puzzle</a>
+    <a href="/build-your-tactics/" data-nav="builder">Build your tactics</a>
     <a href="/tactics/" data-nav="learn">Tactics explained</a>
     <a href="/how-it-works/" data-nav="method">How it works</a>
   </nav>
@@ -41,14 +43,15 @@
   <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
   </div>
 </div></header>
-<nav class="tabbar" aria-label="Sections"><a href="/" data-nav="managers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 6l1.8 3.6L7.5 9v11.5h9V9l1.7.6L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg><span>Managers</span></a><a href="/tactics/" data-nav="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2zM12 6.5V20"/></svg><span>Tactics</span></a><a href="/versus/" data-nav="versus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M10 20H4v-6M4 20l8.5-8.5"/></svg><span>Versus</span></a><a href="/compare/" data-nav="compare" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="16" rx="1.5"/></svg><span>Compare</span></a><a href="/puzzle/" data-nav="puzzle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8M12 16.6v.01"/></svg><span>Puzzle</span></a></nav>
+<nav class="tabbar" aria-label="Sections"><a href="/" data-nav="managers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 6l1.8 3.6L7.5 9v11.5h9V9l1.7.6L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg><span>Managers</span></a><a href="/tactics/" data-nav="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2zM12 6.5V20"/></svg><span>Tactics</span></a><a href="/versus/" data-nav="versus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M10 20H4v-6M4 20l8.5-8.5"/></svg><span>Versus</span></a><a href="/compare/" data-nav="compare" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="16" rx="1.5"/></svg><span>Compare</span></a><a href="/build-your-tactics/" data-nav="builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 5v14M3.5 9.5h3v5h-3M20.5 9.5h-3v5h3"/></svg><span>Build</span></a><a href="/puzzle/" data-nav="puzzle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8M12 16.6v.01"/></svg><span>Puzzle</span></a></nav>
 
+<span id="content" tabindex="-1"></span>
 <main class="wrap" id="v-managers" hidden>
   <section class="hero">
     <div>
       <h1>How the best coaches <span>really</span> play</h1>
       <p>A teamsheet says 4-3-3. On the pitch the same eleven become a 3-2-5 with the ball and a 4-4-2 without it. Watch the teams of 26 of today’s managers and 10 legends move, phase by phase, with the passing lanes they block and the space they win.</p>
-      <div class="row"><a class="btn solid" href="/managers/klopp/">Start with Klopp</a><a class="btn" href="/versus/">Manager vs Manager</a></div>
+      <div class="row"><a class="btn solid" href="/managers/klopp/">Start with Klopp</a><a class="btn" href="/versus/">Manager vs Manager</a><a class="btn" href="/build-your-tactics/">Build your tactics</a></div>
     </div>
     <div><div id="stHome"><p class="loading">Loading the pitch…</p></div><p class="feat-cap" id="featCap"></p></div>
   </section>
@@ -105,6 +108,59 @@
   </div>
 </main>
 
+<main class="wrap" id="v-builder" hidden>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="rough" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.4"/></filter><filter id="chalk" x="-3%" y="-12%" width="106%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.1 0 0 0 2.35" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="roughl" x="-4%" y="-600%" width="108%" height="1300%"><feTurbulence type="fractalNoise" baseFrequency=".025 .09" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
+  <div class="page-head"><h1>Build your tactics</h1><p>Pick a formation, then decide how your team plays in each phase. Watch every move play out on the board and drag players to fine-tune. When you finish, you get your coaching DNA and your team plays all 36 managers.</p></div>
+  <div class="tb">
+    <div class="tb-ctl">
+      <div><h2 class="tb-h">Formation</h2><div class="row" id="tForm" role="group" aria-label="Formation"></div></div>
+      <ol class="tsteps" id="tPh" aria-label="Phases"></ol>
+      <div id="tBuild">
+        <p class="muted" id="tPhD"></p>
+        <div id="tIns"></div>
+        <div class="row tnav"><button class="btn" id="tPrev">Previous</button><button class="btn solid" id="tNext">Next phase</button></div>
+        <div class="quick"><p><b>Not sure where to start?</b> Answer eight match situations and your answers fill in the instructions. You can change any of them afterwards.</p><button class="btn" id="tQuizBtn">Answer 8 match situations</button></div>
+      </div>
+      <div id="tQuiz" hidden aria-live="polite"></div>
+    </div>
+    <div class="tb-view">
+      <div id="stT" class="dragstage"></div>
+      <div class="tcap" id="tCap"><b id="tBeat"></b><p id="tCapT"></p></div>
+      <div class="trole" id="tRole" hidden aria-live="polite"></div>
+      <div class="row tctl"><button class="btn" id="tSPrev" aria-label="Previous step">←</button><button class="btn solid" id="tPlay">Play the move</button><button class="btn" id="tSNext" aria-label="Next step">→</button><span class="small" id="tStep"></span></div>
+      <div class="row ttr" id="tTr" hidden role="group" aria-label="Which transition"><button class="btn" data-tr="lose">After you lose it</button><button class="btn" data-tr="win">After you win it</button></div>
+      <p class="small" id="tHint"></p>
+    </div>
+  </div>
+  <div class="tfin"><button class="btn solid tfinbtn" id="tFinish">Finish: see your coaching DNA and play the managers</button><p class="small" id="tStale" hidden>You have changed your tactics since you finished. Finish again to update your DNA and results.</p></div>
+
+  <div id="tOut" hidden>
+    <section class="ysec" id="tDna">
+      <h2>Your coaching DNA</h2>
+      <div class="tsum" id="tSum"></div>
+      <p class="dna-line" id="tDnaLine"></p>
+      <div class="dnabar" id="tDnaBar" aria-hidden="true"></div>
+      <div class="dnacards" id="tDnaCards"></div>
+      <div class="ydna"><div class="sfview"><div id="tRadar"></div><p class="small">The solid shape is your team, measured the same way as every manager’s style fingerprint. The dashed outline is your closest match.</p></div>
+        <div class="share"><h3>Share your tactics</h3><p class="small">The link opens your exact tactics, including any players you dragged, so a friend can see your team and try to beat your record.</p><textarea id="tShare" readonly rows="4" aria-label="Share text"></textarea><div class="row"><button class="btn solid" id="tCopy">Copy</button><span class="small" id="tCopied" aria-live="polite"></span></div></div>
+      </div>
+    </section>
+    <section class="ysec" id="tPlayAll">
+      <h2>Play the managers</h2>
+      <p class="muted">Your team plays every manager on the site. Each manager is read into the same roles and instructions as yours, from his drawn shapes and moves, and the match is decided by who creates the better chances in three parts: build-up against the press, attack against the block, and transitions.</p>
+      <div class="yrec"><div class="rec" id="tRec"></div><p id="tRecNote"></p></div>
+      <div class="ygroups" id="tGroups"></div>
+      <div class="ymatch" id="tMatch">
+        <div class="ymatch-h"><h3 id="tMatchT"></h3><p class="verdict" id="tMatchV"></p></div>
+        <ol class="report" id="tReport"></ol>
+        <div class="row" id="tMoves" role="group" aria-label="Move"></div>
+        <div class="ymatch-b"><div id="stM"></div><div><div class="tcap"><b id="tMBeat"></b><p id="tMCap"></p><p class="pv" id="tMPass"></p></div><div class="row tctl"><button class="btn" id="tMPrev" aria-label="Previous step">←</button><button class="btn solid" id="tMPlay">Play</button><button class="btn" id="tMNext" aria-label="Next step">→</button><span class="small" id="tMStep"></span></div></div></div>
+      </div>
+      <p class="small">How a match is judged: each part of the match pits one of your choices against one of theirs, and every choice has a counter. A press that forces play inside is beaten by extra men in midfield, a high line by runners in behind, a narrow block by crosses and switches, a thin rest defence by fast counters. The result is the difference in expected goals: under 0.16 either way is a draw. Their side also gets +0.10 for familiarity, because they have played their system for years. It is a test of ideas on the board, not a prediction.</p>
+    </section>
+  </div>
+</main>
+
 <main class="wrap" id="v-compare">
   <div class="page-head"><h1>Compare managers</h1><p>Same phase, two coaches, side by side on the whiteboard. Look at the back line, how long and wide each team is, and who leaves his position.</p></div>
   <div class="row"><select class="sel" id="cA" aria-label="First manager"></select><span class="small">vs</span><select class="sel" id="cB" aria-label="Second manager"></select></div>
@@ -153,7 +209,7 @@
     <h2>Ideas from analysts</h2>
     <p>The moves borrow ideas from <a href="https://x.com/saundzo" target="_blank" rel="noopener">@saundzo</a> (anchors and floaters), <a href="https://x.com/htomufc" target="_blank" rel="noopener">@htomufc</a> (moves as chains of beats, and showing when plans fail), <a href="https://x.com/ftblnatt" target="_blank" rel="noopener">@ftblnatt</a> (the run informs the pass), <a href="https://x.com/cirotexts" target="_blank" rel="noopener">@cirotexts</a> (fluid teams depend on timing and fitness) and <a href="https://x.com/ThePurist_" target="_blank" rel="noopener">The Purist</a> (one clear argument per manager). Their views are summarised in our own words and linked on each profile.</p>
     <h2>Data the site can use</h2>
-    <div class="tbl"><table><thead><tr><th>Source</th><th>What it has</th><th>Use here</th></tr></thead><tbody>
+    <div class="tbl" tabindex="0" role="region" aria-label="Data sources"><table><thead><tr><th>Source</th><th>What it has</th><th>Use here</th></tr></thead><tbody>
       <tr><td>StatsBomb open data</td><td>Event data incl. Barcelona 2004–21, La Liga and Premier League 2015–16, Champions League finals</td><td class="ok">Yes while non-commercial, with credit and logo (used here)</td></tr>
       <tr><td>Last Row (Friends of Tracking)</td><td>19 Liverpool goals from 2019, tracked from video</td><td class="ok">Yes, with credit (used here)</td></tr>
       <tr><td>Wyscout public dataset (2019)</td><td>1,941 matches of event data</td><td class="ok">Yes, with attribution (CC BY 4.0)</td></tr>

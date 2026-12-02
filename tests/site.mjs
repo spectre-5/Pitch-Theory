@@ -29,6 +29,8 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   for (const id of (w > 600 ? ids : ids.slice(0, 5))) {
     await pg.goto(`${base}/managers/${id}/`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, `m-${id}`); await pg.waitForTimeout(150);
     const phs = await pg.evaluate(() => [...document.querySelectorAll('#pPh [data-k]')].map(b => b.dataset.k));
+    if (phs.length < 5) errs.push(`${id}: only ${phs.length} phase buttons on the profile`);
+    if (!(await pg.evaluate(() => document.getElementById('phName').textContent))) errs.push(`${id}: phase name is empty`);
     for (const ph of phs) {
       await pg.click(`#pPh [data-k=${ph}]`); await pg.waitForTimeout(100);
       const nv = await pg.evaluate(() => document.querySelectorAll('#pVar [data-i]').length || 1);
@@ -45,11 +47,26 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
       }
     }
   }
-  for (const v of ['/versus/', '/compare/', '/puzzle/', '/how-it-works/', '/tactics/', '/tactics/half-spaces/']) {
+  for (const v of ['/versus/', '/compare/', '/puzzle/', '/build-your-tactics/', '/how-it-works/', '/tactics/', '/tactics/half-spaces/']) {
     await go(v, 1200);
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > w) errs.push(`${v} scrolls sideways at ${w}px (${sw}px wide)`);
   }
+  /* build your tactics: a shared link sets the tactics; finishing plays every manager */
+  await go('/build-your-tactics/?t=442-100101020001000-0002102020-k3.2.n4', 1500);
+  const bt = await pg.evaluate(() => ({ f: document.querySelector('#tForm [aria-pressed="true"]')?.textContent, handles: document.querySelectorAll('#stT .drag circle').length }));
+  if (bt.f !== '4-4-2' || bt.handles !== 10) errs.push(`builder: shared tactics not applied (${bt.f}, ${bt.handles} handles)`);
+  /* tap a player: the role picker opens, and picking a role changes the tactics */
+  await pg.evaluate(() => { const c = document.querySelectorAll('#stT .drag circle')[8]; c.focus(); c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  await pg.waitForTimeout(300);
+  const rp = await pg.evaluate(() => ({ open: !document.querySelector('#tRole').hidden, n: document.querySelectorAll('#tRole [data-role]').length, cur: document.querySelector('#tRole [aria-checked="true"]')?.dataset.role }));
+  if (!rp.open || rp.n !== 3 || rp.cur !== 'f9') errs.push(`builder: role picker wrong ${JSON.stringify(rp)}`);
+  await pg.evaluate(() => document.querySelector('#tRole [data-role="tm"]').click()); await pg.waitForTimeout(300);
+  await pg.evaluate(() => document.querySelector('#tRole [data-role="f9"]').click()); await pg.waitForTimeout(300);
+  await pg.evaluate(() => document.querySelector('#tRole [data-close]').click());
+  await pg.click('#tFinish'); await pg.waitForTimeout(2500);
+  const bres = await pg.evaluate(() => ({ chips: document.querySelectorAll('#tGroups .chip').length, dna: document.querySelectorAll('#tDnaCards .dnac').length, rep: document.querySelectorAll('#tReport li').length, share: document.querySelector('#tShare')?.value || '' }));
+  if (bres.chips !== 36 || !bres.dna || bres.rep !== 5 || !bres.share.includes('?t=442-100101020001000-0002102020-k3.2.n4')) errs.push(`builder results missing: ${JSON.stringify(bres).slice(0, 160)}`);
   /* every address has its own page, and old #links still land on the right one */
   if (w > 600) {
     await go('/#m-simeone', 800);

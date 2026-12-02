@@ -1,6 +1,6 @@
 # Pitch Theory
 
-How the best football coaches really play. Pitch Theory animates 24 elite managers' teams phase by phase (build-up, attack, high press, defensive block and set pieces) on a 3D match camera or a coach's whiteboard, with cover shadows, a space-control map, real goals rebuilt from match data, Manager vs Manager, side-by-side comparisons and a daily puzzle.
+How the best football coaches really play. Pitch Theory animates the teams of 26 of today's best managers and 10 legends phase by phase (build-up, attack, high press, defensive block and set pieces) on a 3D match camera or a coach's whiteboard, with cover shadows, a space-control map, real goals rebuilt from match data, Manager vs Manager, side-by-side comparisons, a daily puzzle and a tactics builder that plays your team against every manager.
 
 It is a static site: plain HTML, CSS and JavaScript modules, with no server. Every page has its own address (`/managers/guardiola/`, `/tactics/half-spaces/`), and the HTML file at each address is generated from `template.html` by `npm run pages`, so search engines and link previews see each page's own title, text and image.
 
@@ -81,3 +81,27 @@ If the site moves to its own domain, change `SITE` in `js/util.js` and run `npm 
 - `shapeOf()` in `js/engine.js` names the shape the dots are actually in at each step (3-2-5, 4-4-2 ...) by grouping the
   outfield into the tightest lines; it shows as a text label on the pitch, with no lines drawn.
 - The "Defensive line" fingerprint axis is the height of the three deepest players of the block.
+
+## Build your tactics (`/build-your-tactics/`)
+
+- `js/tactics.js` holds the whole model. A team is a formation, a **role for each outfield player** (`ROLES`, chosen by
+  tapping a player on the board: overlapping, inverted or holding full-back; anchor, deep-lying playmaker or half-back;
+  box-to-box, mezzala or holding midfielder; winger or inside forward; advanced forward, target man or false 9; and so
+  on) and **15 team instructions** across build-up, attack, press, block and transitions (`INSTR`).
+- Roles and instructions drive the shapes (`buildShape`, `attackShape`, `pressShape`, `blockShape`) and the moves
+  (`buildSeq`, `attackSeq`, `loseSeq`, `winSeq`): who drops, who holds the width, who arrives in the box and who stays
+  back all come from the roles. The press (`myPress`) screens until its trigger, then jumps from the side you chose
+  while team-mates cover the pass you are forcing; the block (`myBlock`) drops off or steps up.
+- Every manager is read into the same roles and instructions (`managerTactics`) from his drawn shapes, moves and
+  descriptions, so both sides are judged alike.
+- A match (`judge`) reduces each side to a profile (players in the first line, creators, runners arriving, rest defence,
+  width per side, pace, a target, counter outlets) and plays six duels: each side's build-up against the other's press,
+  each settled attack against the other's block, and each side's counter after the other's attack breaks down. Every
+  rule is a counter (a press that forces play inside loses to extra men in midfield, a high line to runners in behind, a
+  narrow block to crosses and switches, a thin rest defence to fast counters), and each duel gives expected goals and
+  the reasons for them. Under 0.16 either way is a draw; managers get +0.10 for familiarity with their own system.
+- The share code (`?t=433-<15 instruction digits>-<10 role digits>-k3.2.n4`) is the formation, the instructions, the
+  roles, then any dragged players (stored as offsets per phase in `T.d`).
+- `npm run check` keeps this honest: every option and every role must visibly change the board, the press triggers must
+  fire in order, every manager must read into valid tactics, the defaults must land mid-table, and a hill-climb from
+  each default must not find a tactic that takes 106 or more of the 108 points.

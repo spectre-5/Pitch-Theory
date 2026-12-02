@@ -1,7 +1,8 @@
-import { reduce, $, dist, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
+import { reduce, $, dist, clamp, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES } from './engine.js';
-import { styleOf, fingerprints, fpSVG, fpWords } from './style.js';
+import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
+import { FORMS, PHASES, INSTR, QUIZ, AX_WORDS, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock } from './tactics.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
 import { inline, sectionsHTML, tocHTML, figSVG, minutes } from './read.js';
@@ -19,7 +20,18 @@ import { inline, sectionsHTML, tocHTML, figSVG, minutes } from './read.js';
 }
 
 /* ======================= SITE ======================= */
-function boot(D, A) {
+/* long-form text is fetched when a page needs it: concepts (56 KB) for the tactics and manager pages, one manager's article (~6 KB) for that manager */
+const A = { M: {}, C: null };
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+let cLoad = null; const mLoad = {};
+const loadC = () => cLoad || (cLoad = getJSON(BASE + 'data/concepts.json').then(c => { A.C = c; }, () => { A.C = {}; }));
+const loadM = id => mLoad[id] || (mLoad[id] = getJSON(BASE + `data/m/${id}.json`).then(a => { A.M[id] = a; }, () => { A.M[id] = null; }));
+const needs = k => k.startsWith('m-') ? [loadC(), loadM(k.slice(2))] : k === 'learn' || k.startsWith('c-') ? [loadC()] : [];
+const hasData = k => k.startsWith('m-') ? A.C && k.slice(2) in A.M : k === 'learn' || k.startsWith('c-') ? !!A.C : true;
+/* start the fetches for the page being opened now, alongside site.json instead of after it */
+{ const k = !window.PT_HASH && keyOf(location.pathname); if (k) needs(k); }
+
+function boot(D) {
   const MG = Object.fromEntries(D.M.map(m => [m.id, m]));
   const FP = fingerprints(D.M);
   /* the short name used in sentences: the surname, or the name a manager is known by */
@@ -298,6 +310,214 @@ function boot(D, A) {
   $('vsA').value = 'guardiola'; fillMoves(); $('vsD').value = 'simeone';
   loops.push(now => { if (onV && mV.team) { mV.update(now); stV.draw(mV.frame(now), now); } });
 
+  /* ---------- build your tactics ---------- */
+  setFams(D.FAM); setStock(D.OS);
+  const YKIT = kitTeam(['YOU', '#1f9d5a']), SVGNS = 'http://www.w3.org/2000/svg';
+  const PHN = Object.fromEntries(PHASES.map(p => [p.k, p.t]));
+  const tstore = { get() { try { return JSON.parse(localStorage.getItem('pitchtheory.tactics')) || {}; } catch (_) { return {}; } }, set(v) { try { localStorage.setItem('pitchtheory.tactics', JSON.stringify({ ...this.get(), ...v })); } catch (_) {} } };
+  let T = newTactics(), tPh = 'build', tTr = 'lose', tOn = false, tBuilt = false, tEdit = null, tFinished = null, tRes = null, tOpp = null, tMv = 0, tQ = null, tAuto = 0, CTX = null;
+  const stT = Stage($('stT'), { noCaption: true }), mT = Motion(); stT.setMode('2d');
+  const stM2 = Stage($('stM'), { noCaption: true }), mM2 = Motion(); stM2.setMode('2d');
+  loops.push(now => { if (!tOn) return; [[mT, stT], [mM2, stM2]].forEach(([m, s]) => { if (m.team) { m.update(now); s.draw(m.frame(now), now); } }); });
+  const labs = () => D.FAM[FORMS[T.f].k].lab;
+  const pct = v => Math.round(v * 100) + '%';
+
+  /* the board: your shape to edit, or a move playing */
+  const tpl = bind(stT, mT, (i, n) => ({ title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}  ${i + 1}/${n}` }), st => {
+    const s = st.list[st.i]; $('tBeat').textContent = s.beat || ''; $('tCapT').textContent = s.cap || '';
+    $('tStep').textContent = `Step ${st.i + 1} of ${st.list.length}`; $('tPlay').textContent = st.playing ? 'Pause' : 'Replay';
+    $('tSPrev').disabled = st.i === 0; $('tSNext').disabled = st.i >= st.list.length - 1;
+  }, () => { clearTimeout(tAuto); tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
+  function moveList() {
+    if (tPh === 'build') return simulate(buildSeq(T));
+    if (tPh === 'attack') return simulate(attackSeq(T));
+    if (tPh === 'press') return simulate(stockBuild(), myPress(T)).map(turn);
+    if (tPh === 'block') return simulate(stockAttack(), myBlock(T)).map(turn);
+    return simulate(tTr === 'lose' ? loseSeq(T) : winSeq(T));
+  }
+  function editState() {
+    if (tPh === 'build') return simulate({ ...buildSeq(T), base: fmt(buildShape(T).t), steps: [{ b: 0 }] })[0];
+    if (tPh === 'attack') return simulate({ ...attackSeq(T), steps: [{ b: attackShape(T).holder }] })[0];
+    if (tPh === 'press') return turn(simulate(stockBuild(), myPress(T))[0]);
+    if (tPh === 'block') return turn(simulate(stockAttack(), myBlock(T))[0]);
+    return null;
+  }
+  const ov = document.createElementNS(SVGNS, 'svg'); ov.setAttribute('viewBox', '-16.5 -6.8 138 77.6'); ov.setAttribute('class', 'drag');
+  $('stT').querySelector('.screen').appendChild(ov);
+  function showEdit(snap) {
+    clearTimeout(tAuto); tpl.stop(); tEdit = editState();
+    const s = tEdit || moveList()[0];
+    stT.setTeam(YKIT, labs()); mT.go(s, snap ? { snap: true } : { dur: 700 }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 700 });
+    $('tBeat').textContent = tEdit ? 'Your shape' : (s.beat || ''); $('tCapT').textContent = tEdit ? 'Tap a player to choose his role, or drag him to fine-tune where he stands. Press Play to watch the move.' : (s.cap || '');
+    $('tStep').textContent = ''; $('tPlay').textContent = 'Play the move'; $('tSPrev').disabled = $('tSNext').disabled = true;
+    handles();
+  }
+  function playMove() { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(moveList()); if (!reduce) tpl.play(); else tpl.show(0, true); }
+  function handles() {
+    ov.innerHTML = ''; ov.toggleAttribute('hidden', !tEdit); if (!tEdit) return;
+    const L = labs();
+    tEdit.team.forEach((p, i) => { if (!i) return; const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', p.x.toFixed(2)); c.setAttribute('cy', p.y.toFixed(2)); c.setAttribute('r', '2.6'); c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `${L[i]}, ${roleOf(T, i).t}: press Enter to change his role, drag or use the arrow keys to move him`); c.dataset.i = i; if (i === tSel) c.classList.add('sel'); const tt = document.createElementNS(SVGNS, 'title'); tt.textContent = `${L[i]} · ${roleOf(T, i).t}`; c.appendChild(tt); ov.appendChild(c); });
+  }
+  const ptOf = e => { const pt = ov.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(ov.getScreenCTM().inverse()); };
+  let dragI = null, dragFrom = null;
+  ov.addEventListener('pointerdown', e => { const c = e.target.closest('circle'); if (!c) return; e.preventDefault(); dragI = +c.dataset.i; dragFrom = { ...tEdit.team[dragI] }; c.setPointerCapture(e.pointerId); c.classList.add('on'); });
+  ov.addEventListener('pointermove', e => {
+    if (dragI == null) return; const p = ptOf(e), q = { x: clamp(p.x, 1, 104), y: clamp(p.y, 1, 67) };
+    tEdit.team[dragI] = q; const c = ov.querySelector(`[data-i="${dragI}"]`); c.setAttribute('cx', q.x); c.setAttribute('cy', q.y);
+    mT.go(tEdit, { snap: true }); stT.show({ ...tEdit, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 1 });
+  });
+  const nudge = (i, dx, dy, key) => { const v = T.d[tPh][i] || [0, 0]; T.d[tPh][i] = [clamp(Math.round(v[0] + dx), -30, 30), clamp(Math.round(v[1] + dy), -30, 30)]; tChanged(false); showEdit(true); const c = key && ov.querySelector(`[data-i="${i}"]`); if (c) c.focus(); };
+  const endDrag = () => { if (dragI == null) return; const i = dragI, to = tEdit.team[i]; dragI = null; if (dist(to, dragFrom) < 1.2) { tEdit.team[i] = dragFrom; openRole(i); return; } nudge(i, to.x - dragFrom.x, to.y - dragFrom.y); };
+  ov.addEventListener('pointerup', endDrag); ov.addEventListener('pointercancel', endDrag);
+  ov.addEventListener('keydown', e => { const c = e.target.closest('circle'); if (!c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRole(+c.dataset.i, true); return; } const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault(); nudge(+c.dataset.i, ...k, true); });
+
+  /* the role picker: tap a player on the board */
+  let tSel = null;
+  function openRole(i, key) { tSel = i; paintRole(); handles(); if (key) $('tRole').querySelector('[aria-checked="true"]')?.focus({ preventScroll: true }); $('tRole').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+  function closeRole() { const i = tSel; tSel = null; paintRole(); handles(); const c = i && ov.querySelector(`[data-i="${i}"]`); if (c) c.focus(); }
+  function paintRole() {
+    const box = $('tRole'); box.hidden = tSel == null; $('tCap').hidden = tSel != null; if (tSel == null) return;
+    const s = slots(FORMS[T.f].k)[tSel], opts = roleOpts(T, tSel), cur = T.r[tSel];
+    box.innerHTML = `<div class="rh"><b>${esc(labs()[tSel])} · ${esc(POS[s.t])}</b><button class="linkbtn" data-close>Done</button></div><div class="iopts" role="radiogroup" aria-label="Role for the ${esc(labs()[tSel])}">${opts.map(o => `<button role="radio" aria-checked="${o.v === cur}" data-role="${o.v}"><span class="ot">${esc(o.t)}</span></button>`).join('')}</div><div class="slot">${opts.map(o => `<p${o.v === cur ? ' class="on"' : ''}>${esc(o.x)}</p>`).join('')}</div>`;
+  }
+  function paintIns() {
+    $('tForm').innerHTML = FORMS.map((f, i) => `<button class="btn" data-f="${i}" aria-pressed="${i === T.f}">${f.name}</button>`).join('');
+    $('tPh').innerHTML = PHASES.map((p, n) => `<li><button data-ph="${p.k}"${p.k === tPh ? ' aria-current="step"' : ''}${PHASES.findIndex(q => q.k === tPh) > n ? ' class="past"' : ''}><span>${String(n + 1).padStart(2, '0')}</span><em>${p.t}</em></button></li>`).join('');
+    const Y = myProfile(T), half = v => v % 1 ? `${Math.floor(v)}½` : v;
+    const rd = { build: `From your roles: ${half(Y.back)} in your first line, counting the keeper.`, attack: `From your roles: about ${Math.round(Y.arrive)} arrive in the box and ${Math.round(Y.rest)} stay behind the ball.`, press: '', block: '', trans: `From your roles: ${Math.round(Y.rest)} stay behind the ball when you attack, and ${Y.outlets} ${Y.outlets === 1 ? 'is' : 'are'} left up for counters.` }[tPh];
+    $('tPhD').innerHTML = esc(PHASES.find(p => p.k === tPh).d) + (rd ? `<span class="rd">${esc(rd)}</span>` : '');
+    const list = INSTR.filter(i => i.ph === tPh);
+    $('tIns').innerHTML = list.map((i, n) => {
+      const cur = T.c[i.ph][i.id], t = i.t, off = isOff(T, i.ph, i.id);
+      return `<section class="ins${off ? ' off' : ''}"><div class="ins-h"><span class="ins-n">${n + 1}</span><h3 id="ih-${i.id}">${t}</h3></div><div class="iopts" role="radiogroup" aria-labelledby="ih-${i.id}">${i.o.map(x => `<button role="radio" aria-checked="${x.v === cur}" data-id="${i.id}" data-v="${x.v}"${off ? ' disabled' : ''}><span class="ot">${esc(x.t)}</span></button>`).join('')}</div><div class="slot">${off ? '<p class="on">Only used when you press.</p>' : i.o.map(x => `<p${x.v === cur ? ' class="on"' : ''}>${esc(x.x)}</p>`).join('')}</div></section>`;
+    }).join('');
+    const n = PHASES.findIndex(p => p.k === tPh); $('tPrev').disabled = n === 0; $('tNext').textContent = n === PHASES.length - 1 ? 'Finish' : `Next: ${PHASES[n + 1].t}`;
+    $('tTr').hidden = tPh !== 'trans'; [...$('tTr').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tr === tTr)));
+    const dragged = Object.keys(T.d[tPh] || {}).length;
+    $('tHint').innerHTML = tPh === 'trans' ? 'Transitions use your attacking and defending shapes, so there is nothing to drag here.' : `Drag players on the board to fine-tune this phase.${dragged ? ` <button class="linkbtn" id="tReset">Reset ${dragged} moved player${dragged > 1 ? 's' : ''}</button>` : ''}`;
+  }
+  function tChanged(replay) {
+    tstore.set({ code: encode(T) });
+    $('tStale').hidden = !tFinished || encode(T) === tFinished; $('tOut').classList.toggle('stale', !!tFinished && encode(T) !== tFinished);
+    paintIns(); if (replay) { showEdit(); if (!reduce) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
+  }
+  function tSetPhase(k) { tPh = k; tSel = null; paintRole(); paintIns(); showEdit(); }
+  function buildBuilder() {
+    tBuilt = true;
+    const q = !HASHMODE && new URLSearchParams(location.search).get('t'), sv = tstore.get();
+    const got = (q && decode(q)) || (sv.code && decode(sv.code)); if (got) T = got;
+    if (q && got) $('tStale').insertAdjacentHTML('beforebegin', '<p class="small shared">You opened someone’s shared tactics. Change anything to make them your own, or press Finish to see how they do.</p>');
+    $('tForm').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b || +b.dataset.f === T.f) return; setForm(T, +b.dataset.f); tSel = null; paintRole(); tChanged(true); });
+    $('tPh').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) tSetPhase(b.dataset.ph); });
+    $('tIns').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; T.c[tPh][b.dataset.id] = b.dataset.v; tChanged(true); });
+    $('tIns').addEventListener('keydown', e => { const b = e.target.closest('[role="radio"]'); if (!b || !/Arrow(Left|Right|Up|Down)/.test(e.key)) return; e.preventDefault(); const all = [...b.parentNode.children], k = all.indexOf(b) + (/Right|Down/.test(e.key) ? 1 : -1), n = all[(k + all.length) % all.length]; n.click(); $('tIns').querySelector(`[data-id="${n.dataset.id}"][data-v="${n.dataset.v}"]`).focus(); });
+    $('tRole').addEventListener('click', e => { if (e.target.closest('[data-close]')) { closeRole(); return; } const b = e.target.closest('[data-role]'); if (!b || tSel == null) return; T.r[tSel] = b.dataset.role; tChanged(true); paintRole(); $('tRole').querySelector(`[data-role="${b.dataset.role}"]`).focus(); });
+    $('tRole').addEventListener('keydown', e => { if (e.key === 'Escape') { closeRole(); return; } const b = e.target.closest('[role="radio"]'); if (!b || !/Arrow(Left|Right|Up|Down)/.test(e.key)) return; e.preventDefault(); const all = [...b.parentNode.children], n = all[(all.indexOf(b) + (/Right|Down/.test(e.key) ? 1 : -1) + all.length) % all.length]; n.click(); });
+    $('tHint').addEventListener('click', e => { if (e.target.id === 'tReset') { T.d[tPh] = {}; tChanged(false); showEdit(); } });
+    $('tPrev').onclick = () => { const n = PHASES.findIndex(p => p.k === tPh); if (n > 0) tSetPhase(PHASES[n - 1].k); };
+    $('tNext').onclick = () => { const n = PHASES.findIndex(p => p.k === tPh); if (n < PHASES.length - 1) tSetPhase(PHASES[n + 1].k); else finish(true); };
+    $('tTr').addEventListener('click', e => { const b = e.target.closest('[data-tr]'); if (!b) return; tTr = b.dataset.tr; paintIns(); playMove(); });
+    $('tPlay').onclick = () => { if (tEdit) playMove(); else if (tpl.playing) tpl.play(); else if (tpl.i >= tpl.list.length - 1) playMove(); else tpl.play(); };
+    $('tSPrev').onclick = () => { tpl.stop(); tpl.show(tpl.i - 1); }; $('tSNext').onclick = () => { tpl.stop(); tpl.show(tpl.i + 1); };
+    $('tQuizBtn').onclick = () => { tQ = { i: 0 }; $('tBuild').hidden = true; $('tQuiz').hidden = false; paintQuiz(); };
+    $('tQuiz').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.o != null) { const q = QUIZ[tQ.i], [ph, id] = q.set; T.c[ph][id] = q.o[+b.dataset.o][1]; tPh = ph; tQ.i++; tChanged(true); paintQuiz(); }
+      else if (b.dataset.go === 'back' && tQ.i > 0) { tQ.i--; paintQuiz(); }
+      else if (b.dataset.go === 'done') { tQ = null; $('tQuiz').hidden = true; $('tBuild').hidden = false; tSetPhase('build'); }
+    });
+    $('tFinish').onclick = () => finish(true);
+    $('tGroups').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; tOpp = b.dataset.id; paintGroups(); showMatch(); $('tMatch').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); });
+    $('tMoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; tMv = +b.dataset.m; showMove(true); });
+    $('tMPlay').onclick = () => mpl.play(); $('tMPrev').onclick = () => { mpl.stop(); mpl.show(mpl.i - 1); }; $('tMNext').onclick = () => { mpl.stop(); mpl.show(mpl.i + 1); };
+    $('tCopy').onclick = () => { const t = $('tShare'); const ok = () => { $('tCopied').textContent = 'Copied'; setTimeout(() => { $('tCopied').textContent = ''; }, 2000); }; if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, () => t.select()); else t.select(); };
+    if (!q && sv.finished && sv.finished === encode(T)) finish(false);
+  }
+  function renderBuilder() { if (!tBuilt) buildBuilder(); paintIns(); showEdit(true); }
+  function paintQuiz() {
+    const n = QUIZ.length, dots = QUIZ.map((_, i) => `<span class="${i < tQ.i ? 'done' : i === tQ.i ? 'now' : ''}"></span>`).join('');
+    if (tQ.i >= n) { $('tQuiz').innerHTML = `<div class="qdots">${dots}</div><p class="qq">Your starting tactics are set.</p><p class="muted">Your answers have filled in eight of the instructions. Go through the phases to check the rest, drag players where you want them, then press Finish.</p><button class="btn solid" data-go="done">Review my tactics</button>`; return; }
+    const q = QUIZ[tQ.i], cur = T.c[q.set[0]][q.set[1]];
+    $('tQuiz').innerHTML = `<div class="qdots" aria-label="Situation ${tQ.i + 1} of ${n}">${dots}</div><p class="small">Situation ${tQ.i + 1} of ${n} · ${PHN[q.set[0]]}</p><p class="qq">${esc(q.q)}</p><div class="qopts">${q.o.map((o, i) => `<button class="qopt" data-o="${i}">${esc(o[0])}</button>`).join('')}</div><div class="row">${tQ.i ? '<button class="btn" data-go="back">Back</button>' : ''}<button class="btn" data-go="done">Stop and edit by hand</button></div>`;
+  }
+
+  /* ---------- finish: coaching DNA and a match against every manager ---------- */
+  function finish(scroll) {
+    if (!CTX) CTX = Object.fromEntries(D.M.map(m => { const v = k => { const s = D.SEQ[m.id][k]; return (s.variants || [s])[0]; }; return [m.id, { press01: FP.F[m.id].press, sty: styleOf(m), build: v('build'), attack: v('attack'), prof: theirProfile(m, D.SEQ), SEQ: D.SEQ }]; }));
+    tFinished = encode(T); tstore.set({ code: tFinished, finished: tFinished });
+    tRes = Object.fromEntries(D.M.map(m => [m.id, play(T, m, CTX[m.id])]));
+    $('tOut').hidden = false; $('tStale').hidden = true; $('tOut').classList.remove('stale');
+    paintDna(); paintRecord();
+    if (scroll) $('tDna').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function paintDna() {
+    const raw = myRaw(T), mine = {}; AXES.forEach(({ k }) => { mine[k] = clamp(0.12 + 0.88 * (raw[k] - FP.lo[k]) / ((FP.hi[k] - FP.lo[k]) || 1), 0.02, 1.1); });
+    const manMe = T.c.block.mark === 'man' || T.c.press.how === 'man';
+    const rank = D.M.map(m => ({ m, d: Math.sqrt(AXES.reduce((s, a) => s + (FP.F[m.id][a.k] - mine[a.k]) ** 2, 0)) + (manMe === !!m.ph.block.man ? 0 : 0.06) })).sort((a, b) => a.d - b.d);
+    const top = rank.slice(0, 3), w = top.map(x => 1 / (x.d + 0.05) ** 2), sw = w.reduce((a, b) => a + b, 0);
+    const pc = w.map(v => Math.round(v / sw * 20) * 5); pc[0] += 100 - pc.reduce((a, b) => a + b, 0);
+    const mix = top.map((x, i) => ({ m: x.m, pc: pc[i] })).filter(x => x.pc > 0).sort((a, b) => b.pc - a.pc); T.mix = mix;
+    const why = m => {
+      const f = FP.F[m.id], ax = AXES.map(a => ({ a, d: Math.abs(f[a.k] - mine[a.k]) })).sort((x, y) => x.d - y.d);
+      const say = a => AX_WORDS[a.k][mine[a.k] >= FP.avg[a.k] ? 0 : 1], far = ax[ax.length - 1].a;
+      return `Like ${esc(sname(m))}, you ${say(ax[0].a)} and ${say(ax[1].a)}.${manMe && m.ph.block.man ? ' You both mark man to man.' : ''} The biggest difference: you ${AX_WORDS[far.k][mine[far.k] > f[far.k] ? 2 : 3]}.`;
+    };
+    $('tSum').innerHTML = summary(T).map(p => `<p>${esc(p)}</p>`).join('');
+    $('tDnaLine').innerHTML = mix.map(x => `<b>${x.pc}%</b> ${esc(x.m.name)}`).join('<span class="dot"> · </span>');
+    $('tDnaBar').innerHTML = mix.map((x, i) => `<span class="s${i}" style="flex:${x.pc}">${x.pc >= 15 ? esc(sname(x.m)) : ''}</span>`).join('');
+    $('tDnaCards').innerHTML = mix.map(x => `<a class="dnac" href="${href('m-' + x.m.id)}"><span class="fpc">${fpSVG(FP.F[x.m.id], FP.avg)}</span><span class="tx"><b>${x.pc}% ${esc(x.m.name)}</b><span class="v">${esc(x.m.ver)}${x.m.legend ? ' · Legend' : ''}</span><span class="w">${why(x.m)}</span></span></a>`).join('');
+    $('tRadar').innerHTML = fpSVG(mine, FP.F[mix[0].m.id], true);
+  }
+  function paintRecord() {
+    const R = { w: [], d: [], l: [] }; D.M.forEach(m => R[tRes[m.id].r].push(m));
+    const pts = R.w.length * 3 + R.d.length, sv = tstore.get(), best = sv.best;
+    if (!best || pts > best.pts) tstore.set({ best: { pts, w: R.w.length, d: R.d.length, l: R.l.length } });
+    T.rec = R;
+    $('tRec').innerHTML = `<span class="w"><b>${R.w.length}</b> won</span><span class="d"><b>${R.d.length}</b> drawn</span><span class="l"><b>${R.l.length}</b> lost</span><span class="p"><b>${pts}</b> points of ${D.M.length * 3}</span>`;
+    $('tRecNote').innerHTML = (R.l.length ? `Going unbeaten against all ${D.M.length} is the target. Open any match below to see why it went the way it did.` : `Unbeaten against all ${D.M.length} managers.`) + (best && best.pts > pts ? ` Your best in this browser: ${best.w} won, ${best.d} drawn, ${best.l} lost.` : '');
+    tOpp = (R.l[0] || R.d[0] || R.w[0]).id;
+    paintGroups(); showMatch();
+    $('tShare').value = `My Pitch Theory tactics: ${T.mix.map(x => `${x.pc}% ${sname(x.m)}`).join(' · ')}\n${FORMS[T.f].name} · beat ${R.w.length} of ${D.M.length} managers (W${R.w.length} D${R.d.length} L${R.l.length})\n${SITE}/build-your-tactics/?t=${encode(T)}`;
+  }
+  function paintGroups() {
+    const g = (k, t) => T.rec[k].length ? `<div class="yg yg-${k}"><h3>${t} <span>${T.rec[k].length}</span></h3><div class="chips">${T.rec[k].map(m => `<button class="chip" data-id="${m.id}" aria-pressed="${m.id === tOpp}">${esc(m.name)}</button>`).join('')}</div></div>` : '';
+    $('tGroups').innerHTML = g('w', 'Beat') + g('d', 'Drew with') + g('l', 'Lost to');
+  }
+  const MOVES = ['Your build-up v their press', 'Their build-up v your press', 'Your attack v their block', 'Their attack v your block'];
+  const mpl = bind(stM2, mM2, (i, n) => ({ title: `${MOVES[tMv]}  ${i + 1}/${n}` }), st => {
+    const s = st.list[st.i];
+    $('tMBeat').textContent = s.beat || ''; $('tMCap').textContent = s.cap || '';
+    $('tMStep').textContent = `Step ${st.i + 1} of ${st.list.length}`; $('tMPlay').textContent = st.playing ? 'Pause' : (st.i >= st.list.length - 1 ? 'Replay' : 'Play');
+    $('tMPrev').disabled = st.i === 0; $('tMNext').disabled = st.i >= st.list.length - 1;
+  });
+  const xg = v => v.toFixed(2);
+  /* their tactics in a line, like a scouting report */
+  function scout(m) {
+    const t = managerTactics(m, D.SEQ), c = t.c, sl = slots(m.fam), lab = D.FAM[m.fam].lab;
+    const grp = {}; sl.filter(s => s.i && ['inv', 'half', 'f9', 'tm', 'bpd', 'ocb', 'if', 'mez', 'ss', 'dlp', 'over', 'att'].includes(t.r[s.i])).forEach(s => { const k = lab[s.i] + '|' + t.r[s.i]; (grp[k] ||= { lab: lab[s.i], name: ROLE_NAME(s.t, t.r[s.i]).toLowerCase(), n: 0 }).n++; });
+    const key = Object.values(grp).slice(0, 4).map(g => g.n > 1 ? `both ${g.lab}s as ${g.name}s` : `the ${g.lab} as ${/^[aeiou]/.test(g.name) ? 'an' : 'a'} ${g.name}`);
+    const press = c.press.height === 'low' ? 'no press' : `${c.press.height === 'high' ? 'a press in your box' : 'a press outside your box'}${c.press.how === 'man' ? ', man for man' : c.press.how === 'outside' ? ', showing you the touchline' : ', forcing you inside'}`;
+    return `${D.FAM[m.fam].name}${key.length ? ` with ${key.join(', ')}` : ''}. Builds ${c.build.route === 'long' ? 'long' : c.build.route === 'wide' ? 'down the touchline' : 'through midfield'}; attacks ${c.attack.focus === 'centre' ? 'through the middle' : 'down the ' + c.attack.focus} with ${c.attack.final === 'cutback' ? 'cut-backs' : c.attack.final === 'cross' ? 'crosses' : 'through balls'}; ${press}; a ${c.block.line === 'mid' ? 'mid' : c.block.line} block that ${c.block.behave === 'stepup' ? 'steps up' : 'drops off'}${c.block.mark === 'man' ? ', marking man to man' : ''}; ${c.trans.lose === 'counterpress' ? 'counter-presses' : 'regroups'} and ${c.trans.win === 'counter' ? 'counters' : 'keeps the ball'}.`;
+  }
+  const ROLE_NAME = (t, v) => (ROLES[t] || []).find(o => o.v === v)?.t || v;
+  function showMatch() {
+    const m = MG[tOpp], g = tRes[m.id], P = g.part;
+    $('tMatchT').textContent = `You v ${m.name}`;
+    $('tMatchV').innerHTML = `${g.r === 'w' ? 'You win' : g.r === 'l' ? `${esc(m.name)} wins` : 'A draw'}<span class="xg">${xg(g.you)} – ${xg(g.them)} in expected goals</span>`;
+    const cls = k => { const d = P[k].you - P[k].them; return d > 0.04 ? 'w' : d < -0.04 ? 'l' : 'd'; };
+    const line = (k, t) => `<li class="b-${cls(k)}"><b>${t}: ${xg(P[k].you)} – ${xg(P[k].them)}.</b> ${esc(P[k].mine[0] || '')} ${esc(P[k].theirs[0] || '')}</li>`;
+    $('tReport').innerHTML = `<li class="b-n scout"><b>Their tactics:</b> ${esc(scout(m))}</li>` + line('build', 'Build-up and press') + line('attack', 'Attack and block') + line('trans', 'Transitions') + `<li class="b-n"><b>Familiarity: +${xg(g.familiar)} to them.</b> ${esc(sname(m))}’s team has played this way for years; your tactics are new.</li>`;
+    $('tMoves').innerHTML = MOVES.map((t, i) => `<button class="btn" data-m="${i}" aria-pressed="${i === tMv}">${t}</button>`).join('');
+    showMove(false);
+  }
+  function showMove(play) {
+    const g = tRes[tOpp], L = [g.mine.build, g.theirs.build.map(turn), g.mine.attack, g.theirs.attack.map(turn)][tMv];
+    const why = [g.part.build.mine[0], g.part.build.theirs[0], g.part.attack.mine[0], g.part.attack.theirs[0]][tMv];
+    $('tMPass').textContent = why || '';
+    [...$('tMoves').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === tMv)));
+    stM2.setTeam(YKIT, labs()); mpl.load(L); if (play && !reduce) mpl.play();
+  }
+
   /* ---------- compare (whiteboard) ---------- */
   const cmp = { a: 'guardiola', b: 'simeone', ph: 'block', on: false };
   const sA = Stage($('stCA'), { noCaption: true }), sB = Stage($('stCB'), { noCaption: true }), mA = Motion(), mB = Motion();
@@ -369,12 +589,13 @@ function boot(D, A) {
   loops.push(now => { if (pzOn && mZ.team) { mZ.update(now); sZ.draw(mZ.frame(now), now); } });
 
   /* ---------- router ---------- */
-  const VIEWS = ['managers', 'profile', 'versus', 'compare', 'puzzle', 'learn', 'concept', 'method'];
+  const VIEWS = ['managers', 'profile', 'versus', 'compare', 'puzzle', 'builder', 'learn', 'concept', 'method'];
   const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
   const FIXED_META = {
     managers: [HOME_TITLE, 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
     versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
     compare: ['Compare managers · Pitch Theory', 'Two managers side by side in the same phase: back line, length, width and who leaves his position.'],
+    builder: ['Build your tactics · Pitch Theory', 'Build your own football tactics phase by phase, watch your team play the moves, find your coaching DNA and play your team against 36 of the best managers.'],
     puzzle: ['Daily puzzle · Pitch Theory', 'One team shape a day from one of the managers or legends. Two guesses to name the coach.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
     method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.']
@@ -403,7 +624,7 @@ function boot(D, A) {
     if (HASHMODE) return KEY_RE.test(h) ? h : (lastKey || 'managers');
     return keyOf(location.pathname) || 'managers';
   }
-  const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || A.C[k.slice(2)]);
+  const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || !A.C || A.C[k.slice(2)]);
   function go(k) {
     if (!valid(k)) k = 'managers';
     if (HASHMODE) { if (location.hash.slice(1) === k) route(); else location.hash = k; return; }
@@ -425,6 +646,9 @@ function boot(D, A) {
     if (!HASHMODE && KEY_RE.test(location.hash.slice(1))) history.replaceState(null, '', pathOf(location.hash.slice(1)));
     let h = currentKey(); if (!valid(h)) h = 'managers';
     if (h === lastKey) return;
+    if (!hasData(h)) { Promise.all(needs(h)).then(route); return; }
+    if (!valid(h)) h = 'managers';
+    if (h === lastKey) return;
     lastKey = h;
     let v = h.startsWith('m-') ? 'profile' : h.startsWith('c-') ? 'concept' : h;
     setMeta(h);
@@ -437,6 +661,7 @@ function boot(D, A) {
     if (onHome && !pH.playing) loadFeat();
     if (onP) renderProfile(MG[h.slice(2)]);
     if (onV && !bootedV) { bootedV = true; vsRun(true); }
+    tOn = v === 'builder'; if (tOn) renderBuilder(); else { tpl.stop(); mpl.stop(); clearTimeout(tAuto); }
     if (cmp.on) renderCompare();
     if (pzOn) { pzShow(tries.includes(pzM.id) || tries.length >= 2); pzPaint(); }
     const anchor = !HASHMODE && /^#[ds]-/.test(location.hash) && document.getElementById(location.hash.slice(1));
@@ -448,5 +673,4 @@ function boot(D, A) {
   route();
 }
 
-const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-Promise.all([getJSON(BASE + 'data/site.json'), getJSON(BASE + 'data/articles.json').catch(() => ({ M: {}, C: {} }))]).then(([D, A]) => boot(D, A)).catch(err => { const l = document.querySelector('.loading'); if (l) l.textContent = 'The manager data could not load. Reload the page to try again.'; console.error(err); });
+getJSON(BASE + 'data/site.json').then(boot).catch(err => { const l = document.querySelector('.loading'); if (l) l.textContent = 'The manager data could not load. Reload the page to try again.'; console.error(err); });

@@ -3,7 +3,7 @@
   "version": "0.5.0",
   "private": true,
   "type": "module",
-  "description": "How the best football coaches really play: interactive, animated tactics for 24 elite managers.",
+  "description": "How the best football coaches really play: interactive, animated tactics for 26 of today's best managers and 10 legends.",
   "scripts": {
     "start": "python3 -m http.server 8000",
     "check": "node tests/check-engine.mjs",
