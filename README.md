@@ -69,3 +69,15 @@ The long-form text lives in `content/` as Markdown, so it can be edited without 
 Inline links: `[[half-spaces|half-spaces]]` links to a concept page, `[[m:klopp|Klopp]]` to a profile; `**bold**`, `*italic*`. After editing, run `python3 tools/build_articles.py` to rebuild `data/articles.json` (it also lists links to pages that don't exist yet), then `npm run pages`.
 
 If the site moves to its own domain, change `SITE` in `js/util.js` and run `npm run pages`.
+
+## Style fingerprint, shape label, defence shapes
+
+- `js/style.js` measures each manager from the four shapes already authored for him (press height, defensive line,
+  compactness, width in attack, build-up height), scales them against every manager and draws the five-point radar on
+  cards and profiles. It also gives the movement engine each manager's defensive style (`settleStyle`).
+- `settle()` in `js/engine.js` makes a defence slide toward the ball, close its lines up, step up together when the ball is
+  near, and send a cover player behind the presser. Runs in `Motion` start staggered, nearest to the ball first.
+- The Versus page also shows the toughest defence, the selected one and the most open one at the final ball.
+- `shapeOf()` in `js/engine.js` names the shape the dots are actually in at each step (3-2-5, 4-4-2 ...) by grouping the
+  outfield into the tightest lines; it shows as a text label on the pitch, with no lines drawn.
+- The "Defensive line" fingerprint axis is the height of the three deepest players of the block.

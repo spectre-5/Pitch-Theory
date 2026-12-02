@@ -1,13 +1,13 @@
 import { NS, clamp, dist, f2, rnd, hex, lum } from './util.js';
 import { teamOf } from './teams.js';
-import { curvePts, hull, GC, GR, control, contour, circlePts, rect, PITCH_LINES, dense, wobble } from './engine.js';
+import { curvePts, hull, GC, GR, control, contour, circlePts, rect, PITCH_LINES, dense, wobble, shapeOf } from './engine.js';
 
 /* ======================= STAGE: 3D camera + whiteboard ======================= */
 export let stageN = 0;
 export function Stage(host, opts = {}) {
   const id = 'st' + (++stageN);
   host.innerHTML = `<div class="screen"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Whiteboard view of the move" hidden></svg>
-    <div class="bug"><b></b><span></span></div><div class="tag"><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><p class="rot">Turn your phone sideways for a bigger pitch</p></div><div class="cap2"><b></b><p></p></div>`;
+    <div class="bug"><b></b><span></span></div><div class="tag"><span class="shp" hidden></span><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><p class="rot">Turn your phone sideways for a bigger pitch</p></div><div class="cap2"><b></b><p></p></div>`;
   if (opts.noCaption) host.classList.add('nocap');
   const scr = host.querySelector('.screen'), cv3 = scr.querySelector('canvas'), svg = scr.querySelector('svg'), c3 = cv3.getContext('2d');
   const X = { mode: '3d', shadow: true, space: false, labels: true, team: teamOf('klopp'), lab: [], decor: { arrows: [], spot: [], zones: [], rest: [], float: [], vac: [] }, info: { T: 1 }, t0: 0, cam: { x: 60, y: 34, zoom: 1 }, n: 0 };
@@ -42,6 +42,7 @@ export function Stage(host, opts = {}) {
   const trailP = el('path', { fill: 'none', stroke: '#2456c9', 'stroke-width': .3, 'stroke-dasharray': '1 .7', 'stroke-linecap': 'round' });
   const restP = el('path', { fill: 'none', stroke: '#2f9a5e', 'stroke-width': .35, 'stroke-dasharray': '.15 .9', 'stroke-linecap': 'round' });
   const gOpp = el('g', {}), gTeam = el('g', {}), gRing = el('g', { fill: 'none', stroke: '#d12b1f', 'stroke-width': .3, 'stroke-linecap': 'round' }), gBall = el('g', {});
+  const shapeT = el('text', { x: VB.x + 3, y: VB.y + VB.h - 3.2, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 3, fill: '#1d6b3f' });
   const title = el('text', { x: VB.x + 3, y: VB.y + 4.6, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 3.3, fill: '#22262b' });
   [['#1f2328', 114], ['#c62a1f', 107], ['#2456c9', 100]].forEach(([c, x]) => el('path', { d: `M${x} 70.2 L${x + 5.6} 70.2`, stroke: c, 'stroke-width': 1.4, 'stroke-linecap': 'round' }));
   el('rect', { x: VB.x, y: VB.y, width: VB.w, height: VB.h, fill: `url(#${id}sh)`, opacity: .35, 'pointer-events': 'none' });
@@ -79,6 +80,9 @@ export function Stage(host, opts = {}) {
     X.decor = s; X.info = info; X.t0 = performance.now();
     scr.querySelector('.bug span').textContent = info.bug || '';
     scr.querySelector('.slow').hidden = !info.slow;
+    /* the shape the team is really in at this step, as text only: no lines added to the pitch */
+    const lab = (s.side === 'att' || s.side === 'def') && s.team && !s.nolab ? shapeOf(s.team) + (s.side === 'att' ? ' with the ball' : ' without the ball') : '';
+    const shp = scr.querySelector('.shp'); shp.hidden = !lab; shp.textContent = lab; shapeT.textContent = lab;
     scr.querySelector('.lower b').textContent = s.beat || ''; scr.querySelector('.lower p').textContent = s.cap || '';
     scr.querySelector('.lower').hidden = !(s.beat || s.cap);
     host.querySelector('.cap2 b').textContent = s.beat || ''; host.querySelector('.cap2 p').textContent = s.cap || '';

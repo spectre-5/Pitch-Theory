@@ -1,6 +1,7 @@
 import { reduce, $, dist, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
-import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect } from './engine.js';
+import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES } from './engine.js';
+import { styleOf, fingerprints, fpSVG, fpWords } from './style.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
 import { inline, sectionsHTML, tocHTML, figSVG, minutes } from './read.js';
@@ -20,8 +21,12 @@ import { inline, sectionsHTML, tocHTML, figSVG, minutes } from './read.js';
 /* ======================= SITE ======================= */
 function boot(D, A) {
   const MG = Object.fromEntries(D.M.map(m => [m.id, m]));
+  const FP = fingerprints(D.M);
+  /* the short name used in sentences: the surname, or the name a manager is known by */
+  const SHORT = { 'luis-enrique': 'Luis Enrique', 'de-zerbi': 'De Zerbi', 'van-gaal': 'Van Gaal' };
+  const sname = m => SHORT[m.id] || m.name.split(' ').pop();
   const famLab = m => m.lab || D.FAM[m.fam].lab;   /* a manager can rename a role, e.g. a free 10 in a 3-5-2 */
-  const sheetState = m => ({ team: P(D.FAM[m.fam].p), opp: null, ball: { x: 52.5, y: 34 }, side: 'att', arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], beat: `${m.form || D.FAM[m.fam].name} on paper`, cap: 'The formation on the teamsheet. Switch phases to see what the same eleven actually do.', movers: new Set(), omovers: new Set() });
+  const sheetState = m => ({ team: P(D.FAM[m.fam].p), opp: null, ball: { x: 52.5, y: 34 }, side: 'att', nolab: true, arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], beat: `${m.form || D.FAM[m.fam].name} on paper`, cap: 'The formation on the teamsheet. Switch phases to see what the same eleven actually do.', movers: new Set(), omovers: new Set() });
   /* every manager gets moves: authored step-by-step sequences where they exist (SEQ), otherwise a one-step move per phase with opponents in place */
   function oneStep(m, ph) {
     const d = m.ph[ph], hl = d.hl || [];
@@ -34,7 +39,7 @@ function boot(D, A) {
   D.M.forEach(m => {
     m.moves = {};
     const phs = D.SEQ[m.id] ? Object.keys(D.SEQ[m.id]) : ['build', 'attack', 'press', 'block'];
-    phs.forEach(ph => { const s = D.SEQ[m.id] && D.SEQ[m.id][ph]; const vs = s ? (s.variants || [s]) : [oneStep(m, ph)]; vs.forEach(v => { v.states = simulate(v); }); m.moves[ph] = vs; });
+    phs.forEach(ph => { const s = D.SEQ[m.id] && D.SEQ[m.id][ph]; const vs = s ? (s.variants || [s]) : [oneStep(m, ph)]; vs.forEach(v => { if (v.side === 'def') v.comp = styleOf(m); v.states = simulate(v); }); m.moves[ph] = vs; });
     m.animated = !!D.SEQ[m.id];
     m.team = teamOf(m.id);
     /* a manager can have several Real moves; the first one is his main one */
@@ -58,7 +63,7 @@ function boot(D, A) {
   const stH = Stage($('stHome')), mH = Motion();
   const FEAT = [['klopp', 'press', 1], ['guardiola', 'attack', 0], ['luis-enrique', 'attack', 0], ['arteta', 'setp', 0], ['simeone', 'attack', 0]];
   let featI = 0, onHome = true;
-  const pH = bind(stH, mH, (i, n) => { const [id, ph] = FEAT[featI]; return { bug: `${MG[id].name.split(' ').pop()} · ${NAMES[ph]} · ${i + 1}/${n}`, title: `${MG[id].name} — ${NAMES[ph]}` }; }, null, () => { setTimeout(() => { if (!onHome) return; featI = (featI + 1) % FEAT.length; loadFeat(); }, 1800); });
+  const pH = bind(stH, mH, (i, n) => { const [id, ph] = FEAT[featI]; return { bug: `${sname(MG[id])} · ${NAMES[ph]} · ${i + 1}/${n}`, title: `${MG[id].name} — ${NAMES[ph]}` }; }, null, () => { setTimeout(() => { if (!onHome) return; featI = (featI + 1) % FEAT.length; loadFeat(); }, 1800); });
   function loadFeat() {
     const [id, ph, vi] = FEAT[featI], m = MG[id], v = m.moves[ph][vi];
     stH.setTeam(m.team, famLab(m));
@@ -86,7 +91,7 @@ function boot(D, A) {
     const byReal = (a, b) => (!!b.real - !!a.real);
     const list = D.M.filter(m => !m.legend && keep(m)).sort(byReal), legends = D.M.filter(m => m.legend && keep(m)).sort(byReal);
     $('schoolNote').textContent = filter === 'all' || filter === 'real' ? `${list.length} managers · full moves for every phase · ${D.M.filter(m => !m.legend && m.real).length} with real goals rebuilt from match data` : D.SCHOOLS[filter].note;
-    const card = m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? `<span class="badge">${m.reals.length > 1 ? m.reals.length + ' Real moves' : 'Real move'}</span>` : ''}</span><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span><span class="now">${m.legend ? esc(m.now) : `Now: <b>${esc(m.now)}</b>`}</span></a>`;
+    const card = m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? `<span class="badge">${m.reals.length > 1 ? m.reals.length + ' Real moves' : 'Real move'}</span>` : ''}</span><span class="ct"><span class="tx"><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span></span>${FP ? `<span class="fpc" title="Style fingerprint">${fpSVG(FP.F[m.id], FP.avg)}</span>` : ''}</span><span class="now">${m.legend ? esc(m.now) : `Now: <b>${esc(m.now)}</b>`}</span></a>`;
     $('grid').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">No managers match that search.</p>';
     $('legends').hidden = !legends.length; $('lgrid').innerHTML = legends.map(card).join('');
   }
@@ -97,7 +102,7 @@ function boot(D, A) {
   /* ---------- profile ---------- */
   const stP = Stage($('stP')), mP = Motion();
   let cur = null, ph = 'build', vi = 0, onP = false, rep = { on: false, t: 0, playing: false, last: 0 };
-  const pP = bind(stP, mP, (i, n) => ({ bug: `${cur.name.split(' ').pop()} · ${NAMES[ph]}${n > 1 ? ` · ${i + 1}/${n}` : ''}`, title: `${cur.name} — ${NAMES[ph]}${n > 1 ? `  ${i + 1}/${n}` : ''}` }), p => {
+  const pP = bind(stP, mP, (i, n) => ({ bug: `${sname(cur)} · ${NAMES[ph]}${n > 1 ? ` · ${i + 1}/${n}` : ''}`, title: `${cur.name} — ${NAMES[ph]}${n > 1 ? `  ${i + 1}/${n}` : ''}` }), p => {
     $('pPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 && p.list.length > 1 ? 'Replay' : 'Play');
     $('pPrev').disabled = p.i === 0; $('pNext').disabled = p.i >= p.list.length - 1; $('pPlay').disabled = p.list.length < 2;
     $('pStepNo').textContent = p.list.length > 1 ? `Step ${p.i + 1} of ${p.list.length}` : 'One shape for this phase';
@@ -197,7 +202,7 @@ function boot(D, A) {
     const ideas = Object.entries(A.C).filter(([, c]) => c.who.includes(m.id));
     el.hidden = false;
     el.innerHTML = `<nav class="toc" aria-label="On this page"><p class="eyebrow">In depth · ${minutes(art.words)} min read</p><details class="tocd"${matchMedia('(max-width:600px)').matches ? '' : ' open'}><summary>Contents · ${art.secs.length} sections</summary>${tocHTML(art.secs, 'd')}</details>${ideas.length ? `<p class="eyebrow" style="margin-top:22px">Ideas on this page</p><ul class="chips">${ideas.map(([id, c]) => `<li><a href="${href('c-' + id)}">${c.name}</a></li>`).join('')}</ul>` : ''}</nav>
-      <div class="article"><h2 class="deep-h">How ${m.name.split(' ').pop()}’s teams play</h2><p class="dek">${inline(art.dek, A, MG)}</p>${sectionsHTML(art.secs, A, MG, 'd')}</div>`;
+      <div class="article"><h2 class="deep-h">How ${sname(m)}’s teams play</h2><p class="dek">${inline(art.dek, A, MG)}</p>${sectionsHTML(art.secs, A, MG, 'd')}</div>`;
     /* highlight the section being read */
     if (window.IntersectionObserver) {
       if (deepObs) deepObs.disconnect();
@@ -208,7 +213,7 @@ function boot(D, A) {
   }
   function renderLearn() {
     const all = Object.entries(A.C);
-    $('learnIdx').innerHTML = CATS.map(cat => { const list = all.filter(([, c]) => c.cat === cat); return list.length ? `<section class="lcat"><h2>${cat}</h2><div class="lgrid">${list.map(([id, c]) => `<a class="lcard" href="${href('c-' + id)}"><h3>${c.name}</h3><p>${c.sum}</p><span class="who">${c.who.slice(0, 4).map(w => MG[w] ? MG[w].name.split(' ').pop() : '').join(' · ')}${c.who.length > 4 ? ` +${c.who.length - 4}` : ''}</span><span class="rt">${minutes(c.words)} min</span></a>`).join('')}</div></section>` : ''; }).join('');
+    $('learnIdx').innerHTML = CATS.map(cat => { const list = all.filter(([, c]) => c.cat === cat); return list.length ? `<section class="lcat"><h2>${cat}</h2><div class="lgrid">${list.map(([id, c]) => `<a class="lcard" href="${href('c-' + id)}"><h3>${c.name}</h3><p>${c.sum}</p><span class="who">${c.who.slice(0, 4).map(w => MG[w] ? sname(MG[w]) : '').join(' · ')}${c.who.length > 4 ? ` +${c.who.length - 4}` : ''}</span><span class="rt">${minutes(c.words)} min</span></a>`).join('')}</div></section>` : ''; }).join('');
   }
   function renderConcept(id) {
     const c = A.C[id];
@@ -231,6 +236,7 @@ function boot(D, A) {
     const st = m.stats;
     $('dossier').innerHTML = `
       ${st ? `<section class="wide numbers"><h2>By the numbers</h2><p class="eyebrow">${esc(st.title)}</p><dl class="nums">${st.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${st.note ? `<p class="small">${esc(st.note)}</p>` : ''}</section>` : ''}
+      ${FP ? `<section class="wide fpsec"><h2>Style fingerprint</h2><div class="fpw">${fpSVG(FP.F[m.id], FP.avg, true)}<div><p>${fpWords(FP.F[m.id], FP.avg).length ? `Compared with the other ${D.M.length - 1} managers on the site, ${esc(sname(m))}’s teams stand out for ${fpWords(FP.F[m.id], FP.avg).join(' and ')}.` : `${esc(sname(m))}’s teams sit close to the middle of the pack on all five measures.`}</p><p class="small">Measured from the four shapes drawn on this page (build-up, attack, press and block), then scaled against every manager here. The filled shape is ${esc(sname(m))}; the dashed outline is the average of all managers.</p></div></div></section>` : ''}
       <section><h2>The idea</h2><p>${esc(m.idea)}</p><p><b>In transition.</b> ${esc(m.trans)}</p>${m.setp ? `<p><b>Set pieces.</b> ${esc(m.setp)}</p>` : ''}</section>
       <section><h2>Signature roles</h2><ul class="list">${m.roles.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ul></section>
       ${views ? `<section class="wide"><h2>What analysts say</h2><ul class="list views">${views}</ul></section>` : ''}
@@ -258,12 +264,12 @@ function boot(D, A) {
     return (att, b) => {
       let d = shiftAll(base, ref, b, man ? { x: 0.5, y: 0.35 } : { x: 0.4, y: 0.5 }, true);
       if (man) { if (!marks) { const used = new Set(); marks = d.map((p, i) => { if (!i) return -1; let bi = -1, bd = 1e9; att.forEach((q, j) => { if (!j || used.has(j)) return; const dd = dist(p, q); if (dd < bd) { bd = dd; bi = j; } }); used.add(bi); return bi; }); } d = d.map((p, i) => i && marks[i] > 0 ? toward(att[marks[i]], THEIR_GOAL, 1.8) : p); }
-      d = holdLine(d, b, 105); pressBall(d, b, 105, 14); return d;
+      const st = dm.sty || (dm.sty = styleOf(dm)); d = holdLine(settle(d, b, 105, st), b, 105); pressBall(d, b, 105, 14, null, st.up > 0.4); return d;
     };
   }
   const vsStates = (aid, mv, did) => simulate(MG[aid].moves[mv.p][mv.i], defender(MG[did]));
   const finalIdx = list => { let k = 0; list.forEach((s, i) => { if (s.ball.x < 100) k = i; }); return k; };
-  const pV = bind(stV, mV, (i, n) => ({ bug: `v ${MG[$('vsD').value].name.split(' ').pop()} · ${i + 1}/${n}`, title: `${MG[$('vsA').value].name} attacks, ${MG[$('vsD').value].name} defends  ${i + 1}/${n}` }), p => { $('vPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 ? 'Replay' : 'Play'); $('vPrev').disabled = p.i === 0; $('vNext').disabled = p.i >= p.list.length - 1; });
+  const pV = bind(stV, mV, (i, n) => ({ bug: `v ${sname(MG[$('vsD').value])} · ${i + 1}/${n}`, title: `${MG[$('vsA').value].name} attacks, ${MG[$('vsD').value].name} defends  ${i + 1}/${n}` }), p => { $('vPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 ? 'Replay' : 'Play'); $('vPrev').disabled = p.i === 0; $('vNext').disabled = p.i >= p.list.length - 1; });
   $('vPlay').onclick = () => pV.play(); $('vPrev').onclick = () => { pV.stop(); pV.show(pV.i - 1); }; $('vNext').onclick = () => { pV.stop(); pV.show(pV.i + 1); };
   $('vShadow').onchange = e => { stV.shadow = e.target.checked; }; $('vSpace').onchange = e => { stV.space = e.target.checked; };
   wireMode($('v-versus'), stV, () => { pV.stop(); pV.show(pV.i, true); });
@@ -277,7 +283,15 @@ function boot(D, A) {
     $('vsBig').textContent = Math.round(mine.v * 100) + '%';
     $('vsVerdict').textContent = `of the penalty area is theirs at the final ball. ${rank === 1 ? 'No defence gives this move more room.' : rank === scores.length ? 'No defence shuts this move down harder.' : `The ${rank}${sfx(rank)} most open of 24.`} Toughest: ${scores[scores.length - 1].m.name}. Most open: ${scores[0].m.name}.`;
     $('vsRank').innerHTML = scores.map(x => `<li class="${x.m.id === did ? 'on' : ''}"><span>${esc(x.m.name)}</span><i style="width:${Math.max(2, Math.round(x.v * 100))}%"></i><b>${Math.round(x.v * 100)}%</b></li>`).join('');
+    const pick = [scores[scores.length - 1], mine, scores[0]].filter((x, i, a) => a.indexOf(x) === i);
+    $('vsShapes').innerHTML = pick.map(x => { const l = vsStates(aid, mv, x.m.id), st = l[finalIdx(l)]; return `<figure class="mini"><svg viewBox="-2 -2 109 72" role="img" aria-label="${esc(x.m.name)}’s defence at the final ball">${miniPitch(st, MG[aid].team)}</svg><figcaption><b>${x === scores[scores.length - 1] ? 'Toughest' : x === scores[0] ? 'Most open' : 'Selected'}</b> ${esc(x.m.name)} · ${Math.round(x.v * 100)}%</figcaption></figure>`; }).join('');
     pV.load(list); if (play && !reduce) pV.play();
+  }
+  /* a still of one moment: the pitch, the attackers filled in their colours, the defenders hollow, the ball */
+  function miniPitch(st, team) {
+    const ln = PITCH_LINES.map(pts => `<polyline points="${pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" class="mn-l"/>`).join('');
+    const dot = (p, c, cls) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.9" class="${cls}"${c ? ` fill="${c}"` : ''}/>`;
+    return `<rect x="-2" y="-2" width="109" height="72" class="mn-p"/>${ln}${st.opp.map((p, i) => dot(p, '', i ? 'mn-o' : 'mn-o mn-k')).join('')}${st.team.map((p, i) => dot(p, i ? team.kit : team.gk, 'mn-t')).join('')}<circle cx="${st.ball.x.toFixed(1)}" cy="${st.ball.y.toFixed(1)}" r="1" class="mn-b"/>`;
   }
   $('vsA').onchange = () => { fillMoves(); vsRun(false); }; $('vsP').onchange = () => vsRun(false); $('vsD').onchange = () => vsRun(false);
   $('vsGo').onclick = () => vsRun(true);

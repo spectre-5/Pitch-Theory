@@ -20,13 +20,18 @@ export function holdLine(d, b, goalX) {
   return d;
 }
 /* the pressing player steps to the ball goal-side, but never onto or behind the goal line, and nobody presses a shot */
-export function pressBall(def, b, goalX, reach, skip) {
+export function pressBall(def, b, goalX, reach, skip, support) {
   if (Math.abs(b.x - goalX) < 5) return -1;
   let pi = -1, pd = Infinity;
   def.forEach((p, i) => { if (!i || (skip && skip[i])) return; const d = dist(p, b); if (d < pd) { pd = d; pi = i; } });
   if (pd >= reach) return -1;
   const t = toward(b, { x: goalX, y: 34 }, 1.9), lim = goalX > 50 ? 103 : 2;
   def[pi] = { x: goalX > 50 ? Math.min(t.x, lim) : Math.max(t.x, lim), y: t.y };
+  /* cover: the next nearest team-mate steps in behind the presser, so the press is a pair and not a lone runner */
+  if (support) {
+    let ci = -1, cd = Infinity; def.forEach((p, i) => { if (!i || i === pi || (skip && skip[i])) return; const d = dist(p, b); if (d < cd) { cd = d; ci = i; } });
+    if (ci > 0 && cd < reach * 1.6) def[ci] = { x: def[ci].x + (def[pi].x - def[ci].x) * 0.3, y: def[ci].y + (def[pi].y - def[ci].y) * 0.3 };
+  }
   return pi;
 }
 export function curveCtl(a, z, ball, strong) {
@@ -60,6 +65,25 @@ export function possessionShape(carry, anchors, b, dir) {
     return dir > 0 ? { x: clamp(Math.max(carry[0].x, line - 28), 3, 34), y: p.y } : { x: clamp(Math.min(carry[0].x, line + 28), 71, 102), y: p.y };
   });
 }
+/* How a team sets up without the ball, read from its authored low block. A deep block squeezes hard toward the ball and
+   keeps its lines tight; a high one stays stretched across the pitch but steps up together when the ball is near. */
+export function settleStyle(mean, man) {
+  const d = clamp((55 - mean) / 27, 0, 1);
+  return man ? { lat: 0.08, vert: 0, up: 0, man: true } : { lat: 0.12 + 0.24 * d, vert: 0.03 + 0.13 * d, up: (1 - d) * 2.4, man: false };
+}
+export const MID_STYLE = settleStyle(41, false);
+/* Ball-side shift and compactness: players nearer the ball slide in toward it more than players on the far side, the
+   lines close up on each other, and a pressing team's whole line steps up together when the ball is close to it. */
+export function settle(def, b, goalX, st) {
+  const s = goalX > 50 ? 1 : -1, out = def.slice(1).map(p => p.x * s).sort((a, c) => a - c), med = out[Math.floor(out.length / 2)];
+  const near = Math.min(...def.slice(1).map(p => dist(p, b))), trig = clamp(1 - near / 26, 0, 1);
+  return def.map((p, i) => {
+    if (!i) return p;
+    const w = clamp(1 - Math.abs(p.y - b.y) / 45, 0.3, 1);
+    const x = (med + (p.x * s - med) * (1 - st.vert)) - st.up * trig;
+    return { x: clamp(x * s, 1.5, 103.5), y: clamp(p.y + (b.y - p.y) * st.lat * w, 2, 66) };
+  });
+}
 export function simulate(seq, defend) {
   const att = seq.side === 'att', dir = att ? 1 : -1, k = seq.k ? { x: seq.k[0], y: seq.k[1] } : { x: 0.35, y: 0.45 };
   const teamBase = P(seq.base), oppBase = P(seq.opp);
@@ -82,9 +106,9 @@ export function simulate(seq, defend) {
     let def;
     if (defend) def = defend(cp(mine), b, si);
     else {
-      def = holdLine(shiftAll(att ? oppBase : teamBase, ref, b, att ? { x: 0.35, y: 0.45 } : k, true), b, att ? 105 : 0);
+      def = holdLine(settle(shiftAll(att ? oppBase : teamBase, ref, b, att ? { x: 0.35, y: 0.45 } : k, true), b, att ? 105 : 0, att ? MID_STYLE : (seq.comp || MID_STYLE)), b, att ? 105 : 0);
       for (const i in over) def[i] = { ...over[i] };
-      if (!Object.values(over).some(p => dist(p, b) < 5)) pressBall(def, b, att ? 105 : 0, seq.press || 18, over);
+      if (!Object.values(over).some(p => dist(p, b) < 5)) pressBall(def, b, att ? 105 : 0, seq.press || 18, over, (att ? MID_STYLE : (seq.comp || MID_STYLE)).up > 0.4);
     }
     separate(mine, def, b);
     const team = att ? mine : def, opp = att ? def : mine;
@@ -109,9 +133,13 @@ export function Motion() {
     if (toO && !S.opp) S.opp = cp(toO);
     if (!toO) S.opp = null;
     const mv = o.movers || new Set(), om = o.omovers || new Set(), T = (o.dur || 1700) * (o.slow || 1);
+    /* runs do not all start on the same beat: the mover nearest the ball goes first, the next a moment later, so one run
+       draws a defender and the next goes into the space he leaves */
+    const rank = (from, set) => new Map([...set].sort((i, j) => dist(from[i], B) - dist(from[j], B)).map((i, k) => [i, k]));
+    const mvRank = rank(S.team, mv), omRank = S.opp ? rank(S.opp, om) : new Map();
     const plan = (from, to, isT) => from.map((a, i) => {
       const z = to[i], mover = isT ? mv.has(i) : om.has(i), c = curveCtl(a, z, B, mover);
-      if (mover) return { a: { ...a }, z, c, d0: 0, d1: 0.9, mover };
+      if (mover) return { a: { ...a }, z, c, d0: Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055), d1: 0.9, mover };
       const j = i + (isT ? 0 : 20), d0 = clamp(0.05 + dist(a, B) / 70 * 0.34 + rnd(j, 1) * 0.07, 0.04, 0.46);
       return { a: { ...a }, z, c, d0, d1: d0 + (1 - d0) * (0.7 + 0.3 * rnd(j, 2)), mover: false };
     });
@@ -226,4 +254,22 @@ export function separate(T, O, b) {
     P1.x -= ux * push * w1; P1.y -= uy * push * w1; P2.x += ux * push * w2; P2.y += uy * push * w2;
   }
   all.forEach(({ p }) => { p.x = clamp(p.x, 0.6, 104.4); p.y = clamp(p.y, 0.6, 67.4); });
+}
+
+/* The shape a team is actually in: outfield players grouped into lines by their distance from their own goal (the
+   grouping that keeps each line tightest without inventing lines), counted from back to front, so 3-2-4-1 and not the
+   teamsheet's 4-3-3. */
+export function shapeOf(team) {
+  const xs = team.slice(1).map(p => p.x).sort((a, b) => a - b), n = xs.length, pre = [0], pre2 = [0];
+  xs.forEach(v => { pre.push(pre[pre.length - 1] + v); pre2.push(pre2[pre2.length - 1] + v * v); });
+  const sse = (i, j) => { const m = j - i, sm = pre[j] - pre[i]; return pre2[j] - pre2[i] - sm * sm / m; };
+  let best = null;
+  for (let k = 2; k <= 5; k++) {
+    const D = Array.from({ length: k + 1 }, () => Array(n + 1).fill(Infinity)), C = Array.from({ length: k + 1 }, () => Array(n + 1).fill(0));
+    D[0][0] = 0;
+    for (let c = 1; c <= k; c++) for (let j = c; j <= n; j++) for (let i = c - 1; i < j; i++) { const v = D[c - 1][i] + sse(i, j); if (v < D[c][j]) { D[c][j] = v; C[c][j] = i; } }
+    const cost = D[k][n] + 75 * k;
+    if (!best || cost < best.cost) { const sizes = []; let j = n; for (let c = k; c >= 1; c--) { const i = C[c][j]; sizes.unshift(j - i); j = i; } best = { cost, sizes }; }
+  }
+  return best.sizes.join('-');
 }
