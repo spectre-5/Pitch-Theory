@@ -3,9 +3,10 @@ id: back-three
 name: Back three and wing-backs
 cat: Roles
 sum: Three centre-backs and two wing-backs who cover the whole flank. Width from defenders, extra cover in the middle.
+tag: Three centre-backs, and wing-backs for the width.
 who: conte, inzaghi, gasperini, alonso, amorim, glasner, tuchel, nagelsmann, bilardo, hayes, cruyff
 see: build-up-shapes, low-block, half-spaces
-fig: {"T": [[6,34,"GK"],[22,20,"CB"],[20,34,"CB"],[22,48,"CB"],[36,28,"6"],[36,42,"8"],[60,4,"WB"],[60,64,"WB"],[56,24,"10"],[56,44,"10"],[66,34,"9"]], "O": [[70,14],[72,28],[72,40],[70,54],[56,34],[40,34]], "ball": [21.5,20.5], "arrows": [[24,14,58,5,"run"],[24,54,58,63,"run"]], "ghost": [[30,8,"WB"],[30,60,"WB"]], "view": [0,0,80,68], "cap": "In possession the wing-backs push up to the front line, so a 3-4-2-1 becomes a 3-2-5. Without the ball they drop back and it becomes a back five."}
+fig: {"T": [[6,34,"GK"],[22,20,"CB"],[20,34,"CB"],[22,48,"CB"],[36,28,"6"],[36,42,"8"],[60,4,"WB"],[60,64,"WB"],[56,24,"10"],[56,44,"10"],[66,34,"9"]], "O": [[70,14],[72,28],[72,40],[70,54],[56,34],[40,34]], "ball": [24.4,21.6], "arrows": [[24,14,58,5,"run"],[24,54,58,63,"run"]], "ghost": [[30,8,"WB"],[30,60,"WB"]], "view": [0,0,80,68], "cap": "In possession the wing-backs push up to the front line, so a 3-4-2-1 becomes a 3-2-5. Without the ball they drop back and it becomes a back five."}
 ---
 
 ## What it is

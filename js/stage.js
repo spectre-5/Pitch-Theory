@@ -62,9 +62,10 @@ export function Stage(host, opts = {}) {
     gArr.innerHTML = ''; gZone.innerHTML = ''; gRing.innerHTML = '';
     title.textContent = info.title || '';
     (s.arrows || []).forEach((a, n) => {
+      if (dist(a.a, a.z) < 3.6) return;   /* a run that short is hidden under the player's own disc: draw nothing, not a stray tick */
       const pts = curvePts(a.a, a.c, a.z, 18), delay = a.kind === 'pass' ? (info.passMs || 0) : 0, w = a.kind === 'pass' ? .32 : .42;
       el('path', { d: wobble(pts, n + 7, .05), stroke: ink2[a.kind], 'stroke-width': w, pathLength: 1, class: 'ink', style: `animation-delay:${Math.round(delay)}ms` }, gArr);
-      const e = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(e.y - q.y, e.x - q.x), h = 1.5;
+      const e = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(e.y - q.y, e.x - q.x), h = Math.min(1.5, dist(pts[0], e) * .4);
       el('path', { d: `M${f2(e.x - h * Math.cos(ang - .42))} ${f2(e.y - h * Math.sin(ang - .42))}L${f2(e.x)} ${f2(e.y)}L${f2(e.x - h * Math.cos(ang + .42))} ${f2(e.y - h * Math.sin(ang + .42))}`, stroke: ink2[a.kind], 'stroke-width': w, class: 'inkhead', style: `animation-delay:${Math.round(delay + 780)}ms` }, gArr);
     });
     (s.zones || []).forEach(([x, y, w, h, t]) => { el('rect', { x, y, width: w, height: h, rx: 1.2, fill: 'rgba(72,196,120,.24)' }, gZone); if (t) el('text', { x: x + 1, y: y + 3.2, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 2.7, fill: '#1d6b3f' }, gZone).textContent = t; });
@@ -155,12 +156,13 @@ export function Stage(host, opts = {}) {
     if ((dc.rest || []).length >= 3) { poly(hull(dc.rest.map(i => F.T[i]))); c3.fillStyle = 'rgba(143,240,180,.13)'; c3.fill(); }
     if (X.trail && X.trail.length > 1) { c3.save(); c3.lineCap = 'round'; c3.lineJoin = 'round'; c3.strokeStyle = 'rgba(255,255,255,.75)'; c3.lineWidth = Math.max(1.5, W / 520); c3.setLineDash([W / 110, W / 160]); poly(X.trail); c3.stroke(); c3.restore(); }
     (dc.arrows || []).forEach(a => {
+      if (dist(a.a, a.z) < 3.6) return;
       const start = a.kind === 'pass' ? (X.info.passFrac || 0) : 0, u = clamp((p - start) / (a.kind === 'pass' ? Math.max(.12, X.info.passDur || .5) : .5), 0, 1); if (u <= 0) return;
       const pts = curvePts(a.a, a.c, a.z, 24).slice(0, Math.max(2, Math.round(24 * u) + 1)), col = a.kind === 'run' ? '#8ff0b4' : a.kind === 'pass' ? '#ffffff' : '#ff5a4f';
       c3.save(); c3.lineCap = 'round'; c3.lineWidth = Math.max(2, W / (a.kind === 'pass' ? 420 : 300)); c3.strokeStyle = col; c3.shadowColor = col; c3.shadowBlur = W / 120;
       if (a.kind === 'pass') c3.setLineDash([W / 90, W / 140]);
       poly(pts); c3.stroke(); c3.restore();
-      if (u >= 1) { const e = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(e.y - q.y, e.x - q.x), h = 1.8; poly([{ x: e.x - h * Math.cos(ang - .5), y: e.y - h * Math.sin(ang - .5) }, e, { x: e.x - h * Math.cos(ang + .5), y: e.y - h * Math.sin(ang + .5) }]); c3.strokeStyle = col; c3.lineWidth = Math.max(2, W / 300); c3.stroke(); }
+      if (u >= 1) { const e = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(e.y - q.y, e.x - q.x), h = Math.min(1.8, dist(pts[0], e) * .4); poly([{ x: e.x - h * Math.cos(ang - .5), y: e.y - h * Math.sin(ang - .5) }, e, { x: e.x - h * Math.cos(ang + .5), y: e.y - h * Math.sin(ang + .5) }]); c3.strokeStyle = col; c3.lineWidth = Math.max(2, W / 300); c3.stroke(); }
     });
     sp.forEach(i => { const q = F.T[i]; if (!q) return; const u = clamp(p / .6, 0, 1); c3.save(); c3.strokeStyle = '#8ff0b4'; c3.lineWidth = Math.max(2, W / 260); c3.shadowColor = '#8ff0b4'; c3.shadowBlur = W / 100; poly(circlePts(q.x, q.y, 2.6, -1.2, -1.2 + Math.PI * 2.1 * u, 36)); c3.stroke(); c3.restore(); });
     (dc.float || []).forEach(i => { const q = F.T[i]; c3.save(); c3.strokeStyle = 'rgba(143,240,180,.85)'; c3.lineWidth = Math.max(1.5, W / 420); c3.setLineDash([W / 160, W / 200]); poly(circlePts(q.x, q.y, 2.3)); c3.stroke(); c3.restore(); });
@@ -172,7 +174,7 @@ export function Stage(host, opts = {}) {
       c3.strokeStyle = col; c3.lineCap = 'round'; c3.lineWidth = r * 1.5; c3.beginPath(); c3.moveTo(g.x, g.y - r * .4); c3.lineTo(hd.x, hd.y + r * .9); c3.stroke();
       if (lum(col) > 0.85) { c3.strokeStyle = 'rgba(0,0,0,.18)'; c3.lineWidth = Math.max(1, r * .18); c3.beginPath(); c3.moveTo(g.x + r * .75, g.y - r * .4); c3.lineTo(hd.x + r * .75, hd.y + r * .9); c3.stroke(); }
       c3.fillStyle = mine ? '#f0c8a8' : '#d9b08c'; c3.beginPath(); c3.arc(hd.x, hd.y, r * .62, 0, Math.PI * 2); c3.fill();
-      if (mine && X.labels && r > 4) { c3.font = `700 ${Math.round(r * 1.2)}px "Big Shoulders Display",sans-serif`; c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', hd.x, hd.y - r * 1.1); }
+      if (mine && X.labels && r > 4) { c3.font = `700 ${Math.round(r * 1.2)}px "Big Shoulders",sans-serif`; c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', hd.x, hd.y - r * 1.1); }
     });
     const bh = pr(F.B.x, F.B.y, .11 + F.lift * 5), bg = pr(F.B.x, F.B.y), br = Math.max(2, bg.s * .22);
     c3.fillStyle = 'rgba(0,0,0,.4)'; c3.beginPath(); c3.ellipse(bg.x, bg.y, br, br * .4, 0, 0, Math.PI * 2); c3.fill();

@@ -52,7 +52,7 @@ def main():
     for f in sorted(os.listdir(cdir)):
         if f.endswith('.md'):
             meta, secs, words = parse(os.path.join(cdir, f))
-            out['C'][meta['id']] = {'name': meta['name'], 'cat': meta['cat'], 'sum': meta['sum'], 'who': meta.get('who', []),
+            out['C'][meta['id']] = {'name': meta['name'], 'cat': meta['cat'], 'sum': meta['sum'], 'tag': meta.get('tag', ''), 'who': meta.get('who', []),
                                     'see': meta.get('see', []), 'fig': meta.get('fig'), 'secs': secs, 'words': words}
     for f in sorted(os.listdir(mdir)):
         if f.endswith('.md'):

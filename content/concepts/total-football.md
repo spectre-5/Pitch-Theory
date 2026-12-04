@@ -3,6 +3,7 @@ id: total-football
 name: Total Football
 cat: With the ball
 sum: Players swap positions as the move develops, so whoever leaves a space has it filled by the nearest team-mate. The idea behind Michels’ Ajax and Netherlands, and the root of positional play.
+tag: Anyone can play anywhere, and every gap is filled.
 who: michels, cruyff, van-gaal, guardiola, sacchi
 see: positional-play, high-line, counter-pressing, false-nine
 fig: {"T": [[14,34,"GK"],[34,14,"FB"],[30,30,"CB"],[30,44,"CB"],[40,58,"FB"],[48,34,"6"],[58,22,"8"],[64,46,"8"],[72,10,"W"],[60,34,"9"],[74,60,"W"]], "O": [[72,30],[72,40],[80,22],[80,48],[66,26],[66,42]], "ball": [48.5,35], "arrows": [[60,34,52,30,"run"],[58,22,72,28,"run"],[34,14,62,10,"run"],[72,10,74,22,"run"],[48,34,58,22,"pass"]], "view": [8,0,92,68], "cap": "The 9 drops to collect, an 8 runs into the space he left, and the full-back overlaps while the winger comes inside. Every space that is emptied is filled by someone else."}

@@ -273,3 +273,59 @@ export function shapeOf(team) {
   }
   return best.sizes.join('-');
 }
+
+/* ---------- Manager vs Manager: one manager's defence against another's authored move ----------
+   The defence is read from the defending manager's own two shapes: his press (the ball deep in the other half) and his
+   block (the ball in his own half). Between the two it blends with the ball, so a pressing team meets a goal kick high up
+   and a deep team waits. Man-oriented teams pick up an opponent each in the phase where they play that way, and how far
+   the nearest player jumps to the ball depends on how high that manager presses. */
+const mirror = p => ({ x: 105 - p.x, y: 68 - p.y });
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export function versusDefence(dm, st) {
+  const BL = P(dm.ph.block.p).map(mirror), PR = P(dm.ph.press.p).map(mirror);
+  const refB = mirror({ x: dm.ph.block.b[0], y: dm.ph.block.b[1] }), refP = mirror({ x: dm.ph.press.b[0], y: dm.ph.press.b[1] });
+  /* how high he presses: the press shape's outfield players, in metres from his own goal */
+  const high = PR.slice(1).reduce((s, p) => s + 105 - p.x, 0) / 10;
+  const reachP = clamp(8 + (high - 45) * 0.42, 8, 20), manP = !!dm.ph.press.man, manB = !!dm.ph.block.man;
+  let marks = null;
+  const fn = (att, b) => {
+    const w = smooth(44, 24, b.x);                          /* 1 = fully in his press, 0 = fully in his block */
+    const a = shiftAll(BL, refB, b, { x: 0.4, y: 0.5 }, true), c = shiftAll(PR, refP, b, { x: 0.3, y: 0.45 }, true);
+    let d = a.map((p, i) => ({ x: p.x + (c[i].x - p.x) * w, y: p.y + (c[i].y - p.y) * w }));
+    const man = w > 0.5 ? manP : manB;
+    if (man) {
+      if (!marks) { const used = new Set(); marks = d.map((p, i) => { if (!i) return -1; let bi = -1, bd = 1e9; att.forEach((q, j) => { if (!j || used.has(j)) return; const dd = dist(p, q); if (dd < bd) { bd = dd; bi = j; } }); used.add(bi); return bi; }); }
+      /* a marker follows his man but never further than ~25 m from where his shape puts him: nobody chases a keeper */
+      d = d.map((p, i) => { if (!i || marks[i] < 0) return p; const t = toward(att[marks[i]], { x: 105, y: 34 }, 2.4); return dist(t, p) < 25 ? t : toward(p, t, 25); });
+    } else d = settle(d, b, 105, st);
+    d = holdLine(d, b, 105);
+    pressBall(d, b, 105, 14 + (reachP - 14) * w, null, st.up > 0.4 || (w > 0.5 && high > 62));
+    return d;
+  };
+  fn.high = high; fn.reach = reachP;
+  return fn;
+}
+/* Does a pass go through a defender? A ground pass is cut out when a defender, where he stood as it was played, is
+   within 1.5 m of its line and clear of both the passer and the receiver. Long balls (over 30 m) are played in the air. */
+export function cutOut(list) {
+  for (let k = 1; k < list.length; k++) {
+    const a = list[k - 1].ball, z = list[k].ball, len = dist(a, z);
+    if (len < 6 || len > 30 || z.x > 104) continue;
+    const vx = (z.x - a.x) / len, vy = (z.y - a.y) / len; let best = null;
+    list[k - 1].opp.forEach((o, i) => {
+      if (!i) return;
+      const t = (o.x - a.x) * vx + (o.y - a.y) * vy; if (t < 3.5 || t > len - 3.5) return;
+      const off = Math.abs((o.x - a.x) * vy - (o.y - a.y) * vx);
+      if (off < 1 && (!best || t < best.t)) best = { k, i, t, at: { x: a.x + vx * t, y: a.y + vy * t } };
+    });
+    if (best) return best;
+  }
+  return null;
+}
+/* for a build-up that ends before the box: the share of the next 30 m ahead of the ball, across the whole width,
+   that the attack would reach first. That is the room it has to play into next. */
+export function aheadShare(T, O, bx) {
+  const g = control(T, O), x0 = bx, x1 = Math.min(105, bx + 30); let s = 0, n = 0;
+  for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) { const x = (c + 0.5) * 105 / GC; if (x >= x0 && x <= x1) { s += g[r * GC + c] > 0.5 ? 1 : 0; n++; } }
+  return n ? s / n : 0;
+}

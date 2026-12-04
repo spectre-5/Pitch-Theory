@@ -3,6 +3,7 @@ id: man-oriented-pressing
 name: Man-oriented pressing
 cat: Without the ball
 sum: Each presser takes an opponent and follows him. Every short pass is covered, but one lost duel can open the whole pitch.
+tag: Every presser picks up one opponent and follows him.
 who: gasperini, luis-enrique, arteta, iraola, tuchel, postecoglou, nagelsmann, bilardo
 see: pressing-traps, counter-pressing, build-up-shapes
 fig: {"T": [[92,24,"9"],[90,42,"10"],[80,22,"8"],[80,44,"8"],[76,33,"6"],[86,8,"W"],[86,60,"W"]], "O": [[101,34],[96,24],[96,44],[84,22],[84,44],[82,34],[90,6],[90,62]], "ball": [100,34.5], "arrows": [[92,24,95,24,"press"],[90,42,95,43,"press"],[80,22,83,22,"press"],[80,44,83,44,"press"],[76,33,80,33.6,"press"],[86,8,89,6.5,"press"],[86,60,89,61.5,"press"]], "view": [64,0,105,68], "cap": "Each presser takes a man. The goalkeeper has the ball and every short option is covered: he has to go long or risk losing it."}

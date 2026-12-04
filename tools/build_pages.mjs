@@ -29,9 +29,9 @@ const local = `http://localhost:${server.address().port}`;
 
 const D = JSON.parse(await readFile(join(root, 'data/site.json'), 'utf8'));
 const A = JSON.parse(await readFile(join(root, 'data/articles.json'), 'utf8'));
-const KEYS = ['managers', 'learn', 'method', 'versus', 'compare', 'puzzle', 'builder', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id)];
-/* views whose content is the same for everyone get their text baked in; the others (daily puzzle, live pickers) only get their head tags */
-const BAKE = k => /^(managers|learn|method)$|^[mc]-/.test(k);
+const KEYS = ['home', 'managers', 'learn', 'method', 'versus', 'puzzle', 'builder', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id)];
+/* views whose content is the same for everyone get their text baked in; the others (the puzzle, live pickers) only get their head tags */
+const BAKE = k => /^(home|managers|learn|method)$|^[mc]-/.test(k);
 const VIEW = k => k.startsWith('m-') ? 'profile' : k.startsWith('c-') ? 'concept' : k;
 const NAV = k => k.startsWith('m-') ? 'managers' : k.startsWith('c-') ? 'learn' : k;
 
@@ -50,7 +50,7 @@ for (const k of KEYS) {
     if (bake) {
       const m = document.getElementById('v-' + view).cloneNode(true);
       m.removeAttribute('hidden');
-      m.querySelectorAll('#stHome,#stP,#stV,#stCA,#stCB,#stZ').forEach(h => { h.innerHTML = '<p class="loading">Loading the pitch…</p>'; h.className = ''; });
+      m.querySelectorAll('#stHome,#stP,#stV,#stCA,#stCB,#stZ').forEach(h => { h.innerHTML = '<p class="loading">Setting out the cones…</p>'; h.className = ''; });
       main = m.outerHTML;
     }
     return { title: document.title, desc: q('meta[name="description"]').content, canon: q('link[rel="canonical"]').href, ogt: q('meta[property="og:title"]').content, ogd: q('meta[property="og:description"]').content, ogi: q('meta[property="og:image"]').content, main };
@@ -68,9 +68,9 @@ for (const k of KEYS) {
     const v = VIEW(k), re = new RegExp(`<main class="wrap" id="v-${v}"[^>]*>[\\s\\S]*?</main>`);
     if (!re.test(html)) throw new Error('no main for ' + v);
     html = html.replace(re, () => got.main);
-    if (v !== 'managers') html = html.replace('<main class="wrap" id="v-managers">', '<main class="wrap" id="v-managers" hidden>');
-  } else if (VIEW(k) !== 'managers') {
-    html = html.replace('<main class="wrap" id="v-managers">', '<main class="wrap" id="v-managers" hidden>').replace(new RegExp(`<main class="wrap" id="v-${VIEW(k)}" hidden>`), `<main class="wrap" id="v-${VIEW(k)}">`);
+    if (v !== 'home') html = html.replace('<main class="wrap" id="v-home">', '<main class="wrap" id="v-home" hidden>');
+  } else if (VIEW(k) !== 'home') {
+    html = html.replace('<main class="wrap" id="v-home">', '<main class="wrap" id="v-home" hidden>').replace(new RegExp(`<main class="wrap" id="v-${VIEW(k)}" hidden>`), `<main class="wrap" id="v-${VIEW(k)}">`);
   }
   html = html.replace('<html lang="en">', `<html lang="en" data-pre="${k}">`);
   const out = join(root, pathOf(k), 'index.html');

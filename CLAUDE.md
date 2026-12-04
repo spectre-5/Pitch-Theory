@@ -1,0 +1,37 @@
+# Pitch Theory
+
+A website for football fans to study how managers really play: animated tactics for 26 current managers and 10 legends, Manager vs Manager, a tactics builder, the Stop the goal puzzle and the Tactics explained articles.
+
+Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, deployed automatically from `main`).
+
+## Commands
+
+- `npm start`: serve the site locally at http://localhost:8000
+- `npm run check`: engine checks (`tests/check-engine.mjs`)
+- `npm run pages`: rebuild the static pages, share images, sitemap and robots.txt (`tools/build_pages.mjs`). Run it after any change to the template, the text or the data.
+- `npm test`: engine checks and site checks against the local build
+- `SITE_URL=https://pitch-theory.spectre-dev-9.workers.dev node tests/site.mjs`: site checks against the live site, after a deploy
+- Articles are written in `content/concepts/*.md` and `content/managers/*.md`. After editing them, run `python3 tools/build_articles.py` and then `python3 tools/split_articles.py`.
+
+## How the code is laid out
+
+- A static site of ES modules with no bundler: `js/app.js` (views and routing), `engine.js` (movement, pressing, pitch control, Manager vs Manager defence), `stage.js` (3D camera and whiteboard), `tactics.js` (builder), `style.js`, `read.js` (articles and diagrams), `teams.js`, `replay.js`, `games.js` and `puzzles.js` (Stop the goal), `util.js`.
+- `template.html` is the single page template; `tools/build_pages.mjs` bakes one static page per route from it.
+- `css/site.css` holds all styles. Keep the brace count balanced: a broken rule silently disables everything after it.
+- `data/site.json` (managers, phases, moves), `data/articles.json` (the article source, built from `content/`), `data/concepts.json` and `data/m/*.json` (split from it), `data/real.json` (real goal moves).
+
+## Standing rules
+
+- Never put player names on the pitch or in pitch captions. Names are fine in body text.
+- No club crests, kits, player photos or broadcast footage.
+- StatsBomb open data and Last Row tracking data are used with credit; keep the credits in the footer and on How it works.
+- The green theme is final: pitch greens, a mint pen inside the pitch screen, no yellow highlights. The Barlow font is final.
+- The look is calm and hand-drawn, like a coach's chalkboard: little clutter, nothing that looks generic or machine-made.
+- Show every change to the owner for confirmation before anything is pushed to `main`.
+- Commit as `spectre-5 <spectre-5@users.noreply.github.com>`.
+
+## Open questions
+
+- Manager vs Manager: a ground pass is cut out when a defender stands within about a metre of its line (`cutOut` in `engine.js`). Because the attacking moves are drawn in advance and do not react, whether a defender lands in a lane is partly coincidence, and the cut-out rate does not follow how hard each team presses. Decide whether to keep cut-outs or turn them into a warning that does not end the move.
+- A proper 404 page (Cloudflare `not_found_handling: "404-page"`).
+- A custom domain later: update `SITE` in `js/util.js` and add the site to Google Search Console.

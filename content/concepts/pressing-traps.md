@@ -3,6 +3,7 @@ id: pressing-traps
 name: Pressing traps and cover shadows
 cat: Without the ball
 sum: Leave a pass open on purpose, then close in when it is played. A presser’s body can hide a passing lane behind him.
+tag: Leave a pass open on purpose, then close in.
 who: klopp, simeone, slot, nagelsmann, gasperini, tuchel, flick, iraola, sacchi, heynckes
 see: counter-pressing, rest-defence
 fig: {"T": [[83,57,"W"],[74,51,"8"],[64,60,"FB"],[86,36,"9"],[88,24,"W"]], "O": [[88,63],[97,46],[97,22],[80,42],[72,65]], "ball": [87,64.5], "arrows": [[83.6,58.8,86.4,61.6,"press"],[75.5,52.5,84.5,61,"press"],[65.8,60.8,70.2,63.4,"press"],[86.8,37.8,91,45,"run"]], "zones": [[66,52,30,16,"trap"]], "view": [56,14,105,68], "cap": "The front three leave the full-back free on purpose. When the ball goes to him, the touchline cuts off half his options: the winger blocks the inside, the 8 jumps out, the full-back marks the winger, and the 9 curves across to shut the pass back to the centre-back."}

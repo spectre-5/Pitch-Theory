@@ -3,6 +3,7 @@ id: low-block
 name: Low and mid blocks
 cat: Without the ball
 sum: Defending as a compact unit in your own half: protect the centre, force the ball wide, and leave no space between the lines.
+tag: Sit deep, stay compact and protect the centre.
 who: simeone, mourinho, conte, emery, ancelotti, inzaghi, glasner, bilardo, ferguson
 see: pressing-traps, back-three, set-pieces
 fig: {"T": [[100,34,"GK"],[88,18,"FB"],[90,29,"CB"],[90,39,"CB"],[88,50,"FB"],[78,22,"M"],[79,31,"M"],[79,40,"M"],[76,48,"M"],[68,30,"9"],[67,41,"9"]], "O": [[70,58],[60,20],[60,46],[84,58],[82,40],[83,27],[86,10],[50,34]], "ball": [70,57], "zones": [[73,15,22,41,"block"]], "view": [44,0,105,68], "cap": "A narrow 4-4-2 deep in its own half, shifted towards the ball. The centre and the half-spaces are packed; the opponent can have the wing."}

@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://pitch-theory.spectre-dev-9.workers.dev/managers/glasner/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/big-shoulders-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
 <script>try { const t = localStorage.getItem('pt-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}</script>
@@ -27,14 +27,14 @@
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="rough" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.4"/></filter><filter id="chalk" x="-3%" y="-12%" width="106%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.1 0 0 0 2.35" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="roughl" x="-4%" y="-600%" width="108%" height="1300%"><feTurbulence type="fractalNoise" baseFrequency=".025 .09" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
 <header class="top"><div class="wrap">
   <a class="logo" href="/" aria-label="Pitch Theory home"><svg viewBox="0 0 30 22" aria-hidden="true"><rect class="lm-line" x="1" y="1" width="28" height="20" rx="2" fill="none" stroke-width="1.6"/><line class="lm-line" x1="15" y1="1" x2="15" y2="21" stroke-width="1.1"/><circle class="lm-line" cx="15" cy="11" r="3.6" fill="none" stroke-width="1.1"/><path class="lm-pen" d="M5.5 17 Q9 6.5 21.5 6.8" fill="none" stroke-width="2.4" stroke-linecap="round"/><path class="lm-pen" d="M18.6 4.4 L22.2 6.8 L18.9 9.4" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pitch Theory</a>
   <div class="navwrap">
   <nav class="main" aria-label="Sections">
-    <a href="/" data-nav="managers" aria-current="page">Managers</a>
+    <a href="/managers/" data-nav="managers" aria-current="page">Managers</a>
     <a href="/versus/" data-nav="versus">Manager vs Manager</a>
-    <a href="/compare/" data-nav="compare">Compare</a>
-    <a href="/puzzle/" data-nav="puzzle">Daily puzzle</a>
+    <a href="/puzzle/" data-nav="puzzle">Stop the goal</a>
     <a href="/build-your-tactics/" data-nav="builder">Build your tactics</a>
     <a href="/tactics/" data-nav="learn">Tactics explained</a>
     <a href="/how-it-works/" data-nav="method">How it works</a>
@@ -43,33 +43,54 @@
   <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
   </div>
 </div></header>
-<nav class="tabbar" aria-label="Sections"><a href="/" data-nav="managers" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 6l1.8 3.6L7.5 9v11.5h9V9l1.7.6L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg><span>Managers</span></a><a href="/tactics/" data-nav="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2zM12 6.5V20"/></svg><span>Tactics</span></a><a href="/versus/" data-nav="versus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M10 20H4v-6M4 20l8.5-8.5"/></svg><span>Versus</span></a><a href="/compare/" data-nav="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="16" rx="1.5"/></svg><span>Compare</span></a><a href="/build-your-tactics/" data-nav="builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 5v14M3.5 9.5h3v5h-3M20.5 9.5h-3v5h3"/></svg><span>Build</span></a><a href="/puzzle/" data-nav="puzzle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8M12 16.6v.01"/></svg><span>Puzzle</span></a></nav>
+<nav class="tabbar" aria-label="Sections"><a href="/managers/" data-nav="managers" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 6l1.8 3.6L7.5 9v11.5h9V9l1.7.6L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg><span>Managers</span></a><a href="/tactics/" data-nav="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2zM12 6.5V20"/></svg><span>Tactics</span></a><a href="/versus/" data-nav="versus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M10 20H4v-6M4 20l8.5-8.5"/></svg><span>Versus</span></a><a href="/build-your-tactics/" data-nav="builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 5v14M3.5 9.5h3v5h-3M20.5 9.5h-3v5h3"/></svg><span>Build</span></a><a href="/puzzle/" data-nav="puzzle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8M12 16.6v.01"/></svg><span>Puzzle</span></a></nav>
 
 <span id="content" tabindex="-1"></span>
-<main class="wrap" id="v-managers" hidden>
+<main class="wrap" id="v-home" hidden>
   <section class="hero">
     <div>
+      <p class="eyebrow hello" id="hello">Hello, coach</p>
       <h1>How the best coaches <span>really</span> play</h1>
-      <p>A teamsheet says 4-3-3. On the pitch the same eleven become a 3-2-5 with the ball and a 4-4-2 without it. Watch the teams of 26 of today’s managers and 10 legends move, phase by phase, with the passing lanes they block and the space they win.</p>
-      <div class="row"><a class="btn solid" href="/managers/klopp/">Start with Klopp</a><a class="btn" href="/versus/">Manager vs Manager</a><a class="btn" href="/build-your-tactics/">Build your tactics</a></div>
+      <p>A teamsheet says 4-3-3. On the pitch the same eleven become a 3-2-5 with the ball and a 4-4-2 without it. Watch how 26 of today’s managers and 10 legends really play, then build your own tactics and take them on.</p>
+      <div class="row"><a class="btn solid" href="/managers/">Explore the managers</a><a class="btn" href="/build-your-tactics/">Build your tactics</a></div>
     </div>
-    <div><div id="stHome"><p class="loading">Loading the pitch…</p></div><p class="feat-cap" id="featCap"></p></div>
+    <div><div id="stHome"><p class="loading">Setting out the cones…</p></div><p class="feat-cap" id="featCap"></p></div>
   </section>
-  <div class="sec-title"><h2>The managers</h2><p class="small" id="schoolNote"></p></div>
+  <section class="doors" data-var="rows" aria-labelledby="doorsH">
+    <div><h2 class="doors-h" id="doorsH">Where to start</h2><p class="doors-p">Four ways into the site. Each one stands on its own, and they all lead back to the managers.</p></div>
+    <ul>
+    <li><a href="/build-your-tactics/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><circle cx="10" cy="22" r="3.2"/><circle cx="24" cy="9" r="3.2"/><circle cx="38" cy="20" r="3.2"/><path d="M13 20l8-8"/><path d="M27 11l8 7" stroke-dasharray="2.5 2.5"/><path d="M4 29h40"/></svg><span class="dt"><b>Build your tactics</b><span>Pick a shape, roles and instructions, then play your team against all 36.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    <li><a href="/managers/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><rect x="3" y="3" width="42" height="26" rx="1.5"/><line x1="24" y1="3" x2="24" y2="29"/><circle cx="24" cy="16" r="5"/><path d="M10 22c5-2 8-8 14-9" class="ar"/><path d="M21 11l3 2-2 3" class="ar"/></svg><span class="dt"><b>Study the managers</b><span>26 of today’s best and 10 legends, phase by phase. Put any two side by side, or one’s attack against another’s defence.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    <li><a href="/puzzle/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><circle cx="14" cy="14" r="3"/><circle cx="26" cy="9" r="3"/><circle cx="27" cy="22" r="3"/><path d="M36 9c4-4 10 0 7 4-1.5 2-3.5 2.5-3.5 5"/><circle cx="39.5" cy="24" r=".9" class="dot"/></svg><span class="dt"><b>Stop the goal</b><span>Rewind a goal and move one defender before the pass.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    <li><a href="/tactics/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><path d="M4 4v24M44 4v24M4 4h40M4 28h40"/><path d="M17 4v24M31 4v24" stroke-dasharray="2.5 2.5"/><path d="M8 22c5-6 9-9 15-10"/><path d="M20 9l3.5 3-3 3"/></svg><span class="dt"><b>Tactics explained</b><span>Half-spaces, rest defence, the third man: 16 ideas, each with the managers who use it.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
+  <section class="hpz" id="hpz" aria-labelledby="hpzH">
+    <a class="hpz-in" href="/puzzle/"><span id="hpzArt"></span><span class="hpz-t"><span class="eyebrow" id="hpzEye">Puzzle</span><b id="hpzH">Stop the goal</b><span id="hpzSub">Watch a goal, rewind, then move one defender before the pass. Can you stop it?</span><span class="btn solid" id="hpzBtn">Try it</span></span></a>
+  </section>
+  <section class="hstrip" aria-labelledby="hstripH">
+    <div class="sec-title"><h2 id="hstripH">The managers</h2><a class="more" href="/managers/">All 36 managers →</a></div>
+    <div class="grid" id="hgrid"></div>
+  </section>
+</main>
+
+<main class="wrap" id="v-managers" hidden>
+  <div class="page-head"><h1>The managers</h1><p>26 of today’s best managers and 10 legends. Open any of them to watch every phase on a 3D camera or a coach’s whiteboard, with an in-depth article and, for many, real goals rebuilt from match data.</p></div>
+  <div class="sec-title"><p class="small" id="schoolNote"></p></div>
   <div class="filters"><input id="search" type="search" placeholder="Search managers or clubs" aria-label="Search managers or clubs"><div class="row" id="chips" role="group" aria-label="Filter by school"></div></div>
   <div class="grid" id="grid"></div>
   <section class="legends" id="legends"><div class="sec-title"><h2>Legends</h2><p class="small">Retired or late coaches who changed how the game is played: full moves, an in-depth article each, and real goals from their own matches where the data exists.</p></div><div class="grid" id="lgrid"></div></section>
 </main>
 
 <main class="wrap" id="v-profile">
-  <div class="crumbs"><a href="/">← All managers</a><a href="/compare/" id="toCompare">Compare with another manager →</a></div>
+  <div class="crumbs"><a href="/managers/">← All managers</a><a href="/versus/" id="toVersus">Test his attack against another manager →</a></div>
   <div class="phead">
     <div><span class="school" id="pSchool" style="--sc:var(--sc-pressing)">Pressing</span><h1 id="pName">Oliver Glasner</h1><p class="ver" id="pVer">Version shown: Crystal Palace 2024–25</p><p class="thesis" id="pThesis">Rangnick-tree pressing in a back three, with fast, vertical attacks.</p></div>
     <dl class="pmeta" id="pMeta"><dt>Now</dt><dd>Nottingham Forest (since July 2026)</dd><dt>Teamsheet</dt><dd>3-4-2-1</dd><dt>Record</dt><dd>Eintracht Frankfurt: Europa League 2022. Crystal Palace: FA Cup 2025.</dd></dl>
   </div>
   <div class="row" id="pPh" role="group" aria-label="Phase" style="margin-bottom:10px"><button class="btn" data-k="sheet" aria-pressed="false">Teamsheet</button><button class="btn" data-k="build" aria-pressed="true">Build-up</button><button class="btn" data-k="attack" aria-pressed="false">Attack</button><button class="btn" data-k="press" aria-pressed="false">High press</button><button class="btn" data-k="block" aria-pressed="false">Defensive block</button></div>
   <div class="row" id="pVar" role="group" aria-label="Version" style="margin-bottom:10px" hidden=""></div>
-  <div id="stP" class=""><p class="loading">Loading the pitch…</p></div>
+  <div id="stP" class=""><p class="loading">Setting out the cones…</p></div>
   <div class="ctl">
     <div class="row" id="pSeqCtl"><button class="btn" id="pPrev" aria-label="Previous step">←</button><button class="btn" id="pPlay">Pause</button><button class="btn" id="pNext" aria-label="Next step">→</button><span class="small" id="pStepNo">Step 2 of 4</span></div>
     <div class="row" id="pRepCtl" hidden="" style="flex:1 1 360px"><button class="btn" id="rPlay">Play</button><input class="scrub" id="rScrub" type="range" min="0" max="1000" value="0" aria-label="Move timeline"><span class="small" id="rTime">0.0 s</span><select class="sel" id="rSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected="">1×</option><option value="2">2×</option></select><a class="btn" id="rYT" href="https://www.youtube.com" target="_blank" rel="noopener">Watch the goal ↗</a></div>
@@ -101,7 +122,7 @@
 </main>
 
 <main class="wrap" id="v-versus" hidden>
-  <div class="page-head"><h1>Manager vs Manager</h1><p>Pick an attacking move from any manager or legend, then any defence. The defence keeps its own shape and line, and the space map shows who wins the penalty area.</p></div>
+  <div class="page-head"><h1>Manager vs Manager</h1><p>Pick an attacking move from any manager or legend, then any defence. The defence plays the way that manager’s teams defend: it presses where he presses and sits where he sits. If a pass runs into a defender, the move is cut out.</p></div>
   <div class="vs-ctl">
     <label>Attack<select class="sel" id="vsA"></select></label>
     <label>Move<select class="sel" id="vsP"></select></label>
@@ -116,12 +137,11 @@
   <div class="vs-out">
     <div><p id="vsHead"></p><p class="big" id="vsBig"></p><p id="vsVerdict" class="muted"></p></div>
     <div class="wide"><p>The defence at the final ball: toughest, the one you picked, and the most open</p><div class="minis" id="vsShapes"></div><p class="small">Filled dots attack, hollow dots defend. The more tightly the defence squeezes the space around the ball, the less room the move finds.</p></div>
-    <div><p>Box space this move finds against every defence</p><ul class="rank" id="vsRank"></ul><p class="small" style="margin-top:10px">A simple model, not a match simulation: each defence keeps its own shape and line height, slides with the ball, never drops behind its six-yard line, and man-marking teams follow their opponents. The figure is the share of the penalty area the attack would reach first at the final ball.</p></div>
+    <div><p id="vsRankH">Box space this move finds against every defence</p><ul class="rank" id="vsRank"></ul><button class="btn small" id="vsAll" type="button" hidden></button><p class="small" style="margin-top:10px">A simple model, not a match simulation. The attack plays its move as that manager drew it. The defence uses its manager’s own press and block, moving from one to the other as the ball comes towards it, and man-marking teams follow their opponents. A ground pass is cut out if a defender stands within about a metre of its line. Long balls go over. Set pieces are left out, because how each team defends them is not modelled. The percentage is the share of the penalty area the attack would reach first at the final ball; for a build-up that ends before the box, it is the share of the next 30 metres ahead of the ball.</p></div>
   </div>
 </main>
 
 <main class="wrap" id="v-builder" hidden>
-  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="rough" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.4"/></filter><filter id="chalk" x="-3%" y="-12%" width="106%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.1 0 0 0 2.35" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="roughl" x="-4%" y="-600%" width="108%" height="1300%"><feTurbulence type="fractalNoise" baseFrequency=".025 .09" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
   <div class="page-head"><h1>Build your tactics</h1><p>Pick a formation, then decide how your team plays in each phase. Watch every move play out on the board and drag players to fine-tune. When you finish, you get your coaching DNA and your team plays all 36 managers.</p></div>
   <div class="tb">
     <div class="tb-ctl">
@@ -173,29 +193,24 @@
   </div>
 </main>
 
-<main class="wrap" id="v-compare" hidden>
-  <div class="page-head"><h1>Compare managers</h1><p>Same phase, two coaches, side by side on the whiteboard. Look at the back line, how long and wide each team is, and who leaves his position.</p></div>
-  <div class="row"><select class="sel" id="cA" aria-label="First manager"></select><span class="small">vs</span><select class="sel" id="cB" aria-label="Second manager"></select></div>
-  <div class="row" id="cPh" role="group" aria-label="Phase" style="margin-top:10px"></div>
-  <div class="cmp">
-    <div><h2 id="cAName"></h2><p class="small" id="cAVer"></p><div id="stCA" style="margin-top:8px"></div><table id="cAStats"></table><p class="txt" id="cAText"></p></div>
-    <div><h2 id="cBName"></h2><p class="small" id="cBVer"></p><div id="stCB" style="margin-top:8px"></div><table id="cBStats"></table><p class="txt" id="cBText"></p></div>
-  </div>
-</main>
-
 <main class="wrap" id="v-puzzle" hidden>
-  <div class="page-head"><h1>Whose team is this?</h1><p id="pzSub">One shape a day from one of the managers or legends. Two guesses. A new puzzle unlocks at midnight your time.</p></div>
-  <div class="puzzle">
-    <div><div id="stZ"></div><p class="small" style="margin-top:8px">The team attacks to the right. Player roles are hidden until you answer.</p></div>
-    <div><h2 class="verdict" id="pzPhase" style="margin-top:0"></h2><p class="muted" id="pzClue" style="margin-top:6px"></p><div class="opts" id="pzOpts"></div>
-      <div id="pzResult" hidden><p class="verdict" id="pzVerdict"></p><p id="pzWhy" class="muted" style="margin-top:8px"></p><div class="row" style="margin-top:10px"><a class="btn" id="pzLink" href="/">Open profile</a></div><div class="share"><pre id="pzShare"></pre><button class="btn" id="pzCopy">Copy result</button></div><p class="small" id="pzMsg" aria-live="polite"></p></div>
-      <p class="small" style="margin-top:12px">Streak <b id="pzStreak">0</b> · <span id="pzNext"></span></p>
-    </div>
+  <div class="rm-head">
+    <div><p class="eyebrow">Puzzle · in testing</p><h1>Stop the goal</h1></div>
+    <p>Watch a goal go in, rewind to just before the pass, and move one defender. Then watch it play out again. Two goals while we test.</p>
+  </div>
+  <div class="rm-stage" id="rmStage">
+    <div class="rm-hud"><span class="rm-hl"><span class="rm-ht" id="rmHudT"></span><span class="rm-lv" id="rmLv"></span></span><span class="rm-score" id="rmScore"></span></div>
+    <div class="rm-pitch"><div class="rm-board" id="rmBoard"></div><div class="rm-card" id="rmCard" hidden></div></div>
+    <div class="rm-bar" id="rmBar"><p id="rmSay" aria-live="polite"></p><span class="rm-acts" id="rmActs"></span></div>
+  </div>
+  <div class="rm-below">
+    <div class="rm-story" id="rmStory" hidden></div>
+    <div class="rm-rules" id="gxRules"></div>
   </div>
 </main>
 
 <main class="wrap" id="v-learn" hidden>
-  <div class="page-head"><h1>Tactics explained</h1><p>The ideas behind the managers, one at a time: what each one is, why it works, who uses it and how it is beaten. Every page links to the managers who use the idea, and every manager’s in-depth article links back here.</p></div>
+  <div class="page-head"><h1>Tactics explained</h1><p>Sixteen ideas behind how today’s teams play. Each is a short read with a diagram: what it is, why it works and how it is beaten.</p></div>
   <div id="learnIdx"></div>
 </main>
 
@@ -233,6 +248,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><p>Pitch Theory 0.5. Diagrams and text are original. Real moves use <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a> and <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> tracking data.</p><a class="sb" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p>Jobs checked December 2026</p></div></footer>
+<footer><div class="wrap"><p class="footnote">Made with care, for people who like to watch the game closely.</p><p>Pitch Theory 0.5. Diagrams and text are original. Real moves use <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a> and <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> tracking data.</p><a class="sb" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p>Jobs checked December 2026</p></div></footer>
 </body>
 </html>

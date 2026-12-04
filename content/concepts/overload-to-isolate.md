@@ -3,6 +3,7 @@ id: overload-to-isolate
 name: Overload to isolate
 cat: With the ball
 sum: Crowd one side to drag the defence across, then switch quickly to the far winger, who is now one against one.
+tag: Crowd one side, then switch to the winger left alone.
 who: guardiola, arteta, de-zerbi, flick, kompany, maresca, van-gaal, wiegman
 see: positional-play, half-spaces, low-block
 fig: {"T": [[56,12,"8"],[64,6,"W"],[48,16,"FB"],[50,26,"6"],[70,20,"10"],[86,62,"W"],[78,34,"9"]], "O": [[64,12],[70,8],[74,18],[82,24],[84,34],[82,44],[68,30],[66,40],[88,56]], "ball": [56.5,13.5], "arrows": [[57,14.5,84.5,60.5,"pass"]], "zones": [[44,2,32,24,"overload"],[80,50,16,16,"1 v 1"]], "view": [36,0,105,68], "cap": "Four attackers on the left drag the defence across. One long pass to the right winger leaves him alone against his full-back."}

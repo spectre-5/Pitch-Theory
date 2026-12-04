@@ -1,11 +1,12 @@
 import { reduce, $, dist, clamp, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
-import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES } from './engine.js';
+import { shiftAll, holdLine, pressBall, simulate, versusDefence, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
+import { initPuzzles } from './puzzles.js';
 import { FORMS, PHASES, INSTR, QUIZ, AX_WORDS, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock } from './tactics.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
-import { inline, sectionsHTML, tocHTML, figSVG, minutes } from './read.js';
+import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read.js';
 
 /* light / dark: follows the device until the visitor picks one, then remembers it */
 {
@@ -72,14 +73,14 @@ function boot(D) {
   requestAnimationFrame(function tick(now) { loops.forEach(f => f(now)); requestAnimationFrame(tick); });
 
   /* ---------- home: featured live pitch ---------- */
-  const stH = Stage($('stHome')), mH = Motion();
+  const stH = Stage($('stHome')), mH = Motion(); stH.shadow = false;
   const FEAT = [['klopp', 'press', 1], ['guardiola', 'attack', 0], ['luis-enrique', 'attack', 0], ['arteta', 'setp', 0], ['simeone', 'attack', 0]];
-  let featI = 0, onHome = true;
-  const pH = bind(stH, mH, (i, n) => { const [id, ph] = FEAT[featI]; return { bug: `${sname(MG[id])} · ${NAMES[ph]} · ${i + 1}/${n}`, title: `${MG[id].name} — ${NAMES[ph]}` }; }, null, () => { setTimeout(() => { if (!onHome) return; featI = (featI + 1) % FEAT.length; loadFeat(); }, 1800); });
+  let featI = 0, onHome = false;
+  const pH = bind(stH, mH, (i, n) => { const [id, ph] = FEAT[featI]; return { bug: `${sname(MG[id])} · ${NAMES[ph]} · ${i + 1}/${n}`, title: `${MG[id].name} — ${NAMES[ph]}` }; }, null, () => { setTimeout(() => { if (!onHome) return; featI = (featI + 1) % FEAT.length; loadFeat(); }, 3600); });
   function loadFeat() {
     const [id, ph, vi] = FEAT[featI], m = MG[id], v = m.moves[ph][vi];
     stH.setTeam(m.team, famLab(m));
-    $('featCap').innerHTML = `Now showing: <a href="${href('m-' + id)}">${esc(m.name)}</a>, ${esc(NAMES[ph].toLowerCase())}${v.label ? ' (' + esc(v.label) + ')' : ''}. Click a manager below to explore every phase.`;
+    $('featCap').innerHTML = `Now showing: <a href="${href('m-' + id)}">${esc(m.name)}</a>, ${esc(NAMES[ph].toLowerCase())}${v.label ? ' (' + esc(v.label) + ')' : ''}. Open any manager to see every phase.`;
     pH.load(v.states); if (!reduce) pH.play();
   }
   stH.setMode('3d');
@@ -96,20 +97,22 @@ function boot(D) {
     o += `<circle cx="${f2(s.ball.x)}" cy="${f2(s.ball.y)}" r="1" fill="#fff"/>`;
     return `<svg viewBox="-2 -2 109 72" role="img" aria-label="${esc(m.name)} attacking shape">${o}</svg>`;
   }
+  const byReal = (a, b) => (!!b.real - !!a.real);
+  const card = m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? `<span class="badge">${m.reals.length > 1 ? m.reals.length + ' Real moves' : 'Real move'}</span>` : ''}</span><span class="ct"><span class="tx"><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span></span>${FP ? `<span class="fpc" title="Style fingerprint">${fpSVG(FP.F[m.id], FP.avg)}</span>` : ''}</span><span class="now">${m.legend ? esc(m.now) : `Now: <b>${esc(m.now)}</b>`}</span></a>`;
   function renderGrid() {
     $('chips').innerHTML = [['all', 'All'], ['real', 'With a Real move'], ...Object.keys(D.SCHOOLS).map(k => [k, D.SCHOOLS[k].name])].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(n)}</button>`).join('');
     const q = $('search').value.trim().toLowerCase();
     const keep = m => (filter === 'all' || (filter === 'real' ? !!m.real : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q));
-    const byReal = (a, b) => (!!b.real - !!a.real);
     const list = D.M.filter(m => !m.legend && keep(m)).sort(byReal), legends = D.M.filter(m => m.legend && keep(m)).sort(byReal);
     $('schoolNote').textContent = filter === 'all' || filter === 'real' ? `${list.length} managers · full moves for every phase · ${D.M.filter(m => !m.legend && m.real).length} with real goals rebuilt from match data` : D.SCHOOLS[filter].note;
-    const card = m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? `<span class="badge">${m.reals.length > 1 ? m.reals.length + ' Real moves' : 'Real move'}</span>` : ''}</span><span class="ct"><span class="tx"><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span></span>${FP ? `<span class="fpc" title="Style fingerprint">${fpSVG(FP.F[m.id], FP.avg)}</span>` : ''}</span><span class="now">${m.legend ? esc(m.now) : `Now: <b>${esc(m.now)}</b>`}</span></a>`;
-    $('grid').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">No managers match that search.</p>';
+    $('grid').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">Nobody by that name. Try a club, or just a surname.</p>';
     $('legends').hidden = !legends.length; $('lgrid').innerHTML = legends.map(card).join('');
   }
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderGrid(); });
   $('search').addEventListener('input', renderGrid);
   renderGrid();
+  /* the homepage shows a few managers and sends the rest to /managers/ */
+  $('hgrid').innerHTML = ['guardiola', 'klopp', 'luis-enrique', 'simeone'].filter(id => MG[id]).map(id => card(MG[id])).join('');
 
   /* ---------- profile ---------- */
   const stP = Stage($('stP')), mP = Motion();
@@ -223,17 +226,31 @@ function boot(D) {
       el.querySelectorAll('.article section').forEach(s => deepObs.observe(s));
     }
   }
+  const CAT_DEK = { 'With the ball': 'How teams build, make space and get into the box.', 'Without the ball': 'Where to defend, and when to press.', 'Transitions': 'The seconds after the ball changes hands.', 'Roles': 'Positions that changed shape.', 'Set pieces': 'Dead balls, rehearsed like plays.' };
+  const catId = cat => 't-' + cat.toLowerCase().replace(/[^a-z]+/g, '-');
+  const lcard = (id, c) => `<a class="lcard" href="${href('c-' + id)}"><span class="lthumb">${figThumb(c.fig)}</span><span class="ltxt"><h3>${esc(c.name)}</h3><p>${esc(c.tag || c.sum)}</p><span class="rt">${minutes(c.words)} min read</span></span></a>`;
   function renderLearn() {
-    const all = Object.entries(A.C);
-    $('learnIdx').innerHTML = CATS.map(cat => { const list = all.filter(([, c]) => c.cat === cat); return list.length ? `<section class="lcat"><h2>${cat}</h2><div class="lgrid">${list.map(([id, c]) => `<a class="lcard" href="${href('c-' + id)}"><h3>${c.name}</h3><p>${c.sum}</p><span class="who">${c.who.slice(0, 4).map(w => MG[w] ? sname(MG[w]) : '').join(' · ')}${c.who.length > 4 ? ` +${c.who.length - 4}` : ''}</span><span class="rt">${minutes(c.words)} min</span></a>`).join('')}</div></section>` : ''; }).join('');
+    const all = Object.entries(A.C), cats = CATS.map(cat => [cat, all.filter(([, c]) => c.cat === cat)]).filter(([, l]) => l.length);
+    $('learnIdx').innerHTML = `<nav class="ljump" aria-label="Jump to a group">${cats.map(([cat, l]) => `<a href="#${catId(cat)}" data-jump>${cat}<span>${l.length}</span></a>`).join('')}</nav>`
+      + cats.map(([cat, list]) => `<section class="lcat" id="${catId(cat)}"><header class="lcat-h"><h2>${cat}</h2><p>${CAT_DEK[cat] || ''}</p></header><div class="lgrid">${list.map(([id, c]) => lcard(id, c)).join('')}</div></section>`).join('');
   }
+  let concObs = null;
   function renderConcept(id) {
-    const c = A.C[id];
-    $('conc').innerHTML = `<header><p class="eyebrow">${c.cat} · ${minutes(c.words)} min read</p><h1>${c.name}</h1><p class="dek">${c.sum}</p></header>
-      ${figSVG(c.fig)}
+    const c = A.C[id], who = c.who.filter(w => MG[w]), order = CATS.flatMap(cat => Object.keys(A.C).filter(k => A.C[k].cat === cat));
+    const more = [...c.see.filter(s => A.C[s] && s !== id)];
+    for (let k = 1; more.length < 3 && k < order.length; k++) { const n = order[(order.indexOf(id) + k) % order.length]; if (n !== id && !more.includes(n)) more.push(n); }
+    const used = who.length ? `Used by ${who.slice(0, 2).map(w => sname(MG[w])).join(', ')}${who.length > 2 ? ` and ${who.length - 2} more` : ''}` : '';
+    $('conc').innerHTML = `<header class="chead"><div class="chead-t"><p class="eyebrow">${c.cat}</p><h1>${esc(c.name)}</h1><p class="dek">${esc(c.sum)}</p><p class="cmeta"><span>${minutes(c.words)} min read</span>${used ? `<span>${used}</span>` : ''}</p></div>${figSVG(c.fig)}</header>
       <div class="cbody"><div class="article">${sectionsHTML(c.secs, A, MG, 's')}</div>
-      <div class="cside"><p class="eyebrow">Who uses it</p><ul class="chips">${c.who.filter(w => MG[w]).map(w => `<li><a href="${href('m-' + w)}">${MG[w].name}</a></li>`).join('')}</ul>
-      ${c.see.filter(s => A.C[s]).length ? `<p class="eyebrow" style="margin-top:22px">See also</p><ul class="chips">${c.see.filter(s => A.C[s]).map(s => `<li><a href="${href('c-' + s)}">${A.C[s].name}</a></li>`).join('')}</ul>` : ''}</div></div>`;
+      <aside class="cside"><nav class="toc" aria-label="On this page"><p class="eyebrow">On this page</p>${tocHTML(c.secs, 's')}</nav>
+      ${who.length ? `<p class="eyebrow">Who uses it</p><ul class="chips">${who.map(w => `<li><a href="${href('m-' + w)}">${esc(MG[w].name)}</a></li>`).join('')}</ul>` : ''}</aside></div>
+      <section class="cmore"><h2>Keep reading</h2><div class="lgrid">${more.slice(0, 3).map(s => lcard(s, A.C[s])).join('')}</div></section>`;
+    if (window.IntersectionObserver) {
+      if (concObs) concObs.disconnect();
+      const links = [...$('conc').querySelectorAll('.toc a[data-jump]')];
+      concObs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + x.target.id)); }), { rootMargin: '-20% 0px -70% 0px' });
+      $('conc').querySelectorAll('.article section').forEach(s => concObs.observe(s));
+    }
   }
   document.addEventListener('click', e => { const a = e.target.closest('a[data-jump]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
 
@@ -242,7 +259,7 @@ function boot(D) {
     $('pSchool').outerHTML = `<span class="school" id="pSchool" style="--sc:var(--sc-${m.school})">${esc(D.SCHOOLS[m.school].name)}${m.legend ? ' <span class="badge">Legend</span>' : ''}${m.real ? ' <span class="badge">Real move</span>' : ''}</span>`;
     $('pName').textContent = m.name; $('pVer').textContent = `Version shown: ${m.ver}`; $('pThesis').textContent = m.thesis || m.idea;
     $('pMeta').innerHTML = `<dt>${m.legend ? 'Today' : 'Now'}</dt><dd>${esc(m.now)}</dd><dt>Teamsheet</dt><dd>${esc(m.form || D.FAM[m.fam].name)}</dd><dt>Record</dt><dd>${esc(m.honours)}</dd>`;
-    $('toCompare').onclick = () => { cmp.a = m.id; };
+    $('toVersus').onclick = () => { $('vsA').value = m.id; fillMoves(); vsRun(false); };
     const rel = (m.rel || []).filter(id => MG[id]).map(id => `<a class="btn" href="${href('m-' + id)}">${esc(MG[id].name)}</a>`).join('');
     const views = (m.views || []).map(([who, txt, url]) => `<li><b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(who)}</a>` : esc(who)}</b>${esc(txt)}</li>`).join('');
     const st = m.stats;
@@ -269,35 +286,55 @@ function boot(D) {
   let onV = false, bootedV = false;
   $('vsA').innerHTML = ORDER.map(id => `<option value="${id}">${esc(MG[id].name)} · ${esc(MG[id].ver)}</option>`).join('');
   $('vsD').innerHTML = D.M.map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.ver)}</option>`).join('');
-  const vsMoves = a => { const out = []; for (const p of ['attack', 'build', 'setp']) if (MG[a].moves[p]) MG[a].moves[p].forEach((v, i) => { if (v.side === 'att' && (p !== 'build' || v.states[v.states.length - 1].ball.x > 75)) out.push({ p, i, label: NAMES[p] + (v.label ? ' · ' + v.label : '') }); }); return out; };
+  const vsMoves = a => { const out = []; for (const p of ['attack', 'build']) if (MG[a].moves[p]) MG[a].moves[p].forEach((v, i) => { if (v.side === 'att') out.push({ p, i, label: NAMES[p] + (v.label ? ' · ' + v.label : '') }); }); return out; };
   const fillMoves = () => { $('vsP').innerHTML = vsMoves($('vsA').value).map((m, k) => `<option value="${k}">${esc(m.label)}</option>`).join(''); };
-  function defender(dm) {
-    const base = P(dm.ph.block.p).map(p => ({ x: 105 - p.x, y: 68 - p.y })), ref = { x: 47, y: 34 }, man = dm.ph.block.man; let marks = null;
-    return (att, b) => {
-      let d = shiftAll(base, ref, b, man ? { x: 0.5, y: 0.35 } : { x: 0.4, y: 0.5 }, true);
-      if (man) { if (!marks) { const used = new Set(); marks = d.map((p, i) => { if (!i) return -1; let bi = -1, bd = 1e9; att.forEach((q, j) => { if (!j || used.has(j)) return; const dd = dist(p, q); if (dd < bd) { bd = dd; bi = j; } }); used.add(bi); return bi; }); } d = d.map((p, i) => i && marks[i] > 0 ? toward(att[marks[i]], THEIR_GOAL, 1.8) : p); }
-      const st = dm.sty || (dm.sty = styleOf(dm)); d = holdLine(settle(d, b, 105, st), b, 105); pressBall(d, b, 105, 14, null, st.up > 0.4); return d;
-    };
+  /* the defence plays the way its manager's teams defend (engine.js versusDefence); a pass that runs into it ends the move */
+  const vsDef = dm => versusDefence(dm, dm.sty || (dm.sty = styleOf(dm)));
+  const passes = (L, upto) => { let n = 0; for (let k = 1; k <= upto && k < L.length; k++) if (dist(L[k - 1].ball, L[k].ball) >= 6) n++; return n; };
+  function vsStates(aid, mv, did) {
+    const dm = MG[did], L = simulate(MG[aid].moves[mv.p][mv.i], vsDef(dm)), c = cutOut(L);
+    if (!c) return { list: L, cut: null };
+    const prev = L[c.k - 1], from = { ...prev.opp[c.i] }, opp = prev.opp.map(p => ({ ...p })), lab = famLab(dm)[c.i] || 'defender';
+    opp[c.i] = { ...c.at };
+    const cut = { ...c, lab, n: passes(L, c.k), of: passes(L, L.length - 1) };
+    const end = { ...prev, team: prev.team.map(p => ({ ...p })), opp, ball: { x: c.at.x + 0.9, y: c.at.y }, vac: [], zones: [], spot: [], float: [],
+      arrows: [{ kind: 'pass', a: { ...prev.ball }, z: { ...c.at }, c: null }, ...(dist(from, c.at) > 2 ? [{ kind: 'press', a: from, z: toward(c.at, from, 1.6), c: null }] : [])],
+      beat: 'Cut out', cap: `${sname(dm)}’s ${lab} is standing in the passing lane and wins the ball. This move needs that lane open, and his defence closes it.`,
+      movers: new Set(), omovers: new Set([c.i]) };
+    return { list: [...L.slice(0, c.k), end], cut };
   }
-  const vsStates = (aid, mv, did) => simulate(MG[aid].moves[mv.p][mv.i], defender(MG[did]));
   const finalIdx = list => { let k = 0; list.forEach((s, i) => { if (s.ball.x < 100) k = i; }); return k; };
   const pV = bind(stV, mV, (i, n) => ({ bug: `v ${sname(MG[$('vsD').value])} · ${i + 1}/${n}`, title: `${MG[$('vsA').value].name} attacks, ${MG[$('vsD').value].name} defends  ${i + 1}/${n}` }), p => { $('vPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 ? 'Replay' : 'Play'); $('vPrev').disabled = p.i === 0; $('vNext').disabled = p.i >= p.list.length - 1; });
   $('vPlay').onclick = () => pV.play(); $('vPrev').onclick = () => { pV.stop(); pV.show(pV.i - 1); }; $('vNext').onclick = () => { pV.stop(); pV.show(pV.i + 1); };
   $('vShadow').onchange = e => { stV.shadow = e.target.checked; }; $('vSpace').onchange = e => { stV.space = e.target.checked; };
   wireMode($('v-versus'), stV, () => { pV.stop(); pV.show(pV.i, true); });
+  const pctOf = x => x.cut ? 'Cut out' : Math.round(x.v * 100) + '%';
   function vsRun(play) {
     const aid = $('vsA').value, mv = vsMoves(aid)[+$('vsP').value || 0], did = $('vsD').value;
     stV.setTeam(MG[aid].team, famLab(MG[aid]));
-    const list = vsStates(aid, mv, did);
-    const scores = D.M.map(m => { const l = vsStates(aid, mv, m.id), s = l[finalIdx(l)]; return { m, v: boxShare(s.team, s.opp) }; }).sort((a, b) => b.v - a.v);
-    const mine = scores.find(x => x.m.id === did), rank = scores.indexOf(mine) + 1, sfx = n => ['th', 'st', 'nd', 'rd'][n % 10 > 3 || [11, 12, 13].includes(n % 100) ? 0 : n % 10];
+    const runs = Object.fromEntries(D.M.map(m => [m.id, vsStates(aid, mv, m.id)]));
+    /* who stops it best: cut out early beats cut out late, which beats letting it reach the box */
+    const own = MG[aid].moves[mv.p][mv.i].states, box = own[finalIdx(own)].ball.x > 80;   /* does the move, as drawn, end in the box? */
+    const metric = s => box ? boxShare(s.team, s.opp) : aheadShare(s.team, s.opp, s.ball.x);
+    const scores = D.M.map(m => { const r = runs[m.id], l = r.list; return { m, cut: r.cut, v: r.cut ? 0 : metric(l[finalIdx(l)]), st: l[finalIdx(l)] }; })
+      .sort((a, b) => (!!a.cut - !!b.cut) || (a.cut ? b.cut.k - a.cut.k : b.v - a.v));
+    const mine = scores.find(x => x.m.id === did), N = scores.length, cuts = scores.filter(x => x.cut).length;
+    const open = scores.filter(x => !x.cut), rank = open.indexOf(mine) + 1, sfx = n => ['th', 'st', 'nd', 'rd'][n % 10 > 3 || [11, 12, 13].includes(n % 100) ? 0 : n % 10];
+    const cutLine = cuts ? `${cuts === N ? 'Every one' : cuts} of the ${N} defences cut${cuts === 1 ? 's' : ''} it out before the final ball.` : `No defence cuts it out: it reaches the final ball against all ${N}.`;
     $('vsHead').textContent = `${MG[aid].name}’s ${mv.label.toLowerCase()} against ${MG[did].name}’s defence`;
-    $('vsBig').textContent = Math.round(mine.v * 100) + '%';
-    $('vsVerdict').textContent = `of the penalty area is theirs at the final ball. ${rank === 1 ? 'No defence gives this move more room.' : rank === scores.length ? 'No defence shuts this move down harder.' : `The ${rank}${sfx(rank)} most open of 24.`} Toughest: ${scores[scores.length - 1].m.name}. Most open: ${scores[0].m.name}.`;
-    $('vsRank').innerHTML = scores.map(x => `<li class="${x.m.id === did ? 'on' : ''}"><span>${esc(x.m.name)}</span><i style="width:${Math.max(2, Math.round(x.v * 100))}%"></i><b>${Math.round(x.v * 100)}%</b></li>`).join('');
-    const pick = [scores[scores.length - 1], mine, scores[0]].filter((x, i, a) => a.indexOf(x) === i);
-    $('vsShapes').innerHTML = pick.map(x => { const l = vsStates(aid, mv, x.m.id), st = l[finalIdx(l)]; return `<figure class="mini"><svg viewBox="-2 -2 109 72" role="img" aria-label="${esc(x.m.name)}’s defence at the final ball">${miniPitch(st, MG[aid].team)}</svg><figcaption><b>${x === scores[scores.length - 1] ? 'Toughest' : x === scores[0] ? 'Most open' : 'Selected'}</b> ${esc(x.m.name)} · ${Math.round(x.v * 100)}%</figcaption></figure>`; }).join('');
-    pV.load(list); if (play && !reduce) pV.play();
+    $('vsBig').textContent = pctOf(mine);
+    $('vsVerdict').textContent = mine.cut
+      ? `on pass ${mine.cut.n} of ${mine.cut.of}. ${sname(MG[did])}’s ${mine.cut.lab} is in the lane. ${cutLine}`
+      : `${box ? 'of the penalty area is theirs at the final ball' : 'of the next 30 metres ahead of the ball is theirs at the end of the move'}. ${rank === 1 ? 'No defence gives this move more room.' : rank === open.length && !cuts ? 'No defence shuts this move down harder.' : `The ${rank}${sfx(rank)} most open of the ${open.length} defences it gets past.`} ${cutLine}`;
+    const keep = new Set([...open.slice(0, 4), mine, ...scores.slice(-4)]);
+    $('vsRank').classList.remove('all');
+    $('vsRank').innerHTML = scores.map(x => `<li class="${x.m.id === did ? 'on' : ''}${keep.has(x) ? '' : ' x'}${x.cut ? ' cut' : ''}"><span>${esc(x.m.name)}</span><i style="width:${x.cut ? 0 : Math.max(2, Math.round(x.v * 100))}%"></i><b>${x.cut ? `Cut out · pass ${x.cut.n}` : pctOf(x)}</b></li>`).join('');
+    $('vsRankH').textContent = box ? 'Box space this move finds against every defence' : 'Room ahead of the ball this move finds against every defence';
+    $('vsAll').hidden = keep.size >= N; $('vsAll').textContent = `Show all ${N} defences`;
+    $('vsAll').onclick = () => { const all = $('vsRank').classList.toggle('all'); $('vsAll').textContent = all ? 'Show fewer' : `Show all ${N} defences`; };
+    const pick = [scores[N - 1], mine, scores[0]].filter((x, i, a) => a.indexOf(x) === i);
+    $('vsShapes').innerHTML = pick.map(x => `<figure class="mini"><svg viewBox="-2 -2 109 72" role="img" aria-label="${esc(x.m.name)}’s defence at the final ball">${miniPitch(x.st, MG[aid].team)}</svg><figcaption><b>${x === scores[N - 1] ? 'Toughest' : x === scores[0] ? 'Most open' : 'Selected'}</b> ${esc(x.m.name)} · ${x.cut ? `cut out on pass ${x.cut.n}` : pctOf(x)}</figcaption></figure>`).join('');
+    pV.load(runs[did].list); if (play && !reduce) pV.play();
   }
   /* a still of one moment: the pitch, the attackers filled in their colours, the defenders hollow, the ball */
   function miniPitch(st, team) {
@@ -518,85 +555,18 @@ function boot(D) {
     stM2.setTeam(YKIT, labs()); mpl.load(L); if (play && !reduce) mpl.play();
   }
 
-  /* ---------- compare (whiteboard) ---------- */
-  const cmp = { a: 'guardiola', b: 'simeone', ph: 'block', on: false };
-  const sA = Stage($('stCA'), { noCaption: true }), sB = Stage($('stCB'), { noCaption: true }), mA = Motion(), mB = Motion();
-  [sA, sB].forEach(s => { s.setMode('2d'); s.space = false; });
-  const opts = D.M.map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.ver)}</option>`).join('');
-  $('cA').innerHTML = opts; $('cB').innerHTML = opts;
-  $('cPh').innerHTML = PH_ORDER.slice(0, 5).map(k => `<button class="btn" data-k="${k}">${NAMES[k]}</button>`).join('');
-  $('cPh').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; cmp.ph = b.dataset.k; renderCompare(); });
-  $('cA').onchange = e => { cmp.a = e.target.value; renderCompare(); }; $('cB').onchange = e => { cmp.b = e.target.value; renderCompare(); };
-  function cmpSide(stage, motion, m, k) {
-    const s = keyState(m, cmp.ph);
-    stage.setTeam(m.team, famLab(m)); motion.go(s, { dur: 1200 }); stage.show({ ...s, arrows: [], vac: [] }, { title: `${m.name} — ${NAMES[cmp.ph]}`, T: 1200 });
-    const r = measure(s.team, s.ball, cmp.ph);
-    $(`c${k}Name`).textContent = m.name; $(`c${k}Ver`).innerHTML = `${esc(m.ver)} · ${sideTag(m.school)}`;
-    $(`c${k}Stats`).innerHTML = `<tr><td>Back line</td><td>${Math.round(r.line)} m</td></tr><tr><td>Team length</td><td>${Math.round(r.length)} m</td></tr><tr><td>Team width</td><td>${Math.round(r.width)} m</td></tr>`;
-    $(`c${k}Text`).textContent = cmp.ph === 'sheet' ? `${m.form || D.FAM[m.fam].name} on the teamsheet.` : m.ph[cmp.ph].t;
-  }
-  function renderCompare() {
-    if (cmp.a === cmp.b) cmp.b = cmp.a === 'simeone' ? 'guardiola' : 'simeone';
-    $('cA').value = cmp.a; $('cB').value = cmp.b;
-    [...$('cPh').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === cmp.ph)));
-    cmpSide(sA, mA, MG[cmp.a], 'A'); cmpSide(sB, mB, MG[cmp.b], 'B');
-  }
-  loops.push(now => { if (!cmp.on) return; [[mA, sA], [mB, sB]].forEach(([m, s]) => { if (m.team) { m.update(now); s.draw(m.frame(now), now); } }); });
 
-  /* ---------- puzzle (whiteboard, labels hidden) ---------- */
-  const sZ = Stage($('stZ'), { noCaption: true }), mZ = Motion(); sZ.setMode('2d');
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, todayKey = iso(today), yest = new Date(today); yest.setDate(yest.getDate() - 1);
-  const puzzleNo = Math.max(1, Math.round((today - new Date(2026, 10, 15)) / 864e5) + 1);
-  let seed = +todayKey.replace(/-/g, '') * 7 + 3; const rng = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  rng(); rng();
-  const pzM = D.M[Math.floor(rng() * D.M.length)], pzPh = ['build', 'attack', 'block'][Math.floor(rng() * 3)];
-  const others = D.M.filter(m => m !== pzM), same = others.filter(m => m.school === pzM.school), pick = [];
-  if (same.length) pick.push(same[Math.floor(rng() * same.length)]);
-  while (pick.length < 3) { const c = others[Math.floor(rng() * others.length)]; if (!pick.includes(c)) pick.push(c); }
-  const pzOpts = [pzM, ...pick].map(m => ({ m, r: rng() })).sort((a, b) => a.r - b.r).map(o => o.m);
-  let pzOn = false;
-  const store = { get() { try { return JSON.parse(localStorage.getItem('pitchtheory.v1')) || {}; } catch (_) { return {}; } }, set(v) { try { localStorage.setItem('pitchtheory.v1', JSON.stringify(v)); } catch (_) {} } };
-  const saved = store.get(); saved.days = saved.days || {};
-  let streak = saved.streak || 0, tries = (saved.days[todayKey] && saved.days[todayKey].tries) || [];
-  function pzShow(reveal) {
-    const s = keyState(pzM, pzPh);
-    sZ.setTeam(reveal ? pzM.team : { ...teamOf('x'), kit: '#c62a1f', txt: '#fff' }, famLab(pzM)); sZ.setLabels(!!reveal);
-    mZ.go({ ...s, opp: null }, { snap: true }); sZ.show({ ...s, arrows: [], vac: [], zones: [], spot: [], float: [], rest: reveal ? s.rest : [] }, { title: reveal ? `${pzM.name} — ${NAMES[pzPh]}` : `Puzzle #${puzzleNo}` });
-  }
-  $('pzPhase').textContent = `Phase: ${NAMES[pzPh].toLowerCase()}`; $('pzClue').textContent = 'Which manager’s team is this?';
-  $('pzOpts').innerHTML = pzOpts.map(m => `<button class="opt" data-id="${m.id}">${esc(m.name)}</button>`).join('');
-  function pzPaint() {
-    const solved = tries.includes(pzM.id), out = solved || tries.length >= 2;
-    [...$('pzOpts').children].forEach(b => { const id = b.dataset.id; b.classList.toggle('wrong', tries.includes(id) && id !== pzM.id); b.classList.toggle('correct', out && id === pzM.id); b.disabled = out || tries.includes(id); });
-    if (!out && tries.length === 1) $('pzClue').textContent = `Not that one. Hint: this coach belongs to the ${D.SCHOOLS[pzM.school].name.toLowerCase()} school. One guess left.`;
-    if (out) {
-      pzShow(true); $('pzResult').hidden = false;
-      $('pzVerdict').textContent = solved ? (tries.length === 1 ? 'First time' : 'Got it on the second try') : `It was ${pzM.name}`;
-      $('pzWhy').textContent = `${pzM.ver}. ${pzM.ph[pzPh].t}`; $('pzLink').href = href('m-' + pzM.id); $('pzLink').textContent = `Open ${pzM.name}’s profile`;
-      $('pzShare').textContent = `Pitch Theory #${puzzleNo} ${tries.map(id => id === pzM.id ? '🟩' : '🟥').join('')}${solved ? '' : ' ⬛'}\nStreak ${streak}`;
-      const nx = new Date(today); nx.setDate(nx.getDate() + 1); const ms = nx - Date.now(); $('pzNext').textContent = `next puzzle in ${Math.floor(ms / 36e5)}h ${String(Math.floor(ms % 36e5 / 6e4)).padStart(2, '0')}m`;
-    }
-    $('pzStreak').textContent = streak;
-  }
-  $('pzOpts').addEventListener('click', e => {
-    const b = e.target.closest('.opt'); if (!b || b.disabled) return;
-    tries.push(b.dataset.id); const solved = b.dataset.id === pzM.id;
-    if (solved || tries.length >= 2) { const cont = saved.last === iso(yest) || saved.last === todayKey; streak = solved ? (saved.last === todayKey ? streak : (cont ? streak + 1 : 1)) : 0; saved.streak = streak; saved.last = todayKey; }
-    saved.days[todayKey] = { tries }; store.set(saved); pzPaint();
-  });
-  $('pzCopy').onclick = () => { const t = $('pzShare').textContent, fb = () => { const r = document.createRange(); r.selectNodeContents($('pzShare')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('pzMsg').textContent = 'Selected. Copy it with your keyboard or a long-press.'; }; try { navigator.clipboard.writeText(t).then(() => { $('pzMsg').textContent = 'Copied.'; }, fb); } catch (_) { fb(); } };
-  loops.push(now => { if (pzOn && mZ.team) { mZ.update(now); sZ.draw(mZ.frame(now), now); } });
+  const PZ = initPuzzles($, { href, MG });
 
   /* ---------- router ---------- */
-  const VIEWS = ['managers', 'profile', 'versus', 'compare', 'puzzle', 'builder', 'learn', 'concept', 'method'];
+  const VIEWS = ['home', 'managers', 'profile', 'versus', 'puzzle', 'builder', 'learn', 'concept', 'method'];
   const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
   const FIXED_META = {
-    managers: [HOME_TITLE, 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
+    home: [HOME_TITLE, 'Watch how 26 of today’s best football managers and 10 legends really play, phase by phase, put them against each other, build your own tactics and learn the ideas behind them.'],
+    managers: ['Football managers’ playing styles · Pitch Theory', 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
     versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
-    compare: ['Compare managers · Pitch Theory', 'Two managers side by side in the same phase: back line, length, width and who leaves his position.'],
     builder: ['Build your tactics · Pitch Theory', 'Build your own football tactics phase by phase, watch your team play the moves, find your coaching DNA and play your team against 36 of the best managers.'],
-    puzzle: ['Daily puzzle · Pitch Theory', 'One team shape a day from one of the managers or legends. Two guesses to name the coach.'],
+    puzzle: ['Stop the goal · Pitch Theory', 'Watch a goal go in, rewind to just before the pass, and move one defender to stop it. A football puzzle about shape and positioning.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
     method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.']
   };
@@ -621,12 +591,12 @@ function boot(D) {
   let lastKey = null;
   function currentKey() {
     const h = location.hash.slice(1);
-    if (HASHMODE) return KEY_RE.test(h) ? h : (lastKey || 'managers');
-    return keyOf(location.pathname) || 'managers';
+    if (HASHMODE) return KEY_RE.test(h) ? h : (lastKey || 'home');
+    return keyOf(location.pathname) || 'home';
   }
   const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || !A.C || A.C[k.slice(2)]);
   function go(k) {
-    if (!valid(k)) k = 'managers';
+    if (!valid(k)) k = 'home';
     if (HASHMODE) { if (location.hash.slice(1) === k) route(); else location.hash = k; return; }
     if (location.pathname !== pathOf(k) || location.hash) history.pushState(null, '', pathOf(k));
     route();
@@ -644,10 +614,10 @@ function boot(D) {
   function route() {
     /* old #links (#m-guardiola) keep working: swap them for the real address */
     if (!HASHMODE && KEY_RE.test(location.hash.slice(1))) history.replaceState(null, '', pathOf(location.hash.slice(1)));
-    let h = currentKey(); if (!valid(h)) h = 'managers';
+    let h = currentKey(); if (!valid(h)) h = 'home';
     if (h === lastKey) return;
     if (!hasData(h)) { Promise.all(needs(h)).then(route); return; }
-    if (!valid(h)) h = 'managers';
+    if (!valid(h)) h = 'home';
     if (h === lastKey) return;
     lastKey = h;
     let v = h.startsWith('m-') ? 'profile' : h.startsWith('c-') ? 'concept' : h;
@@ -656,17 +626,22 @@ function boot(D) {
     if (v === 'concept') renderConcept(h.slice(2));
     VIEWS.forEach(k => { $('v-' + k).hidden = k !== v; });
     document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === (v === 'profile' ? 'managers' : v === 'concept' ? 'learn' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    onHome = v === 'managers'; onP = v === 'profile'; onV = v === 'versus'; cmp.on = v === 'compare'; pzOn = v === 'puzzle';
+    onHome = v === 'home'; onP = v === 'profile'; onV = v === 'versus'; PZ.view(v);
     if (!onHome) pH.stop(); if (!onP) { pP.stop(); repStop(); } if (!onV) pV.stop();
     if (onHome && !pH.playing) loadFeat();
     if (onP) renderProfile(MG[h.slice(2)]);
     if (onV && !bootedV) { bootedV = true; vsRun(true); }
     tOn = v === 'builder'; if (tOn) renderBuilder(); else { tpl.stop(); mpl.stop(); clearTimeout(tAuto); }
-    if (cmp.on) renderCompare();
-    if (pzOn) { pzShow(tries.includes(pzM.id) || tries.length >= 2); pzPaint(); }
     const anchor = !HASHMODE && /^#[ds]-/.test(location.hash) && document.getElementById(location.hash.slice(1));
     if (anchor) anchor.scrollIntoView(); else window.scrollTo(0, 0);
     document.documentElement.dataset.view = h;
+  }
+  /* a hello that knows what time it is where you are */
+  { const h = new Date().getHours(); $('hello').textContent = h < 5 ? 'Late one, coach' : h < 12 ? 'Morning, coach' : h < 17 ? 'Afternoon, coach' : 'Evening, coach'; }
+  /* homepage sections settle into place as they scroll in */
+  if (window.IntersectionObserver) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('#v-home .doors, #v-home .hpz, #v-home .hstrip, #learnIdx').forEach(el => { el.classList.add('rv'); io.observe(el); });
   }
   window.addEventListener(HASHMODE ? 'hashchange' : 'popstate', route);
   if (!HASHMODE) window.addEventListener('hashchange', route);

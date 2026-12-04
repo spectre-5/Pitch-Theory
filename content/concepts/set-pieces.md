@@ -3,6 +3,7 @@ id: set-pieces
 name: Set pieces
 cat: Set pieces
 sum: Corners, free kicks and throw-ins, rehearsed in detail. Screens, blocks and runs designed like plays in basketball.
+tag: Corners and free kicks, rehearsed like plays.
 who: arteta, simeone, klopp, conte, emery, mourinho, van-gaal
 see: low-block, overload-to-isolate
 fig: {"T": [[104.4,0.8,"C"],[101.8,30.6,"S"],[100.2,37.6,"S"],[85,26,"R"],[86,41,"R"],[90,17,"R"],[82,50,"B"]], "O": [[103.6,34],[98.6,27.5],[98.6,33],[98.6,38.5],[87.5,23],[88.5,44],[92.5,16],[100.5,22]], "ball": [104.2,2.2], "arrows": [[86.6,26.8,97,31.6,"run"],[87.6,40.4,96.6,36.4,"run"],[91.6,17.8,99.4,24.8,"run"],[104,2.6,98.2,33.6,"pass"]], "zones": [[95.4,29.6,4.4,8.6,""]], "view": [76,0,105,56], "cap": "Two players screen the goalkeeper and the zonal markers in front of him. Runners start deep, lose their markers on the way in, and attack the target zone the screens protect."}

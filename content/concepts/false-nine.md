@@ -3,6 +3,7 @@ id: false-nine
 name: False 9
 cat: Roles
 sum: A centre-forward who drops off the front line into midfield, dragging defenders with him or creating a spare man.
+tag: A striker who drops into midfield and drags a defender with him.
 who: guardiola, klopp, luis-enrique, de-zerbi, zagallo, michels
 see: third-man, half-spaces, positional-play
 fig: {"T": [[64,34,"9"],[78,10,"W"],[78,58,"W"],[58,22,"8"],[58,46,"8"]], "O": [[88,16],[86,28],[86,40],[88,52],[70,24],[70,44]], "ball": [65.5,34.5], "arrows": [[80,34,66,34,"run"],[78,10,90,27,"run"],[78,58,90,41,"run"]], "ghost": [[80,34,"9"]], "zones": [[80,26,14,16,"space"]], "view": [46,0,105,68], "cap": "The 9 drops into midfield. If a centre-back follows him, the wingers run into the gap he leaves; if no one follows, he is a free man between the lines."}
