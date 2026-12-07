@@ -32,6 +32,6 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 
 ## Open questions
 
-- Manager vs Manager: a ground pass is cut out when a defender stands within about a metre of its line (`cutOut` in `engine.js`). Because the attacking moves are drawn in advance and do not react, whether a defender lands in a lane is partly coincidence, and the cut-out rate does not follow how hard each team presses. Decide whether to keep cut-outs or turn them into a warning that does not end the move.
+- Manager vs Manager: the defence (`vsDefender` in `engine.js`) is the zone block near goal blended with each manager's own press when the ball is deep in the other half. A ground pass is cut out when a defender stands within about a metre of its line (`cutOut` in `engine.js`). Because the attacking moves are drawn in advance and do not react, whether a defender lands in a lane is partly coincidence, and the cut-out rate does not follow how hard each team presses. Decide whether to keep cut-outs or turn them into a warning that does not end the move.
 - A proper 404 page (Cloudflare `not_found_handling: "404-page"`).
 - A custom domain later: update `SITE` in `js/util.js` and add the site to Google Search Console.

@@ -1,6 +1,6 @@
-import { reduce, $, dist, clamp, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
+import { reduce, $, dist, clamp, f2, P, toward, esc, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
-import { shiftAll, holdLine, pressBall, simulate, versusDefence, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense } from './engine.js';
+import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
 import { initPuzzles } from './puzzles.js';
 import { FORMS, PHASES, INSTR, QUIZ, AX_WORDS, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock } from './tactics.js';
@@ -286,13 +286,13 @@ function boot(D) {
   let onV = false, bootedV = false;
   $('vsA').innerHTML = ORDER.map(id => `<option value="${id}">${esc(MG[id].name)} · ${esc(MG[id].ver)}</option>`).join('');
   $('vsD').innerHTML = D.M.map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.ver)}</option>`).join('');
-  const vsMoves = a => { const out = []; for (const p of ['attack', 'build']) if (MG[a].moves[p]) MG[a].moves[p].forEach((v, i) => { if (v.side === 'att') out.push({ p, i, label: NAMES[p] + (v.label ? ' · ' + v.label : '') }); }); return out; };
+  const vsMoves = a => { const out = []; for (const p of ['attack', 'build', 'setp']) if (MG[a].moves[p]) MG[a].moves[p].forEach((v, i) => { if (v.side === 'att') out.push({ p, i, label: NAMES[p] + (v.label ? ' · ' + v.label : '') }); }); return out; };
   const fillMoves = () => { $('vsP').innerHTML = vsMoves($('vsA').value).map((m, k) => `<option value="${k}">${esc(m.label)}</option>`).join(''); };
-  /* the defence plays the way its manager's teams defend (engine.js versusDefence); a pass that runs into it ends the move */
-  const vsDef = dm => versusDefence(dm, dm.sty || (dm.sty = styleOf(dm)));
+  /* the defence plays the way its manager's teams defend (engine.js vsDefender); a pass that runs into it ends the move */
+  const vsDef = (dm, setp) => vsDefender(dm.ph.block.p, !!dm.ph.block.man, setp, dm.ph.press);
   const passes = (L, upto) => { let n = 0; for (let k = 1; k <= upto && k < L.length; k++) if (dist(L[k - 1].ball, L[k].ball) >= 6) n++; return n; };
   function vsStates(aid, mv, did) {
-    const dm = MG[did], L = simulate(MG[aid].moves[mv.p][mv.i], vsDef(dm)), c = cutOut(L);
+    const dm = MG[did], L = simulate(MG[aid].moves[mv.p][mv.i], vsDef(dm, mv.p === 'setp')), c = cutOut(L);
     if (!c) return { list: L, cut: null };
     const prev = L[c.k - 1], from = { ...prev.opp[c.i] }, opp = prev.opp.map(p => ({ ...p })), lab = famLab(dm)[c.i] || 'defender';
     opp[c.i] = { ...c.at };

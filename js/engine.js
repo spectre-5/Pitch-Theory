@@ -84,6 +84,143 @@ export function settle(def, b, goalX, st) {
     return { x: clamp(x * s, 1.5, 103.5), y: clamp(p.y + (b.y - p.y) * st.lat * w, 2, 66) };
   });
 }
+/* A manager's low block defending any move (Manager vs Manager). The block is authored with the ball at the centre
+   circle; from there it moves the way a real block does instead of sliding rigidly with the ball:
+   - Line height comes from how far the ball is from goal. A deep block holds its line until the ball gets close, a
+     high line drops as the ball advances, and every line ends up between the six-yard line and the penalty spot when
+     the ball reaches the byline. Further away than the authored ball, the line steps up with it.
+   - The lines keep their order and spacing but close up on each other as the block drops.
+   - The block slides toward the ball's side, the back line least, so the box is never left empty: when the ball is
+     near goal the back line stays between the edges of the box.
+   - Attackers in and around the box are picked up goal-side by the nearest free defender, and with the ball in a
+     crossing position somebody covers the near post, the penalty spot and the far post.
+   Works in "authored" coordinates (own goal at x = 0) and returns positions for the side defending the goal at x = 105. */
+const BOX = p => p.x > 88.5 && p.y > 13.84 && p.y < 54.16;
+export function zoneDefence(blockP, man, setp) {
+  const A = P(blockP), o = A.slice(1), N = o.length;
+  const sizes = shapeOf(A).split('-').map(Number);
+  const order = o.map((p, i) => i + 1).sort((i, j) => A[i].x - A[j].x);
+  const lineOf = new Array(A.length).fill(0); let k = 0;
+  sizes.forEach((n, li) => { for (let c = 0; c < n; c++) lineOf[order[k++]] = li; });
+  const nL = sizes.length, back = order.slice(0, Math.max(3, sizes[0]));
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  /* at a set piece everyone defends like a deep block: the box is full and every runner is picked up */
+  const g0 = mean(back.map(i => A[i].x)), deep = setp ? 1 : clamp((55 - mean(o.map(p => p.x))) / 27, 0, 1);
+  /* how much each line follows the ball across: back line least, then midfield, the front players a little less */
+  const latK = li => li === 0 ? 0.34 : li === nL - 1 ? 0.42 : 0.5;
+  /* how far a defender will come to pick up a runner: a deep block has bodies near the box, a high line arrives late */
+  const reach = 11 + 12 * deep;
+  const REF = 58, slope = Math.max(0.55, (g0 - 5.5) / REF);
+  let marks = null;
+  return (att, b) => {
+    const ba = { x: 105 - b.x, y: 68 - b.y };   /* the ball in authored coordinates */
+    const wide = clamp((Math.abs(ba.y - 34) - 12) / 16, 0, 1), bdE = ba.x * (1 - 0.3 * wide);
+    let gBack = ba.x >= REF ? g0 + (ba.x - REF) * 0.4 : clamp(Math.min(g0, 5.5 + bdE * slope), 5.5, g0);
+    /* runners in behind: with the ball far away the line holds and leaves them offside; as the ball comes into the
+       final third the line drops with the deepest runner instead of letting him in behind */
+    const track = clamp((b.x - 55) / 20, 0, 1);
+    if (track > 0) {
+      const runner = Math.min(...att.slice(1).filter(q => dist(q, b) > 2).map(q => 105 - q.x));
+      if (runner + 1.5 < gBack) gBack = Math.max(5.5, gBack + (runner + 1.5 - gBack) * track);
+    }
+    const dp = 1 - clamp(ba.x / REF, 0, 1);   /* 0 with the ball at the centre circle, ~1 on the byline */
+    /* a deep block closes its lines right up; a high line's midfield is still getting back when the ball arrives */
+    const vs = 1 - (0.14 + 0.22 * deep) * dp, ws = 1 - (0.08 + 0.06 * deep) * dp;
+    const near = dp > 0.45;
+    let d = A.map((p, i) => {
+      if (!i) return { ...p };
+      const li = lineOf[i];
+      /* the front line drops least: a forward or two stay up for the counter */
+      const front = li === nL - 1 && nL > 2;
+      let x = gBack + (p.x - g0) * (front ? 1 - 0.12 * dp : vs);
+      /* how deep each line will go: a deep block brings its midfield into the box, a pressing side keeps its midfield on
+         the edge of the area and its forwards higher, ready to win the ball back */
+      if (li > 0) x = Math.max(x, front ? 24 + 14 * (1 - deep) : 11 + 11 * (1 - deep));
+      /* the slide stops once the ball is out near the touchline; at a dead ball the team stays centred on the box */
+      let y = 34 + (p.y - 34) * ws + clamp(ba.y - 34, -24, 24) * latK(li) * (1 - 0.25 * dp * (li === 0)) * (setp ? 0.4 : 1);
+      /* near players squeeze toward the ball a little more than far ones */
+      y += clamp(ba.y - 34, -24, 24) * (0.06 + 0.1 * deep) * (setp ? 0.4 : 1) * clamp(1 - Math.abs(p.y - ba.y) / 40, 0, 1);
+      if ((li === 0 || (setp && li < nL - 1)) && near) y = clamp(y, 13, 55);
+      return { x: clamp(x, 5.5, 103.5), y: clamp(y, 2.5, 65.5) };
+    }).map(p => ({ x: 105 - p.x, y: 68 - p.y }));
+    /* man-oriented sides (Gasperini) keep the man they picked up at the start of the move, goal-side of him, with
+       one spare: the most central defender stays free behind the duels and the attacker furthest from goal goes unmarked */
+    if (man) {
+      if (!marks) {
+        const spare = back.slice().sort((i, j) => Math.abs(A[i].y - 34) - Math.abs(A[j].y - 34))[0];
+        const left = att.map((q, j) => j).filter(j => j).sort((i, j) => att[i].x - att[j].x).slice(1), used = new Set();
+        marks = d.map((p, i) => { if (!i || i === spare) return -1; let bi = -1, bd = 1e9; left.forEach(j => { if (used.has(j)) return; const dd = dist(p, att[j]); if (dd < bd) { bd = dd; bi = j; } }); used.add(bi); return bi; });
+      }
+      d = d.map((p, i) => i && marks[i] > 0 ? toward(att[marks[i]], { x: 105, y: 34 }, 1.8) : p);
+    }
+    /* the player who will press the ball is left to pressBall */
+    let pi = -1, pd = 14; d.forEach((p, i) => { if (i && dist(p, b) < pd) { pd = dist(p, b); pi = i; } });
+    if (b.x > 62) {
+      const goal = { x: 105, y: 34 }, used = new Set([0, pi]);
+      /* 1. pick up runners: attackers in the box or at its edge, nearest pairs first */
+      const danger = att.map((q, j) => ({ q, j })).filter(({ q, j }) => j && dist(q, b) > 2 && q.x > 83 && q.y > 10 && q.y < 58);
+      const pairs = [];
+      danger.forEach(({ q, j }) => d.forEach((p, i) => { if (!used.has(i)) { const dd = dist(p, q); if (dd < reach) pairs.push({ i, j, dd }); } }));
+      pairs.sort((u, v) => u.dd - v.dd);
+      const done = new Set();
+      for (const { i, j } of pairs) {
+        if (used.has(i) || done.has(j)) continue;
+        const q = att[j], w = (BOX(q) ? 1 : 0.75) * (0.75 + 0.25 * deep), t = toward(q, goal, 1.6);
+        d[i] = { x: d[i].x + (t.x - d[i].x) * w, y: d[i].y + (t.y - d[i].y) * w };
+        used.add(i); done.add(j);
+      }
+      /* 2. a ball in a crossing position: near post, penalty spot and far post are covered */
+      if (b.x > 80 && Math.abs(b.y - 34) > 9) {
+        const sg = Math.sign(b.y - 34);
+        for (const z of [{ x: 100.5, y: 34 + sg * 3.5 }, { x: 95, y: 34 }, { x: 99.5, y: 34 - sg * 6 }]) {
+          if (d.some((p, i) => i && dist(p, z) < 4.5)) continue;
+          let ci = -1, cd = reach; d.forEach((p, i) => { if (!used.has(i) && dist(p, z) < cd) { cd = dist(p, z); ci = i; } });
+          if (ci > 0) { d[ci] = { ...z }; used.add(ci); }
+        }
+      }
+    }
+    return d;
+  };
+}
+/* the whole Versus defence. With the ball in the defending half it is the zone block above. With the ball deep in the
+   other half it is the manager's own press, read from his press shape, and between the two it blends with the ball:
+   a pressing team meets a goal kick high up, a deep team waits. Man-oriented pressers pick up a man each in their
+   press, and how far the nearest player jumps to the ball depends on how high that manager presses.
+   press (optional) is the manager's press phase: { p, b, man }. Without it the defence only ever blocks. */
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mirror = p => ({ x: 105 - p.x, y: 68 - p.y });
+export function vsDefender(blockP, man, setp, press) {
+  const zone = zoneDefence(blockP, man, setp), A = P(blockP), high = clamp((55 - A.slice(1).reduce((s, p) => s + p.x, 0) / (A.length - 1)) / 27, 0, 1) < 0.5;
+  const PR = press && !setp ? P(press.p).map(mirror) : null, refP = PR ? mirror({ x: press.b[0], y: press.b[1] }) : null;
+  /* how high he presses: the press shape's outfield players, in metres from his own goal */
+  const hp = PR ? PR.slice(1).reduce((s, p) => s + 105 - p.x, 0) / (PR.length - 1) : 0;
+  const reachP = clamp(8 + (hp - 45) * 0.42, 8, 20), manP = !!(press && press.man);
+  /* nobody covers more ground than a player can run while the ball travels: a deep block is already in place, a high
+     line that has been played through is still running back when the ball arrives */
+  let prev = null, pb = null, marks = null;
+  const fn = (att, b) => {
+    let d = zone(att, b);
+    const w = PR ? smooth(44, 24, b.x) : 0;   /* 1 = fully in his press, 0 = fully in his block */
+    if (w > 0) {
+      let c = shiftAll(PR, refP, b, { x: 0.3, y: 0.45 }, true);
+      if (manP) {
+        if (!marks) { const used = new Set(); marks = c.map((p, i) => { if (!i) return -1; let bi = -1, bd = 1e9; att.forEach((q, j) => { if (!j || used.has(j)) return; const dd = dist(p, q); if (dd < bd) { bd = dd; bi = j; } }); used.add(bi); return bi; }); }
+        /* a marker follows his man but never further than ~25 m from his place in the shape: nobody chases a keeper */
+        c = c.map((p, i) => { if (!i || marks[i] < 0) return p; const t = toward(att[marks[i]], { x: 105, y: 34 }, 2.4); return dist(t, p) < 25 ? t : toward(p, t, 25); });
+      }
+      d = d.map((p, i) => i ? { x: p.x + (c[i].x - p.x) * w, y: p.y + (c[i].y - p.y) * w } : p);
+    }
+    if (prev) {
+      const run = clamp(7 + dist(pb, b) * 0.42, 9, 19);
+      d = d.map((p, i) => { const q = prev[i], m = dist(p, q); return !i || m <= run ? p : { x: q.x + (p.x - q.x) * run / m, y: q.y + (p.y - q.y) * run / m }; });
+    }
+    d = holdLine(d, b, 105); pressBall(d, b, 105, 14 + (reachP - 14) * w, null, high || (w > 0.5 && hp > 62));
+    prev = d.map(p => ({ ...p })); pb = { ...b };
+    return d;
+  };
+  fn.high = hp; fn.reach = reachP;
+  return fn;
+}
 export function simulate(seq, defend) {
   const att = seq.side === 'att', dir = att ? 1 : -1, k = seq.k ? { x: seq.k[0], y: seq.k[1] } : { x: 0.35, y: 0.45 };
   const teamBase = P(seq.base), oppBase = P(seq.opp);
@@ -274,37 +411,6 @@ export function shapeOf(team) {
   return best.sizes.join('-');
 }
 
-/* ---------- Manager vs Manager: one manager's defence against another's authored move ----------
-   The defence is read from the defending manager's own two shapes: his press (the ball deep in the other half) and his
-   block (the ball in his own half). Between the two it blends with the ball, so a pressing team meets a goal kick high up
-   and a deep team waits. Man-oriented teams pick up an opponent each in the phase where they play that way, and how far
-   the nearest player jumps to the ball depends on how high that manager presses. */
-const mirror = p => ({ x: 105 - p.x, y: 68 - p.y });
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export function versusDefence(dm, st) {
-  const BL = P(dm.ph.block.p).map(mirror), PR = P(dm.ph.press.p).map(mirror);
-  const refB = mirror({ x: dm.ph.block.b[0], y: dm.ph.block.b[1] }), refP = mirror({ x: dm.ph.press.b[0], y: dm.ph.press.b[1] });
-  /* how high he presses: the press shape's outfield players, in metres from his own goal */
-  const high = PR.slice(1).reduce((s, p) => s + 105 - p.x, 0) / 10;
-  const reachP = clamp(8 + (high - 45) * 0.42, 8, 20), manP = !!dm.ph.press.man, manB = !!dm.ph.block.man;
-  let marks = null;
-  const fn = (att, b) => {
-    const w = smooth(44, 24, b.x);                          /* 1 = fully in his press, 0 = fully in his block */
-    const a = shiftAll(BL, refB, b, { x: 0.4, y: 0.5 }, true), c = shiftAll(PR, refP, b, { x: 0.3, y: 0.45 }, true);
-    let d = a.map((p, i) => ({ x: p.x + (c[i].x - p.x) * w, y: p.y + (c[i].y - p.y) * w }));
-    const man = w > 0.5 ? manP : manB;
-    if (man) {
-      if (!marks) { const used = new Set(); marks = d.map((p, i) => { if (!i) return -1; let bi = -1, bd = 1e9; att.forEach((q, j) => { if (!j || used.has(j)) return; const dd = dist(p, q); if (dd < bd) { bd = dd; bi = j; } }); used.add(bi); return bi; }); }
-      /* a marker follows his man but never further than ~25 m from where his shape puts him: nobody chases a keeper */
-      d = d.map((p, i) => { if (!i || marks[i] < 0) return p; const t = toward(att[marks[i]], { x: 105, y: 34 }, 2.4); return dist(t, p) < 25 ? t : toward(p, t, 25); });
-    } else d = settle(d, b, 105, st);
-    d = holdLine(d, b, 105);
-    pressBall(d, b, 105, 14 + (reachP - 14) * w, null, st.up > 0.4 || (w > 0.5 && high > 62));
-    return d;
-  };
-  fn.high = high; fn.reach = reachP;
-  return fn;
-}
 /* Does a pass go through a defender? A ground pass is cut out when a defender, where he stood as it was played, is
    within 1.5 m of its line and clear of both the passer and the receiver. Long balls (over 30 m) are played in the air. */
 export function cutOut(list) {
