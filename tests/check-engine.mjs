@@ -50,6 +50,36 @@ for (const [k, rp] of RPS) {
   });
   for (const [k, rp] of RPS) { const r = buildReplay(rp); for (let n = 1; n < r.B.length; n++) { const v = dist(r.B[n], r.B[n - 1]) / r.DT; if (v > 36) fails.push(`replay ${k}: ball moves at ${v.toFixed(0)} m/s at ${(n * r.DT).toFixed(1)} s`); } }
 }
+/* Manager vs Manager: every manager's block against every attacking move. The block keeps its authored shape with the
+   ball at the centre circle, drops toward its goal as the ball comes on, keeps bodies in the box when the ball is
+   there, picks up runners, and stays a realistic size (not crushed onto the goal line, not stretched to halfway). */
+{
+  const { vsDefender, zoneDefence } = await import('../js/engine.js');
+  const { P } = await import('../js/util.js');
+  const inBox = p => p.x > 88.5 && p.y > 13.84 && p.y < 54.16;
+  for (const m of D.M) {
+    const A = P(m.ph.block.p), z = zoneDefence(m.ph.block.p, !!m.ph.block.man)(A.map(() => ({ x: 0, y: 34 })), { x: 47, y: 34 });
+    if (!m.ph.block.man && z.some((p, i) => i && dist(p, { x: 105 - A[i].x, y: 68 - A[i].y }) > 0.5)) fails.push(`versus ${m.id}: the block does not keep its authored shape with the ball at the centre circle`);
+  }
+  for (const aid in D.SEQ) for (const ph of ['attack', 'build', 'setp']) {
+    const s = D.SEQ[aid][ph]; if (!s) continue;
+    (s.variants || [s]).forEach((v, vi) => { if (v.side !== 'att') return; for (const dm of D.M) {
+      const list = simulate(v, vsDefender(dm.ph.block.p, !!dm.ph.block.man, ph === 'setp'));
+      list.forEach((st, si) => {
+        const tag = `versus ${aid}/${ph}${vi ? ' v' + vi : ''} v ${dm.id} step ${si + 1}`, d = st.opp.slice(1), a = st.team.slice(1), b = st.ball;
+        if (d.some(p => p.x > st.opp[0].x)) fails.push(`${tag}: a defender is behind his keeper`);
+        if (st.opp.some(p => !inPitch(p))) fails.push(`${tag}: a defender is off the pitch`);
+        if (!inBox(b)) return;
+        const dB = d.filter(inBox).length, aB = a.filter(inBox).length, free = a.filter(inBox).filter(q => !d.some(p => dist(p, q) < 4)).length;
+        if (dB < Math.min(3, aB + 1)) fails.push(`${tag}: ${dB} defender(s) in the box with the ball there and ${aB} attacker(s) in it`);
+        if (free > 2) fails.push(`${tag}: ${free} attackers free in the box`);
+        const xs = d.map(p => p.x), ys = d.map(p => p.y), L = Math.max(...xs) - Math.min(...xs), W = Math.max(...ys) - Math.min(...ys);
+        if (L < 15 || W < 22) fails.push(`${tag}: the block is crushed (${L.toFixed(0)} m long, ${W.toFixed(0)} m wide)`);
+        if (!dm.ph.block.man && L > 45) fails.push(`${tag}: the block is stretched ${L.toFixed(0)} m with the ball in the box`);
+      });
+    } });
+  }
+}
 /* build your tactics: every option and role changes the board, the press jumps when its trigger says, moves stay on
    the pitch, every manager reads into valid tactics, no choice is always right, and nobody beats everyone */
 {

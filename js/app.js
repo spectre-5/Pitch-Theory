@@ -1,6 +1,6 @@
-import { reduce, $, dist, clamp, f2, P, toward, esc, THEIR_GOAL, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
+import { reduce, $, dist, clamp, f2, P, esc, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
-import { shiftAll, holdLine, pressBall, simulate, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES } from './engine.js';
+import { simulate, Motion, boxShare, rect, MID_STYLE, PITCH_LINES, vsDefender } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
 import { FORMS, PHASES, INSTR, QUIZ, AX_WORDS, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock } from './tactics.js';
 import { buildReplay } from './replay.js';
@@ -271,15 +271,9 @@ function boot(D) {
   $('vsD').innerHTML = D.M.map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.ver)}</option>`).join('');
   const vsMoves = a => { const out = []; for (const p of ['attack', 'build', 'setp']) if (MG[a].moves[p]) MG[a].moves[p].forEach((v, i) => { if (v.side === 'att' && (p !== 'build' || v.states[v.states.length - 1].ball.x > 75)) out.push({ p, i, label: NAMES[p] + (v.label ? ' · ' + v.label : '') }); }); return out; };
   const fillMoves = () => { $('vsP').innerHTML = vsMoves($('vsA').value).map((m, k) => `<option value="${k}">${esc(m.label)}</option>`).join(''); };
-  function defender(dm) {
-    const base = P(dm.ph.block.p).map(p => ({ x: 105 - p.x, y: 68 - p.y })), ref = { x: 47, y: 34 }, man = dm.ph.block.man; let marks = null;
-    return (att, b) => {
-      let d = shiftAll(base, ref, b, man ? { x: 0.5, y: 0.35 } : { x: 0.4, y: 0.5 }, true);
-      if (man) { if (!marks) { const used = new Set(); marks = d.map((p, i) => { if (!i) return -1; let bi = -1, bd = 1e9; att.forEach((q, j) => { if (!j || used.has(j)) return; const dd = dist(p, q); if (dd < bd) { bd = dd; bi = j; } }); used.add(bi); return bi; }); } d = d.map((p, i) => i && marks[i] > 0 ? toward(att[marks[i]], THEIR_GOAL, 1.8) : p); }
-      const st = dm.sty || (dm.sty = styleOf(dm)); d = holdLine(settle(d, b, 105, st), b, 105); pressBall(d, b, 105, 14, null, st.up > 0.4); return d;
-    };
-  }
-  const vsStates = (aid, mv, did) => simulate(MG[aid].moves[mv.p][mv.i], defender(MG[did]));
+  /* each call starts a fresh defence (a man-marking side picks its men up again at the start of every move) */
+  const defender = (dm, setp) => vsDefender(dm.ph.block.p, !!dm.ph.block.man, setp);
+  const vsStates = (aid, mv, did) => simulate(MG[aid].moves[mv.p][mv.i], defender(MG[did], mv.p === 'setp'));
   const finalIdx = list => { let k = 0; list.forEach((s, i) => { if (s.ball.x < 100) k = i; }); return k; };
   const pV = bind(stV, mV, (i, n) => ({ bug: `v ${sname(MG[$('vsD').value])} · ${i + 1}/${n}`, title: `${MG[$('vsA').value].name} attacks, ${MG[$('vsD').value].name} defends  ${i + 1}/${n}` }), p => { $('vPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 ? 'Replay' : 'Play'); $('vPrev').disabled = p.i === 0; $('vNext').disabled = p.i >= p.list.length - 1; });
   $('vPlay').onclick = () => pV.play(); $('vPrev').onclick = () => { pV.stop(); pV.show(pV.i - 1); }; $('vNext').onclick = () => { pV.stop(); pV.show(pV.i + 1); };
@@ -293,7 +287,7 @@ function boot(D) {
     const mine = scores.find(x => x.m.id === did), rank = scores.indexOf(mine) + 1, sfx = n => ['th', 'st', 'nd', 'rd'][n % 10 > 3 || [11, 12, 13].includes(n % 100) ? 0 : n % 10];
     $('vsHead').textContent = `${MG[aid].name}’s ${mv.label.toLowerCase()} against ${MG[did].name}’s defence`;
     $('vsBig').textContent = Math.round(mine.v * 100) + '%';
-    $('vsVerdict').textContent = `of the penalty area is theirs at the final ball. ${rank === 1 ? 'No defence gives this move more room.' : rank === scores.length ? 'No defence shuts this move down harder.' : `The ${rank}${sfx(rank)} most open of 24.`} Toughest: ${scores[scores.length - 1].m.name}. Most open: ${scores[0].m.name}.`;
+    $('vsVerdict').textContent = `of the penalty area is theirs at the final ball. ${rank === 1 ? 'No defence gives this move more room.' : rank === scores.length ? 'No defence shuts this move down harder.' : `The ${rank}${sfx(rank)} most open of ${scores.length}.`} Toughest: ${scores[scores.length - 1].m.name}. Most open: ${scores[0].m.name}.`;
     $('vsRank').innerHTML = scores.map(x => `<li class="${x.m.id === did ? 'on' : ''}"><span>${esc(x.m.name)}</span><i style="width:${Math.max(2, Math.round(x.v * 100))}%"></i><b>${Math.round(x.v * 100)}%</b></li>`).join('');
     const pick = [scores[scores.length - 1], mine, scores[0]].filter((x, i, a) => a.indexOf(x) === i);
     $('vsShapes').innerHTML = pick.map(x => { const l = vsStates(aid, mv, x.m.id), st = l[finalIdx(l)]; return `<figure class="mini"><svg viewBox="-2 -2 109 72" role="img" aria-label="${esc(x.m.name)}’s defence at the final ball">${miniPitch(st, MG[aid].team)}</svg><figcaption><b>${x === scores[scores.length - 1] ? 'Toughest' : x === scores[0] ? 'Most open' : 'Selected'}</b> ${esc(x.m.name)} · ${Math.round(x.v * 100)}%</figcaption></figure>`; }).join('');
