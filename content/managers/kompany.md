@@ -44,7 +44,7 @@ Bayern press very high and [[counter-pressing|counter-press]] immediately. The l
 
 **Burnley, 2022–24.** The Championship title in 2023, then relegation.
 
-**Bayern, since 2024.** The Bundesliga title in 2024–25.
+**Bayern, since 2024.** The Bundesliga title in 2024–25, and again in 2025–26 with a Bundesliga record for goals in a season.
 
 ## How teams beat it
 

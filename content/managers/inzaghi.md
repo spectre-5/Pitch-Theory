@@ -53,7 +53,7 @@ Inter pressed at mid-height with [[man-oriented-pressing|man-oriented]] referenc
 
 **Inter, 2021–25.** The rotations. Inter won Serie A in 2023–24, as well as several domestic cups, and reached two Champions League finals: losing 1–0 to Manchester City in 2023 and 5–0 to PSG in 2025. On the way to the 2025 final they beat Barcelona 4–3 after extra time in one of the great semi-finals.
 
-**Al-Hilal, since 2025.**
+**Al-Hilal, since 2025.** At the 2025 Club World Cup his side beat Manchester City 4–3 after extra time, defending in the same compact 5-3-2. Al-Hilal won the King’s Cup in 2025–26.
 
 ## How teams beat it
 

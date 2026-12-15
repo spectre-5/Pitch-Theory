@@ -42,7 +42,7 @@ That combination was ideal for cup football. In the 2025 FA Cup final, Palace de
 
 **Frankfurt, 2021–23.** The Europa League in 2022.
 
-**Crystal Palace, 2024–26.** The FA Cup in 2025.
+**Crystal Palace, 2024–26.** The FA Cup in 2025, then the Conference League in 2026, 1–0 against Rayo Vallecano in his last game in charge.
 
 **Nottingham Forest, since July 2026.**
 

@@ -21,6 +21,38 @@ for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
     }
   }));
 }
+/* the animated moves: nobody receives a pass from an offside position, and no two teammates stand on the same spot */
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
+  const vs = D.SEQ[id][ph].variants || [D.SEQ[id][ph]];
+  vs.forEach((v, vi) => {
+    const L = simulate(v);
+    L.forEach((s, si) => {
+      const tag = `${id}/${ph}/${vi}/step ${si + 1}`;
+      for (const T of [s.team, s.opp]) for (let i = 0; i < 11; i++) for (let j = i + 1; j < 11; j++) if (dist(T[i], T[j]) < 2.5) fails.push(`${tag}: two teammates are ${dist(T[i], T[j]).toFixed(1)} m apart`);
+      const st = v.steps[si], was = si && v.steps[si - 1].b;
+      if (!si || typeof st.b !== 'number' || st.b === was) return;
+      const P = L[si - 1], dir = v.side === 'att' ? 1 : -1, A = dir > 0 ? P.team : P.opp, Df = dir > 0 ? P.opp : P.team;
+      const x = A[st.b].x * dir, second = Df.map(p => p.x * dir).sort((a, b) => b - a)[1];
+      if (x > second + 0.5 && x > P.ball.x * dir + 0.5 && x > 52.5 * dir) fails.push(`${tag}: the receiver is offside when the pass is played`);
+    });
+  });
+}
+/* every manager has his own press and block, a full typical XI, and no player's name on the pitch */
+const seen = {};
+for (const id in D.SEQ) for (const ph of ['press', 'block']) {
+  const s = D.SEQ[id][ph]; if (!s) continue;
+  const key = (s.variants || [s]).map(v => v.steps.map(x => x.cap).join('|')).join('#');
+  if (seen[key]) fails.push(`${id}/${ph}: the same captions as ${seen[key]}`); else seen[key] = `${id}/${ph}`;
+}
+const surnames = new Set();
+for (const m of D.M) {
+  if (!m.xi || m.xi.p.length !== 11) { fails.push(`${m.id}: the typical XI needs 11 players`); continue; }
+  m.xi.p.forEach(([n, t]) => { if (!n || !t) fails.push(`${m.id}: an XI row is missing a name or a note`); n.split(/[\s-]+/).filter(w => w.length > 3 && /^\p{Lu}/u.test(w)).forEach(w => surnames.add(w)); });
+}
+const nameRe = new RegExp(`(?<![\\p{L}])(${[...surnames].map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'u');
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach(v => v.steps.forEach((st, si) => {
+  for (const k of ['beat', 'cap']) { const hit = (st[k] || '').match(nameRe); if (hit) fails.push(`${id}/${ph}/step ${si + 1}: "${hit[1]}" in the pitch ${k === 'cap' ? 'caption' : 'title'}; use the role instead`); }
+}));
 const RP = JSON.parse(readFileSync(new URL('../data/real.json', import.meta.url)));
 const RPS = Object.entries(RP).flatMap(([k, v]) => [].concat(v).map((rp, i) => [i ? `${k}#${i + 1}` : k, rp]));
 for (const [k, rp] of RPS) {

@@ -252,6 +252,14 @@ function boot(D) {
       $('conc').querySelectorAll('.article section').forEach(s => concObs.observe(s));
     }
   }
+  /* "The players": ring that player's slot on the pitch, and bring the pitch into view */
+  $('dossier').addEventListener('click', e => {
+    const b = e.target.closest('[data-xi]'); if (!b || rep.on) return;
+    const i = +b.dataset.xi; pP.stop(); pP.show(pP.i, true);
+    [...$('dossier').querySelectorAll('[data-xi]')].forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    stP.show({ ...stP.decor, spot: [i] }, stP.info);
+    const r = $('stP').getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80) $('stP').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  });
   document.addEventListener('click', e => { const a = e.target.closest('a[data-jump]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
 
   function renderProfile(m) {
@@ -266,6 +274,7 @@ function boot(D) {
     $('dossier').innerHTML = `
       ${st ? `<section class="wide numbers"><h2>By the numbers</h2><p class="eyebrow">${esc(st.title)}</p><dl class="nums">${st.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${st.note ? `<p class="small">${esc(st.note)}</p>` : ''}</section>` : ''}
       ${FP ? `<section class="wide fpsec"><h2>Style fingerprint</h2><div class="fpw">${fpSVG(FP.F[m.id], FP.avg, true)}<div><p>${fpWords(FP.F[m.id], FP.avg).length ? `Compared with the other ${D.M.length - 1} managers on the site, ${esc(sname(m))}’s teams stand out for ${fpWords(FP.F[m.id], FP.avg).join(' and ')}.` : `${esc(sname(m))}’s teams sit close to the middle of the pack on all five measures.`}</p><p class="small">Measured from the four shapes drawn on this page (build-up, attack, press and block), then scaled against every manager here. The filled shape is ${esc(sname(m))}; the dashed outline is the average of all managers.</p></div></div></section>` : ''}
+      ${m.xi ? `<section class="wide xisec"><h2>The players</h2><p class="eyebrow">${esc(m.xi.cap)}</p><ol class="xi">${m.xi.p.map(([n, t], i) => `<li><button type="button" data-xi="${i}"><span class="xr">${esc(famLab(m)[i] || '')}</span><b>${esc(n)}</b><span class="xt">${esc(t)}</span></button></li>`).join('')}</ol><p class="small">Tap a player to ring him on the pitch above. Names stay off the pitch itself: the drawings show roles, not people.</p></section>` : ''}
       <section><h2>The idea</h2><p>${esc(m.idea)}</p><p><b>In transition.</b> ${esc(m.trans)}</p>${m.setp ? `<p><b>Set pieces.</b> ${esc(m.setp)}</p>` : ''}</section>
       <section><h2>Signature roles</h2><ul class="list">${m.roles.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ul></section>
       ${views ? `<section class="wide"><h2>What analysts say</h2><ul class="list views">${views}</ul></section>` : ''}
