@@ -68,7 +68,7 @@ const RDEF = {
   '4231': [null, 'over', 'stay', 'stay', 'hold', 'anchor', 'dlp', 'ten', 'if', 'run', 'wing'],
   '3421': [null, 'stay', 'stay', 'stay', 'att', 'anchor', 'dlp', 'att', 'ten', 'run', 'ss'],
   '442': [null, 'over', 'stay', 'stay', 'hold', 'if', 'b2b', 'hold', 'wing', 'tm', 'run'],
-  '352': [null, 'stay', 'stay', 'stay', 'att', 'b2b', 'anchor', 'mez', 'att', 'tm', 'run']
+  '352': [null, 'stay', 'bpd', 'stay', 'att', 'b2b', 'dlp', 'mez', 'att', 'tm', 'run']
 };
 /* the roles a player can take: a half-back only behind a back four, and only one */
 export function roleOpts(T, i) {
@@ -216,25 +216,32 @@ export function buildShape(T) {
 export function attackShape(T) {
   const c = T.c.attack, t = Array(11), sl = S(T), fs = { left: -1, centre: 0, right: 1 }[c.focus];
   t[0] = { x: 30, y: 34 };
-  const back = sl.filter(s => (s.t === 'cb' && true) || (s.t === 'wcb' && T.r[s.i] === 'stay') || (s.t === 'dm' && T.r[s.i] === 'half') || (s.t === 'fb' && T.r[s.i] === 'hold')).sort((a, b) => (a.t === 'dm' ? 34 : a.y) - (b.t === 'dm' ? 34 : b.y));
+  const back = sl.filter(s => s.t === 'cb' || (s.t === 'wcb' && T.r[s.i] === 'stay') || (s.t === 'dm' && T.r[s.i] === 'half') || (s.t === 'fb' && T.r[s.i] === 'hold')).sort((a, b) => (a.t === 'dm' ? 34 : a.y) - (b.t === 'dm' ? 34 : b.y));
   const ys = spread(back.length, { 1: 0, 2: 24, 3: 34, 4: 44, 5: 50 }[back.length]);
   back.forEach((s, k) => { t[s.i] = { x: (T.r[s.i] === 'bpd' ? 53 : 46) + (s.t === 'fb' ? 2 : 0), y: ys[k] }; });
   const dms = sl.filter(s => s.t === 'dm' && !t[s.i]);
+  /* who else is on this side decides the lane: one player holds the touchline, one the half-space */
+  const on = (side, ...rs) => sl.some(x => x.i && x.s === side && rs.includes(T.r[x.i]));
+  const two = sl.filter(x => x.t === 'st').length === 2;
   for (const s of sl) {
     if (!s.i || t[s.i]) continue;
     const r = T.r[s.i], y = v => sideY(s.s, v);
-    if (s.t === 'wcb') t[s.i] = { x: 72, y: y(10) };
-    else if (s.t === 'fb') t[s.i] = r === 'over' ? { x: 86, y: y(3) } : { x: 57, y: y(24) };
-    else if (s.t === 'wb') t[s.i] = r === 'att' ? { x: 86, y: y(3) } : { x: 68, y: y(8) };
+    if (s.t === 'wcb') t[s.i] = { x: 72, y: y(11) };
+    /* an overlapping full-back waits behind a winger who holds the touchline, and overlaps him when he has the ball */
+    else if (s.t === 'fb') t[s.i] = r === 'over' ? (on(s.s, 'wing') ? { x: 76, y: y(5) } : { x: 84, y: y(3) }) : { x: 58, y: y(23) };
+    else if (s.t === 'wb') t[s.i] = r === 'att' ? { x: 85, y: y(3) } : { x: 68, y: y(7) };
     else if (s.t === 'dm') t[s.i] = { x: r === 'dlp' ? 61 : 57, y: dms.length === 1 ? 34 : (s.s < 0 ? 27 : 41) };
-    else if (s.t === 'cm') t[s.i] = r === 'hold' ? { x: 64, y: y(26) } : r === 'b2b' ? { x: 79, y: y(24) } : { x: 80, y: y(17) };
-    else if (s.t === 'am') t[s.i] = r === 'ten' ? { x: 80, y: s.s ? y(25) : 34 } : { x: 89, y: s.s ? y(28) : 34 };
-    else if (s.t === 'w') t[s.i] = r === 'wing' ? { x: 89, y: y(3) } : { x: 86, y: y(19) };
-    else if (s.t === 'st') t[s.i] = { x: r === 'run' ? 97 : r === 'tm' ? 90 : 79, y: s.s ? y(r === 'run' ? 25 : 32) : r === 'run' ? 31 : 34 };
+    /* a mezzala takes the channel the inside forward leaves; beside a winger he plays in the half-space */
+    else if (s.t === 'cm') t[s.i] = r === 'hold' ? { x: 64, y: y(26) } : r === 'b2b' ? { x: 74, y: y(25) } : on(s.s, 'if') && !on(s.s, 'over', 'att') ? { x: 78, y: y(9) } : { x: 79, y: y(14) };
+    else if (s.t === 'am') t[s.i] = r === 'ten' ? { x: 76, y: s.s ? y(23) : 34 } : { x: 84, y: s.s ? y(27) : 30 };
+    else if (s.t === 'w') t[s.i] = r === 'wing' ? { x: 86, y: y(4) } : { x: 85, y: y(19) };
+    else if (s.t === 'st') t[s.i] = r === 'f9' ? { x: 76, y: s.s ? y(30) : 34 } : { x: r === 'run' ? 88 : 87, y: s.s ? y(two ? (r === 'run' ? 28 : 31) : 31) : r === 'run' ? 32 : 35 };
   }
-  /* the team leans towards the side it attacks: players on that side push higher, everyone slides across */
+  /* the team leans towards the side it attacks: players on that side push higher, everyone slides across, but nobody
+     is pushed off the pitch, and nobody stands beyond the edge of their box while the ball is in midfield (offside
+     against a deep block) */
   if (fs) t.forEach((p, i) => { if (!i) return; const near = (p.y - 34) * fs > 0; t[i] = { x: p.x + (near && p.x > 60 ? 3 : 0), y: p.y + fs * (near ? 3 : 7) }; });
-  const out = drag(relax(t.map(p => R(p.x, p.y))), T, 'attack');
+  const out = drag(relax(t.map((p, i) => i ? { x: Math.min(p.x, 88), y: clamp(p.y, 3, 65) } : p).map(p => R(p.x, p.y))), T, 'attack');
   const rest = new Set(out.map((p, i) => i && p.x < 66 ? i : -1).filter(i => i > 0));
   const order = ['dlp', 'anchor', 'hold', 'mez', 'b2b', 'inv'], holder = sl.filter(s => s.i).map(s => s.i).sort((a, b) => order.indexOf(T.r[a]) + (order.indexOf(T.r[a]) < 0 ? 99 : 0) - order.indexOf(T.r[b]) - (order.indexOf(T.r[b]) < 0 ? 99 : 0))[0];
   return { t: out, rest, holder };
@@ -244,7 +251,10 @@ export function attackShape(T) {
 function lines(T, nFront, press) {
   const sl = S(T), back = sl.filter(s => ['fb', 'wb', 'cb', 'wcb'].includes(s.t)).map(s => s.i), used = new Set([0, ...back]);
   const pri = press ? { st: 0, w: 1, am: 2, cm: 3, dm: 4 } : { st: 0, am: 1, cm: 2, w: 3, dm: 4 };
-  const rest = sl.filter(s => !used.has(s.i)).sort((a, b) => pri[a.t] - pri[b.t] || a.y - b.y).map(s => s.i);
+  /* within a position, the more attacking role steps up: a shadow striker before a number 10, a box-to-box runner
+     before a mezzala before a holding midfielder */
+  const RK = { ss: 0, ten: 1, run: 0, tm: 0, f9: 1, if: 0, wing: 1, b2b: 0, mez: 1, hold: 2 }, rk = s => RK[T.r[s.i]] ?? 0;
+  const rest = sl.filter(s => !used.has(s.i)).sort((a, b) => pri[a.t] - pri[b.t] || rk(a) - rk(b) || a.y - b.y).map(s => s.i);
   const byY = a => a.sort((i, j) => sl[i].y - sl[j].y);
   return [byY(back), byY(rest.slice(nFront)), byY(rest.slice(0, nFront))];
 }
@@ -267,7 +277,10 @@ export function pressShape(T) {
   const off = { high: 0, mid: -14, low: -34 }[c.height];
   const t = Array(11); t[0] = { x: c.height === 'high' ? 26 : 14, y: 34 };
   spread(b.length, b.length === 5 ? 54 : 46).forEach((y, k) => { t[b[k]] = { x: 58 + off, y }; });
-  spread(m.length, m.length >= 4 ? 46 : 30).forEach((y, k) => { t[m[k]] = { x: 72 + off, y }; });
+  /* with two up front, midfielders jump to make the press: in a 4-4-2 the wide midfielders go onto their full-backs (four
+     pressers), in a 3-5-2 the more attacking of the two outside midfielders steps up beside the strikers (three) */
+  const jump = nFront !== 2 ? [] : m.length >= 4 ? [m[0], m[m.length - 1]] : m.length === 3 ? [[m[0], m[2]].sort((a, z) => (['b2b', 'mez'].includes(T.r[z]) ? 1 : 0) - (['b2b', 'mez'].includes(T.r[a]) ? 1 : 0))[0]] : [];
+  spread(m.length, m.length >= 4 ? 46 : 30).forEach((y, k) => { const j = jump.includes(m[k]); t[m[k]] = { x: 72 + off + (j ? 8 : 0), y: j && m.length === 3 ? 34 + (y - 34) * 1.4 : y }; });
   spread(f.length, f.length === 3 ? 36 : 16).forEach((y, k) => { t[f[k]] = { x: 86 + off, y }; });
   return drag(t.map(p => R(p.x, p.y)), T, 'press');
 }
@@ -280,17 +293,38 @@ const nm = (T, i) => {
 const mvs = o => Object.entries(o).map(([i, p]) => `${i}:${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 /* a move that sends a player onto a team-mate's spot nudges the team-mate aside */
 const clear = (t, o) => { const out = { ...o }; for (const [i, p] of Object.entries(o)) t.forEach((q, j) => { if (!j || out[j] || +i === j) return; const d = dist(p, q); if (d < 4.5) out[j] = R(q.x - 2, q.y + (q.y >= p.y ? 1 : -1) * (5 - d)); }); return out; };
-const find = (T, ...rs) => { for (const r of rs) { const s = S(T).find(x => x.i && (T.r[x.i] === r || x.t === r)); if (s) return s.i; } return null; };
+/* the first player with one of these roles (or position types). "hold" is both a full-back and a midfield role: here it
+   means the holding midfielder, never a full-back, so a pass "into midfield" is never played to a defender */
+const find = (T, ...rs) => { for (const r of rs) { const s = S(T).find(x => x.i && (T.r[x.i] === r || x.t === r) && !(r === 'hold' && x.t === 'fb')); if (s) return s.i; } return null; };
 const findSide = (T, side, ...rs) => { for (const r of rs) { const s = S(T).find(x => x.i && x.s === side && (T.r[x.i] === r)); if (s) return s.i; } return null; };
 const WIDE = ['wing', 'over', 'att', 'ocb'], LATE = ['b2b', 'ss', 'mez', 'ten'], RUN = ['run', 'if', 'ss', 'b2b'], CREATE = ['ten', 'dlp', 'mez', 'f9', 'bpd'];
 
 /* ---------- moves ---------- */
+/* applied to every frame of your moves once the opponent has moved:
+   - offside: off the ball, nobody waits beyond their second-last defender (keeper included) while the ball is behind
+     him, so every pass is played to a player who was onside when it left the passer's foot. Runs in behind are timed
+     to start level with the line. The last frame is after the final ball, so runners may be past the line there.
+   - spacing: team-mates never stand within 3.5 m of each other (the player on the ball and the keeper stay put) */
+function tidy(mine, def, b, last) {
+  const hold = mine.map((p, i) => [i, dist(p, b)]).filter(([i, d]) => i && d < 2.5).sort((x, z) => x[1] - z[1])[0]?.[0] ?? -1;
+  if (!last && def) {
+    const line = def.map(p => p.x).sort((x, z) => z - x)[1], lim = Math.max(line - 0.6, b.x);
+    mine.forEach((p, i) => { if (i && i !== hold && p.x > lim) mine[i] = { x: lim, y: p.y }; });
+  }
+  for (let it = 0; it < 8; it++) for (let i = 1; i < 11; i++) for (let j = i + 1; j < 11; j++) {
+    const a = mine[i], z = mine[j], d = dist(a, z); if (d >= 3.5) continue;
+    const ux = d > 0.01 ? (z.x - a.x) / d : 0, uy = d > 0.01 ? (z.y - a.y) / d : (z.y < 34 ? -1 : 1), m = 3.5 - d;
+    const wi = i === hold ? 0 : j === hold ? 1 : 0.5, wj = 1 - wi;
+    mine[i] = R(a.x - ux * m * wi, a.y - uy * m * wi); mine[j] = R(z.x + ux * m * wj, z.y + uy * m * wj);
+  }
+}
+
 /* your build-up, from the goal kick to the pass that breaks their press */
 export function buildSeq(T) {
   const c = T.c.build, { t, pre } = buildShape(T), base = t.map((p, i) => pre[i] || p), sl = S(T);
   const back = backOnBall(T), cb = back.find(s => s.t !== 'fb')?.i ?? back[0].i, steps = [];
   const moved = Object.fromEntries(Object.keys(pre).map(i => [i, t[i]]));
-  const how = [find(T, 'half') && 'the half-back drops between the centre-backs', find(T, 'hold') && sl.some(s => s.t === 'fb' && T.r[s.i] === 'hold') && 'the holding full-back tucks in', find(T, 'inv') && 'the inverted full-back steps inside', (find(T, 'over') || find(T, 'att')) && 'the wide players push on'].filter(Boolean).join(', ');
+  const how = [find(T, 'half') && 'the half-back drops between the centre-backs', sl.some(s => s.t === 'fb' && T.r[s.i] === 'hold') && 'the holding full-back tucks in', find(T, 'inv') && 'the inverted full-back steps inside', (find(T, 'over') || find(T, 'att')) && 'the wide players push on'].filter(Boolean).join(', ');
   steps.push({ b: 0, beat: 'Goal kick', cap: `Goal kick. ${back.length} players and the keeper form the first line.` });
   steps.push({ b: cb, mv: mvs(moved), beat: how ? 'Into shape' : 'Keeper to centre-back', cap: `Keeper to the ${nm(T, cb)}${how ? ', while ' + how : ''}.` });
   const bpd = find(T, 'bpd');
@@ -320,7 +354,27 @@ export function buildSeq(T) {
       steps.push({ b: r, mv: mvs({ [sup]: R(t[sup].x + 14, 40) }), beat: 'Chase', cap: `He chases it while the ${nm(T, sup)} sprints up in support.` });
     }
   }
-  return { side: 'att', opp: STOCK.D_HIGH, base: fmt(base), steps, mine: true };
+  return { side: 'att', opp: STOCK.D_HIGH, base: fmt(base), steps, mine: true, fix: tidy };
+}
+
+/* where runners attack the box when the ball is wide on one side (Y turns a y on that side): near post, far post,
+   penalty spot, the cut-back zone, the edge of the box and the back post. Each role has its own order of preference,
+   so a striker attacks the near post, a far-side winger the back post and a late midfielder the cut-back zone, and
+   nobody arrives on a team-mate's spot */
+const ZONE = Y => ({ near: [97, Y(29)], far: [96, Y(41)], spot: [93, 34], back: [90, Y(31)], edge: [85, Y(37)], post: [94, Y(48)] });
+const ZPREF = { run: ['near', 'spot', 'far'], tm: ['spot', 'far', 'near'], if: ['near', 'far', 'spot'], ss: ['spot', 'back', 'near'], wing: ['far', 'post'], att: ['post', 'far'], over: ['post', 'far'], ocb: ['post', 'edge'], b2b: ['back', 'edge', 'spot'], mez: ['edge', 'back'], ten: ['edge', 'back', 'spot'], f9: ['back', 'edge', 'spot'] };
+const ZORD = ['run', 'tm', 'if', 'ss', 'wing', 'att', 'over', 'ocb', 'b2b', 'mez', 'ten', 'f9'];
+function boxRuns(T, ids, side, fixed = {}) {
+  const Y = v => sideY(side, v), Z = ZONE(Y), used = new Set(Object.values(fixed)), out = {};
+  /* an inside forward on the far side attacks the back post; a wide player on the ball side who has cut inside (the
+     overlap) arrives at the penalty spot instead of crossing the whole box */
+  const sl = S(T), pref = i => { const r = T.r[i], p = ZPREF[r] || ['edge']; return r === 'if' && sl[i].s === -side ? ['far', 'post', 'spot'] : WIDE.includes(r) && sl[i].s === side ? ['spot', 'back', 'edge'] : p; };
+  ids.filter(i => !(i in fixed)).sort((a, b) => ZORD.indexOf(T.r[a]) - ZORD.indexOf(T.r[b])).forEach(i => {
+    const z = pref(i).find(k => !used.has(k)) ?? Object.keys(Z).find(k => !used.has(k));
+    if (z) { used.add(z); out[i] = R(...Z[z]); } else out[i] = R(84, Y(28));
+  });
+  for (const [i, z] of Object.entries(fixed)) out[i] = R(...Z[z]);
+  return out;
 }
 
 /* your attack, from midfield in their half to the final ball: the side, the tempo and the final ball follow the
@@ -328,7 +382,7 @@ export function buildSeq(T) {
 export function attackSeq(T) {
   const c = T.c.attack, { t, rest, holder } = attackShape(T), sl = S(T), steps = [];
   const fs = { left: -1, centre: 0, right: 1 }[c.focus];
-  const wideOn = s => sl.filter(x => x.s === s && WIDE.includes(T.r[x.i])).map(x => x.i);
+  const wideOn = s => sl.filter(x => x.s === s && WIDE.includes(T.r[x.i])).map(x => x.i).sort((a, b) => t[b].x - t[a].x);
   const side = fs || (wideOn(1).length > wideOn(-1).length ? 1 : -1), Y = v => sideY(side, v);
   steps.push({ b: holder, beat: 'In their half', cap: `The ${nm(T, holder)} has the ball in their half.` });
   if (c.tempo === 'patient') {
@@ -336,40 +390,50 @@ export function attackSeq(T) {
     if (far) steps.push({ b: far, beat: 'Patient', cap: `Patient: the ball goes across to the far side to drag their block over.` });
     steps.push({ b: holder, beat: 'Back to the middle', cap: `Back through the middle while the gaps open on the ${fs ? (side < 0 ? 'left' : 'right') : 'inside'}.` });
   }
-  const arrive = sl.filter(s => s.i && !rest.has(s.i) && (['run', 'tm', 'if', 'ss', 'b2b'].includes(T.r[s.i]) || (['mez', 'ten'].includes(T.r[s.i])))).map(s => s.i);
-  const spots = side < 0 ? [[97, 27], [96, 41], [93, 34], [88, 37], [98, 33]] : [[97, 41], [96, 27], [93, 34], [88, 31], [98, 35]];
-  const runs = {}; arrive.forEach((i, k) => { runs[i] = R(...spots[k % spots.length]); });
-  const wide = wideOn(side)[0], creator = find(T, 'ten', 'mez', 'dlp', 'f9') ?? holder;
+  /* who attacks the box: the forwards and late runners up the pitch, and for a ball from wide, the wide players on the
+     far side too */
+  const wides = wideOn(side), wide = wides[0], second = wides[1];
+  const arrive = sl.filter(s => s.i && !rest.has(s.i) && (['run', 'tm', 'if', 'ss', 'b2b', 'mez', 'ten'].includes(T.r[s.i]) || (c.final !== 'through' && s.s === -side && WIDE.includes(T.r[s.i])))).map(s => s.i);
+  const creator = find(T, 'ten', 'mez', 'dlp', 'f9') ?? holder;
   if (c.final === 'through') {
     const runner = arrive.find(i => RUN.includes(T.r[i])) ?? arrive[0] ?? sl[9].i, passer = creator === runner ? holder : creator;
     if (!fs) steps.push({ b: passer, mv: mvs(clear(t, { [passer]: R(80, 34) })), beat: 'Between the lines', cap: `Into the ${nm(T, passer)} between their lines.` });
     else steps.push({ b: passer, mv: mvs(clear(t, { [passer]: R(78, Y(22)) })), beat: 'Into the half-space', cap: `Into the ${nm(T, passer)} in the gap on the ${side < 0 ? 'left' : 'right'}.` });
-    const rr = { ...runs }; delete rr[passer]; delete rr[runner]; Object.keys(rr).forEach((i, k) => { rr[i] = R(...spots[(k + 1) % spots.length]); });
-    steps.push({ b: runner, mv: mvs({ ...rr, [runner]: R(97, Y(fs ? 24 : 31)) }), beat: 'Through ball', cap: `A through ball for the ${nm(T, runner)}, running behind the back line${arrive.length > 1 ? `, with ${arrive.length - 1} more arriving` : ''}.` });
+    const others = boxRuns(T, arrive.filter(i => i !== passer && i !== runner), side, {});
+    steps.push({ b: runner, mv: mvs({ ...others, [runner]: R(97, Y(fs ? 25 : 32)) }), beat: 'Through ball', cap: `A through ball for the ${nm(T, runner)}, timed so he is level with their last defender when it is played${Object.keys(others).length ? `, with ${Object.keys(others).length} more arriving` : ''}.` });
   } else if (wide) {
     steps.push({ b: wide, mv: mvs({ [wide]: R(Math.max(t[wide].x, 86), Y(4)) }), beat: 'Out wide', cap: `Out to the ${nm(T, wide)} on the touchline.` });
+    /* a full-back or wing-back behind a winger overlaps him: the winger cuts inside and the ball goes round the outside */
+    let cr = wide;
+    if (second != null && ['over', 'att'].includes(T.r[second])) {
+      steps.push({ b: second, mv: mvs({ [second]: R(95, Y(4)), [wide]: R(88, Y(17)) }), beat: 'Overlap', cap: `The ${nm(T, second)} overlaps on the outside while the ${nm(T, wide)} cuts inside and draws their full-back.` });
+      cr = second; arrive.push(wide);
+    }
+    const box = arrive.filter(i => i !== cr);
     if (c.final === 'cutback') {
-      const late = arrive.find(i => LATE.includes(T.r[i])) ?? arrive[0] ?? sl[9].i;
-      steps.push({ b: [100, Y(14)], mv: mvs({ ...runs, [late]: R(91, 34), [wide]: R(100, Y(13)) }), beat: 'To the byline', cap: `The ${nm(T, wide)} gets to the byline while ${arrive.length} players attack the box.` });
-      steps.push({ b: late, beat: 'Cut-back', cap: `Pulled back to the ${nm(T, late)}, arriving at the penalty spot.` });
+      const late = box.find(i => LATE.includes(T.r[i])) ?? box[0] ?? sl[9].i;
+      const runs = boxRuns(T, box, side, { [late]: 'back' });
+      steps.push({ b: [100, Y(14)], mv: mvs({ ...runs, [cr]: R(100, Y(13)) }), beat: 'To the byline', cap: `The ${nm(T, cr)} gets to the byline while ${box.length} ${box.length === 1 ? 'player attacks' : 'players attack'} the box and pin their defenders on the goal line.` });
+      steps.push({ b: late, beat: 'Cut-back', cap: `Pulled back to the ${nm(T, late)}, arriving late between the penalty spot and the six-yard box.` });
     } else {
-      const tgt = arrive.find(i => T.r[i] === 'tm') ?? arrive[0] ?? sl[9].i;
-      steps.push({ b: tgt, mv: mvs({ ...runs, [wide]: R(t[wide].x, Y(5)) }), beat: 'Cross', cap: `Crossed into the box, where ${arrive.length} ${arrive.length === 1 ? 'player is' : 'players are'} arriving${T.r[tgt] === 'tm' ? ' and the target man attacks it' : ''}.` });
+      const runs = boxRuns(T, box, side), tgt = box.find(i => T.r[i] === 'tm') ?? box.find(i => ['run', 'if', 'ss'].includes(T.r[i])) ?? box[0] ?? sl[9].i;
+      steps.push({ b: tgt, mv: mvs({ ...runs, [cr]: R(Math.max(t[cr].x, 90), Y(5)) }), beat: 'Cross', cap: `Crossed into the box, where ${box.length} ${box.length === 1 ? 'player is' : 'players are'} arriving${box.length >= 3 ? ' at the near post, the far post and the penalty spot' : ''}${T.r[tgt] === 'tm' ? ', and the target man attacks it' : ''}.` });
     }
   } else {
     /* nobody holds the width on this side: an inside player has to carry it out there, which is slower */
     const out = arrive.find(i => ['if', 'mez', 'b2b'].includes(T.r[i])) ?? creator;
+    const box = arrive.filter(i => i !== out);
     steps.push({ b: out, mv: mvs({ [out]: R(84, Y(10)) }), beat: 'No width', cap: `Nobody is wide on this side, so the ${nm(T, out)} drifts out to take the ball.` });
     if (c.final === 'cutback') {
-      const late = arrive.find(i => i !== out) ?? sl[9].i;
-      steps.push({ b: [99, Y(15)], mv: mvs({ ...runs, [late]: R(91, 34), [out]: R(99, Y(15)) }), beat: 'To the byline', cap: `He works his way to the byline while ${arrive.length - 1} players attack the box.` });
-      steps.push({ b: late, beat: 'Cut-back', cap: `Pulled back to the ${nm(T, late)} at the penalty spot.` });
+      const late = box.find(i => LATE.includes(T.r[i])) ?? box[0] ?? sl[9].i;
+      steps.push({ b: [99, Y(15)], mv: mvs({ ...boxRuns(T, box, side, { [late]: 'back' }), [out]: R(99, Y(15)) }), beat: 'To the byline', cap: `He works his way to the byline while ${box.length} ${box.length === 1 ? 'player attacks' : 'players attack'} the box.` });
+      steps.push({ b: late, beat: 'Cut-back', cap: `Pulled back to the ${nm(T, late)} arriving in the cut-back zone.` });
     } else {
-      const tgt = arrive.find(i => i !== out && T.r[i] === 'tm') ?? arrive.find(i => i !== out) ?? sl[9].i;
-      steps.push({ b: tgt, mv: mvs(Object.fromEntries(Object.entries(runs).filter(([i]) => +i !== out))), beat: 'Early cross', cap: `An early cross from the half-space towards ${arrive.length - 1} ${arrive.length - 1 === 1 ? 'runner' : 'runners'}.` });
+      const tgt = box.find(i => T.r[i] === 'tm') ?? box[0] ?? sl[9].i;
+      steps.push({ b: tgt, mv: mvs(boxRuns(T, box, side)), beat: 'Early cross', cap: `An early cross from the half-space towards ${box.length} ${box.length === 1 ? 'runner' : 'runners'}.` });
     }
   }
-  return { side: 'att', opp: STOCK.D_LOW, base: fmt(t), steps, rest: [...rest], mine: true };
+  return { side: 'att', opp: STOCK.D_LOW, base: fmt(t), steps, rest: [...rest], mine: true, fix: tidy };
 }
 
 /* transitions: what happens in the seconds after you lose the ball at the end of an attack, and after you win it */
@@ -384,7 +448,7 @@ export function loseSeq(T) {
     steps.push({ b: [86, 32], mv: mvs(Object.fromEntries([...Array(11).keys()].filter(i => i).map(i => [i, R(Math.min(t[i].x, blk[i].x + 22), blk[i].y)]))), beat: 'Regroup', cap: 'Everyone sprints back behind the ball.' });
     steps.push({ b: [70, 34], mv: mvs(Object.fromEntries([...Array(11).keys()].filter(i => i).map(i => [i, R(blk[i].x + 10, blk[i].y)]))), beat: 'In shape', cap: 'Back in the block before they reach halfway.' });
   }
-  return { side: 'att', opp: STOCK.D_LOW, base: fmt(t), steps, mine: true };
+  return { side: 'att', opp: STOCK.D_LOW, base: fmt(t), steps, mine: true, fix: tidy };
 }
 export function winSeq(T) {
   const c = T.c.trans, t = blockShape(T), steps = [], sl = S(T);
@@ -399,7 +463,7 @@ export function winSeq(T) {
     steps.push({ b: cb, beat: 'Secure it', cap: `Back to the ${nm(T, cb)} to keep the ball.` });
     steps.push({ b: fb, mv: mvs({ [fb]: R(t[fb].x + 10, sideY(sl[fb].s, 6)) }), beat: 'Settle', cap: 'The team spreads out and attacks again from a settled shape.' });
   }
-  return { side: 'att', opp: STOCK.D_MID, base: fmt(t), steps, mine: true };
+  return { side: 'att', opp: STOCK.D_MID, base: fmt(t), steps, mine: true, fix: tidy };
 }
 
 /* ---------- defending behaviour, against the stock opponent here and against every manager in a match ----------
@@ -418,9 +482,11 @@ export function myPress(T) {
   const c = T.c.press, base = flip(pressShape(T)), ref = { x: 6, y: 34 };
   const zone = { high: 0, mid: 12, low: 999 }[c.height];
   let M = null, prev = null, on = false;
+  /* however high you press, the back line drops once the ball has got past the press and comes towards your goal */
+  const bi = lines(T, twoUp(T) ? 2 : 3, true)[0], safe = (d, b) => { const cur = 105 - avg(bi.map(i => d[i].x)), w = lineDepth(99, b, 0.5); return w >= cur ? d : d.map((p, i) => bi.includes(i) ? R(p.x + (cur - w), p.y) : p); };
   return (att, b) => {
     let d = shiftAll(base, ref, b, { x: 0.3, y: 0.4 }, true);
-    if (c.height === 'low') { prev = { ...b }; return holdLine(settle(d, b, 105, MID_STYLE), b, 105); }
+    if (c.height === 'low') { prev = { ...b }; return holdLine(safe(settle(d, b, 105, MID_STYLE), b), b, 105); }
     if (c.how === 'man') { if (!M) M = marks(d, att); d = d.map((p, i) => i && M[i] >= 0 && b.x >= zone ? { x: att[M[i]].x + 2.2, y: att[M[i]].y + (34 - att[M[i]].y) * 0.06 } : p); }
     const inZone = b.x >= zone, toFb = Math.abs(b.y - 34) > 19, back = prev && b.x < prev.x - 3;
     if (inZone && (c.trigger === 'always' || (c.trigger === 'fb' && toFb) || (c.trigger === 'back' && back))) on = true;
@@ -445,8 +511,17 @@ export function myPress(T) {
       const a1 = order[0], p = d[a1], L = dist(p, b);
       if (L > 7) d[a1] = R(b.x + 6, b.y + (34 - b.y) * 0.25);
     }
-    return holdLine(d, b, 105);
+    return holdLine(safe(d, b), b, 105);
   };
+}
+/* the height of a back line defending the goal at x = 105: never further from goal than its set height, and closer as
+   the ball comes nearer, so the ball never gets in behind it unopposed. A dropping line gives ground whenever the
+   passer has time; a line that steps up holds a few metres higher and squeezes on a back or square pass. The rest of
+   the team keeps its distance in front of the line, so the block moves as one. */
+function lineDepth(set, b, slope) { return Math.min(set, 5.5 + slope * Math.max(0, 105 - b.x - (Math.abs(b.y - 34) > 20 ? 4 : 0))); }
+function moveLine(d, backIdx, want) {
+  const cur = avg(backIdx.map(i => d[i].x)), dx = want - cur, inBack = new Set(backIdx);
+  return d.map((p, i) => !i ? p : inBack.has(i) ? R(p.x + dx, p.y) : R(Math.min(p.x + dx * 0.75, want - 5), p.y));
 }
 /* your block: slide and squeeze around the ball, follow men if man-marking, close the ball near your box, and the
    back line either drops off or steps up together */
@@ -454,22 +529,19 @@ export function myBlock(T) {
   const c = T.c.block, base = flip(blockShape(T)), ref = { x: 41, y: 34 };
   const s0 = settleStyle(avg(blockShape(T).slice(1).map(p => p.x)), false);
   const sty = { ...s0, lat: s0.lat + { narrow: 0.12, balanced: 0, wide: -0.08 }[c.compact] };
-  const backIdx = lines(T, 1)[0];
-  let M = null, prev = null, lineX = null;
+  const backIdx = lines(T, 1)[0], set = { deep: 17, mid: 27, high: 37 }[c.line];
+  let M = null, prev = null, depth = null;
   return (att, b) => {
     let d = shiftAll(base, ref, b, { x: 0.4, y: 0.5 }, true);
     if (c.mark === 'man') { if (!M) M = marks(d, att); d = d.map((p, i) => i && M[i] >= 0 ? { x: att[M[i]].x + 2.5, y: att[M[i]].y + (34 - att[M[i]].y) * 0.08 } : p); }
     else d = settle(d, b, 105, sty);
-    /* the back line: drop off retreats 5 m whenever the ball moves forward; step up holds its height and squeezes
-       when the ball goes backwards or wide, so runners left behind it are offside */
-    const fwd = prev && b.x > prev.x + 2, bwd = prev && b.x < prev.x - 2;
-    const cur = avg(backIdx.map(i => d[i].x));
-    let want = cur;
-    if (c.behave === 'drop') want = cur + (fwd ? 5 : 0);
-    else { want = lineX == null ? cur : Math.min(cur, lineX + (b.x > 82 ? 3 : 0)); if (bwd || (prev && Math.abs(b.y - 34) > 22)) want -= 4; }
-    want = Math.min(want, 99); lineX = want;
-    backIdx.forEach(i => { d[i] = R(d[i].x + (want - cur), d[i].y); });
-    prev = { ...b };
+    const fwd = prev && b.x > prev.x + 2, bwd = prev && (b.x < prev.x - 2 || Math.abs(b.y - prev.y) > 18 && b.x <= prev.x + 2);
+    let want = c.behave === 'drop' ? lineDepth(set, b, 0.45) + (fwd ? 3 : 0) : lineDepth(set, b, 0.55) + (bwd ? -4 : 0);
+    if (c.behave === 'stepup' && depth != null && !bwd) want = Math.max(want, Math.min(depth, lineDepth(set, b, 0.45)));
+    want = clamp(want, 6.4, set + 3); depth = want; prev = { ...b };
+    /* man-markers stay with their men, but the back line is never further up than the zone line */
+    if (c.mark === 'man') d = d.map((p, i) => backIdx.includes(i) ? R(Math.max(p.x, 105 - want - 4), p.y) : p);
+    else d = moveLine(d, backIdx, 105 - want);
     d = holdLine(d, b, 105);
     const order = d.map((p, i) => [i, dist(p, b)]).filter(([i]) => i).sort((a, z) => a[1] - z[1]);
     if (order[0][1] < 13) { const p = d[order[0][0]], L = dist(p, b); if (L > 2) d[order[0][0]] = R(b.x + (p.x - b.x) * 2 / L, b.y + (p.y - b.y) * 2 / L); }
@@ -572,12 +644,12 @@ export function managerTactics(m, SEQ) {
   const fin = (() => { for (let i = ab.length - 1; i > 0; i--) { const z = ab[i], a = ab[i - 1]; if (z.x > 88 && z.x < 102 && z.y > 13 && z.y < 55 && dist(a, z) > 6) return a.x > 95 && z.x < a.x - 2 && Math.abs(a.y - 34) > 8 ? 'cutback' : (a.y < 15 || a.y > 53) ? 'cross' : 'through'; } return 'through'; })();
   const beats = (v('attack').steps || []).map(x => (x.beat || '') + ' ' + (x.cap || '')).join(' ').toLowerCase(), fin2 = /cut-?back|byline|pull(s|ed)? (it |the ball )?back|low ball across/.test(m.ph.attack.t.toLowerCase() + ' ' + beats) ? 'cutback' : fin;
   const third = ab.filter(b => b.x > 66), fy = third.length ? avg(third.map(b => b.y)) : 34;
-  const pt = m.ph.press.t.toLowerCase();
+  const pt = m.ph.press.t.toLowerCase(), bt = m.ph.block.t.toLowerCase();   // the words for the block decide its height when they name it
   const c = {
     build: { height: cbx < 13 || /bait/.test(tx) ? 'bait' : cbx > 21 ? 'high' : 'normal', route: longBall ? 'long' : wideBuild ? 'wide' : 'middle' },
     attack: { focus: Math.abs(fy - 34) < 7 ? 'centre' : fy < 34 ? 'left' : 'right', final: fin2, tempo: /patient|circulat|control|possession|switch/.test(tx) && !/fast and vertical|vertical counters/.test(tx) ? 'patient' : ab.length >= 6 ? 'patient' : 'quick' },
     press: { height: /no high press|little high pressing|retreat|let opponents come|does not press/.test(pt) ? 'low' : /mid-height|mid-block|mid block|waits? (in a [^.]*|around halfway)|in midfield rather|not a constant high press/.test(pt) ? 'mid' : /very high|high press|high pressure|first pass|press(es)? the back line|all over the pitch|win it back high|the hunt/.test(pt) ? 'high' : prX > 66 ? 'high' : prX > 52 ? 'mid' : 'low', trigger: /back pass|backwards|bad touch|heavy touch/.test(pt) ? 'back' : /full-back|touchline|wide|cues/.test(pt) ? 'fb' : 'always', how: m.ph.press.man || /man-to-man|man-oriented|every player picks|man to man/.test(pt) ? 'man' : /(show|curv|push|force)[^.]{0,40}(wide|touchline|outside)/.test(pt) ? 'outside' : 'inside' },
-    block: { shape: fronts(bl) >= 2 ? 'two' : 'one', line: lineX < 21 ? 'deep' : lineX < 31 ? 'mid' : 'high', behave: /offside|step(s|ping)? up|squeez|push(es)? (right )?up/.test(tx) ? 'stepup' : 'drop', compact: area < 900 ? 'narrow' : area < 1350 ? 'balanced' : 'wide', mark: m.ph.block.man ? 'man' : 'zonal' },
+    block: { shape: fronts(bl) >= 2 ? 'two' : 'one', line: /mid-to-low|low block|deep block|(deep|low),? \d|deep,? narrow|narrow, deep/.test(bt) ? 'deep' : /mid-?\s?block|mid-high|medium height/.test(bt) ? 'mid' : /high line|high block|high and compact|still high|stays (very )?high|holds high|a high \d/.test(bt) ? 'high' : lineX < 21 ? 'deep' : lineX < 31 ? 'mid' : 'high', behave: /offside|step(s|ping)? up|squeez|push(es)? (right )?up/.test(tx) ? 'stepup' : 'drop', compact: area < 900 ? 'narrow' : area < 1350 ? 'balanced' : 'wide', mark: m.ph.block.man ? 'man' : 'zonal' },
     trans: { lose: /counter-press|counterpress|gegenpress|hunt|win it back|win it high|high intensity|press at once|press on the ball|immediate|lose it, win/.test((m.trans || '').toLowerCase()) ? 'counterpress' : 'regroup', win: /counter|fast|vertical|quick|direct|speed|break/.test((m.trans || '').toLowerCase()) ? 'counter' : 'keep' }
   };
   /* the greats are coherent: crosses and cut-backs go down the side that has the width, and a team with nobody wide
@@ -595,13 +667,13 @@ export function managerTactics(m, SEQ) {
    side's counter after the other's attack breaks down. Every rule is a counter: no choice is right against everyone.
    Each duel gives chances (in expected goals) to one side or the other, and the reasons behind them. */
 const W = {
-  over: { width: 1, pace: 0.5 }, inv: { mid: 1, rest: 1, rot: 1 }, hold: { back: 1, rest: 1 },
-  att: { width: 1, pace: 0.5 }, sup: { width: 0.5, rest: 0.5, mid: 0.5 },
+  over: { width: 1, pace: 0.5, arrive: 0.25 }, inv: { mid: 1, rest: 1, rot: 1 }, hold: { back: 1, rest: 1 },
+  att: { width: 1, pace: 0.5, arrive: 0.25 }, sup: { width: 0.5, rest: 0.5, mid: 0.5 },
   stay: { back: 1, rest: 1 }, bpd: { back: 1, mid: 0.5, rest: 0.5, rot: 0.5, create: 0.5 }, ocb: { back: 1, width: 0.5 },
   anchor: { mid: 1, rest: 1, screen: 1 }, dlp: { mid: 1, rest: 0.6, create: 1, rot: 0.5 }, half: { back: 1, rest: 1 },
   chold: { mid: 1, rest: 1, screen: 0.5 }, b2b: { mid: 1, arrive: 1, late: 1, pace: 0.5 }, mez: { mid: 0.5, arrive: 0.5, late: 0.5, rot: 1, create: 0.5 },
   ten: { mid: 0.5, create: 1, rot: 1, arrive: 0.5, late: 0.5 }, ss: { arrive: 1, late: 1, pace: 1 },
-  wing: { width: 1, pace: 1 }, if: { arrive: 1, pace: 1, rot: 0.5, out: 1 },
+  wing: { width: 1, pace: 1, arrive: 0.25 }, if: { arrive: 1, pace: 1, rot: 0.5, out: 1 },
   run: { arrive: 1, pace: 1, out: 1 }, tm: { arrive: 1, aerial: 1, out: 1 }, f9: { mid: 0.5, rot: 1, create: 0.5, arrive: 0.25 }
 };
 function profile(sl, r, c, shapes) {
@@ -619,11 +691,11 @@ function profile(sl, r, c, shapes) {
 export function myProfile(T) { return profile(S(T), T.r, T.c, { press: pressShape(T), block: blockShape(T) }); }
 export function theirProfile(m, SEQ) { const mt = managerTactics(m, SEQ); return profile(slots(m.fam), mt.r, mt.c, mt.shapes); }
 
-const DRAW = 0.16, FAMILIAR = 0.1, H = { high: 1, mid: 0.65, low: 0.15 }, POSS = { high: 1, mid: 1.07, low: 1.22 };
+const DRAW = 0.16, FAMILIAR = 0.11, H = { high: 1, mid: 0.65, low: 0.15 }, POSS = { high: 1, mid: 1.06, low: 1.15 };
 /* A builds up against B's press */
 function duelBuild(A, B, who) {
   const why = [], a = A.c.build, p = B.c.press, h = H[p.height];
-  if (p.height === 'low') return { a: 0.05, d: 0, s: 0.4, why: [[1, `${who.B} do not press, so ${who.a} build up without trouble.`]] };
+  if (p.height === 'low') return { a: 0.03, d: 0, s: 0.4, why: [[1, `${who.B} do not press, so ${who.a} build up without trouble.`]] };
   let s = -0.08;
   const pN = p.how === 'man' ? A.back : B.pressFront + (p.trigger === 'always' ? 1 : 0);
   const num = clamp((A.back - pN) * 0.2, -0.4, 0.4); s += num;
@@ -635,21 +707,24 @@ function duelBuild(A, B, who) {
     else if (p.how === 'inside') { const t = A.create >= 2 ? 0.05 : -0.25; s += t; why.push([0.25, t > 0 ? `${who.B} force the ball inside, but ${who.a} have enough creators in midfield to play through the trap.` : `${who.B} force the ball inside into their midfield trap, and ${who.a} do not have the extra creator to play through it.`]); }
   } else if (a.route === 'wide') {
     if (p.how === 'inside') { s += 0.18; why.push([0.18, `${who.B} force the ball inside, so ${who.ap} passes down the touchline go round the press.`]); }
-    else if (p.how === 'outside') { s -= 0.3; why.push([0.3, `${who.B} show the ball the touchline, exactly where ${who.a} want to go: the touchline is their extra defender.`]); }
+    else if (p.how === 'outside') { s -= 0.22; why.push([0.22, `${who.B} show the ball the touchline, exactly where ${who.a} want to go: the touchline is their extra defender.`]); }
     if (p.trigger === 'fb') { s -= 0.15; why.push([0.15, `${who.B} jump on the pass to the full-back, ${who.ap} first pass.`]); }
   } else {
     const t = -0.22 + 0.24 * Math.min(1, A.aerial) + 0.12 * Math.min(1, A.pace / 2) + (p.how === 'man' ? 0.15 : 0) - (p.height === 'mid' ? 0.14 : 0) + (B.blockBack >= 5 ? -0.06 : 0);
     s += t; why.push([Math.abs(t) + 0.1, t > 0 ? `${who.a} go long over the press${A.aerial ? ' to the target man' : ' for the runners'}${p.how === 'man' ? ', and man-marking leaves nobody spare to win the second ball' : ''}.` : `${who.a} go long, but without a target man or runners in behind the ball just comes back.`]);
   }
-  if (p.how === 'man') { const t = (A.rot >= 2.5 ? 0.22 : A.rot >= 1.5 ? 0.05 : -0.2) + 0.06 * Math.min(2, A.pace / 1.5); s += t; if (a.route !== 'long') why.push([Math.abs(t) + 0.05, t > 0 ? `${who.B} mark man for man, and ${who.ap} players who drop and drift drag the markers away.` : `${who.B} mark man for man and ${who.ap} players stay in their positions, so every pass has a man on it.`]); }
+  if (p.how === 'man') { const t = (A.rot >= 2.5 ? 0.18 : A.rot >= 1.5 ? 0 : -0.24) + 0.06 * Math.min(2, A.pace / 1.5); s += t; if (a.route !== 'long') why.push([Math.abs(t) + 0.05, t > 0 ? `${who.B} mark man for man, and ${who.ap} players who drop and drift drag the markers away.` : `${who.B} mark man for man and ${who.ap} players stay in their positions, so every pass has a man on it.`]); }
+  if (B.c.block.line === 'high' && a.route !== 'long') { s -= 0.07; why.push([0.07, `${who.Bp} high back line keeps the press compact, so there is little room between ${who.Bp} lines to play into.`]); }
+  if (B.c.block.line === 'high' && a.route === 'long') { s += 0.08; why.push([0.08, `${who.a} go long into the space behind ${who.Bp} high line.`]); }
   if (p.trigger === 'back' && a.route !== 'long') { s -= 0.12; why.push([0.12, `${who.B} jump on back passes, which ${who.ap} short build-up keeps making.`]); }
   if (p.trigger === 'back' && a.route === 'long') { s += 0.1; why.push([0.1, `${who.B} wait for a back pass that never comes: ${who.a} go long.`]); }
   if (p.trigger === 'always') { const t = A.back > pN - 1 ? 0.15 : -0.12; s += t; why.push([0.15, t > 0 ? `${who.B} press every pass, but with enough men at the back ${who.a} find the gaps it leaves.` : `${who.B} press every pass with an extra man and ${who.a} have nobody spare.`]); }
-  const k = { bait: a.route === 'long' ? 1.1 : p.height === 'high' ? (s > 0 ? 1.2 : 1.6) : (s > 0 ? 0.9 : 1.3), normal: 1, high: s > 0 ? 0.8 : 0.65 }[a.height];
+  const k = { bait: a.route === 'long' ? 0.9 : p.height === 'high' ? (s > 0 ? 1.2 : 1.6) : (s > 0 ? 0.9 : 1.3), normal: 1, high: s > 0 ? 0.8 : 0.65 }[a.height];
   if (a.height === 'bait' && a.route === 'long') why.push([0.15, `${who.a} invite the press and then kick it long, so the space the bait created is never used.`]);
   if (a.height === 'bait' && p.height === 'high' && s > 0) why.push([0.2, `${who.a} start deep and invite ${who.Bp} press, so beating it leaves space behind.`]);
   if (a.height === 'bait' && s < 0) why.push([0.2, `${who.a} start deep, so the balls ${who.B} win are close to goal.`]);
-  return { a: h * k * (0.05 + 0.42 * Math.max(0, s)), d: h * k * 0.38 * Math.max(0, -s), s, why };
+  if (p.height === 'high' && s > 0.1) why.push([0.12, `${who.a} play through ${who.Bp} high press and run at a defence with few players left behind the ball.`]);
+  return { a: h * k * (0.05 + 0.42 * Math.max(0, s)) + (p.height === 'high' && s > 0.1 ? 0.06 : 0), d: h * k * 0.38 * Math.max(0, -s), s, why };
 }
 /* A's settled attack against B's block */
 function duelAttack(A, B, who) {
@@ -668,14 +743,16 @@ function duelAttack(A, B, who) {
     add(B.blockBack >= 5 ? -0.08 : 0, B.blockBack >= 5 ? `${who.B} defend the box with five.` : '');
   } else {
     add(A.wFocus >= 1 ? 0.05 : -0.22, A.wFocus >= 1 ? '' : `${who.a} have nobody wide on that side to reach the byline for the cut-back.`);
-    add({ deep: 0.34, mid: 0, high: -0.1 }[b.line], b.line === 'deep' ? `${who.Bp} deep line leaves the penalty spot open for ${who.ap} cut-backs.` : b.line === 'high' ? `${who.Bp} high line keeps ${who.ao} away from the byline.` : '');
-    add(b.behave === 'drop' ? 0.12 : 0, `${who.B} drop off, giving ${who.ao} space in front of the box.`);
+    add({ deep: 0.22, mid: 0.02, high: -0.1 }[b.line], b.line === 'deep' ? `${who.Bp} deep line leaves the penalty spot open for ${who.ap} cut-backs.` : b.line === 'high' ? `${who.Bp} high line keeps ${who.ao} away from the byline.` : '');
+    add(b.behave === 'drop' ? 0.08 : 0, `${who.B} drop off, giving ${who.ao} space in front of the box.`);
+    add(B.blockBack >= 5 ? -0.1 : 0, `${who.Bp} five at the back leave a spare defender to cover the cut-back zone.`);
+    add(B.screen >= 1 && b.line !== 'high' ? -0.06 : 0, `${who.Bp} holding midfielder drops in to block the cut-back.`);
     add(b.compact === 'narrow' ? -0.2 : 0, `${who.Bp} narrow block has players standing on the penalty spot.`);
     add(0.05 * Math.min(2, A.late) - 0.05, A.late >= 1 ? `${who.ap} late runners arrive for the cut-back.` : `${who.a} have nobody arriving late for the cut-back.`);
   }
   /* the block itself: a deep block lets them camp in front of the box, a high one squeezes them; neither extreme of
      width is free */
-  add({ deep: 0.15, mid: -0.07, high: -0.06 }[b.line], b.line === 'mid' ? `${who.Bp} mid block keeps its lines close together.` : b.line === 'deep' ? `${who.B} sit deep, so ${who.a} camp around their box.` : b.line === 'high' ? `${who.Bp} high line squeezes the space ${who.a} have to play in.` : '');
+  add({ deep: 0.13, mid: -0.04, high: -0.06 }[b.line], b.line === 'mid' ? `${who.Bp} mid block keeps its lines close together.` : b.line === 'deep' ? `${who.B} sit deep, so ${who.a} camp around their box.` : b.line === 'high' ? `${who.Bp} high line squeezes the space ${who.a} have to play in.` : '');
   if (false) add(0, b.line === 'deep' ? `${who.B} sit deep, so ${who.a} camp around their box.` : b.line === 'high' ? `${who.Bp} high line squeezes the space ${who.a} have to play in.` : '');
   add({ narrow: 0.05, balanced: 0, wide: 0.08 }[b.compact], b.compact === 'wide' ? `${who.B} spread across the width, leaving gaps between their players.` : '');
   if (a.final === 'through' && b.compact === 'wide') add(0.08, `${who.ap} through balls go through the gaps in ${who.Bp} wide block.`);
@@ -694,12 +771,15 @@ function duelAttack(A, B, who) {
     add(b.shape === 'one' ? -0.1 : 0, `${who.Bp} extra midfielder clogs the middle.`);
   } else {
     add((A.c.attack.focus === 'left' ? A.wL : A.wR) >= 2 ? 0.06 : 0, `${who.a} overload one flank with two wide players.`);
-    add(b.compact === 'wide' ? -0.06 : 0, '');
+    add(b.compact === 'wide' ? -0.1 : 0, b.compact === 'wide' ? `${who.B} keep a player on each flank, so ${who.ap} overload meets a full-back and a winger.` : '');
   }
   if (a.tempo === 'patient') {
     add(b.compact === 'narrow' ? 0.2 : 0, `${who.ap} patient passing switches play and pulls ${who.Bp} narrow block apart.`);
     add(b.line === 'high' ? -0.1 : 0, `${who.ap} patience gives ${who.Bp} high line time to squeeze.`);
   } else add(b.line === 'deep' ? -0.12 : 0, `${who.a} rush forward into ${who.Bp} set, deep block.`);
+  add(B.c.press.height === 'low' ? -0.08 : 0, `${who.B} never leave their shape to press, so ${who.ap} attack always meets a set block.`);
+  if (a.final === 'through' && b.compact === 'narrow') add(-0.08, `${who.Bp} narrow block closes the lanes for through balls.`);
+  if (a.tempo === 'patient' && b.compact === 'wide') add(-0.08, `${who.B} cover the width, so ${who.ap} switches of play find a man waiting.`);
   if (b.mark === 'man') add(0.1 * Math.min(3, A.rot) - 0.15, A.rot >= 1.5 ? `${who.B} mark man to man, and ${who.ap} players who drop and drift pull their shape apart.` : `${who.B} mark man to man and ${who.ap} players stay where they are, so everyone is picked up.`);
   add(clamp(0.02 * (A.arrive - B.blockBack), -0.08, 0.04), A.arrive > B.blockBack ? `${who.a} get more players into the box than ${who.B} have in their back line.` : A.arrive < B.blockBack - 1.5 ? `${who.a} get too few players into the box against ${who.Bp} back line.` : '');
   return { a: clamp(0.32 + 0.5 * s, 0.05, 0.95), s, why };
@@ -707,9 +787,9 @@ function duelAttack(A, B, who) {
 /* after A's attack breaks down: A's counter-press and rest defence against B's counter */
 function duelTrans(A, B, who) {
   const why = [], lose = A.c.trans.lose, win = B.c.trans.win;
-  const cp = lose === 'counterpress' ? clamp(0.04 + 0.05 * A.arrive + (A.c.press.height === 'high' ? 0.05 : 0) + (win === 'counter' ? 0.05 : -0.1), 0, 0.42) : 0;
+  const cp = lose === 'counterpress' ? clamp(0.04 + 0.05 * A.arrive + (A.c.press.height === 'high' ? 0.05 : 0) + (A.c.block.line === 'high' ? 0.06 : 0) + (win === 'counter' ? 0.05 : -0.1), 0, 0.42) : 0;
   /* a failed counter-press has taken players out of the game; regrouping puts more behind the ball */
-  const R0 = A.rest + (lose === 'regroup' ? 1 : -0.7);
+  const R0 = A.rest + (lose === 'regroup' ? 1 : -0.7) + (A.c.press.height === 'low' ? 0.6 : 0);
   let d = 0, a = 0, keep = 0;
   if (win === 'counter') {
     const space = { high: 1.15, mid: 1, deep: 0.95 }[A.c.block.line] * { deep: 0.75, mid: 1, high: 1.1 }[B.c.block.line];

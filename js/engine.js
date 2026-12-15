@@ -248,6 +248,7 @@ export function simulate(seq, defend) {
       if (!Object.values(over).some(p => dist(p, b) < 5)) pressBall(def, b, att ? 105 : 0, seq.press || 18, over, (att ? MID_STYLE : (seq.comp || MID_STYLE)).up > 0.4);
     }
     separate(mine, def, b);
+    if (seq.fix) seq.fix(mine, def, b, si === seq.steps.length - 1);
     const team = att ? mine : def, opp = att ? def : mine;
     const arrows = [], mvT = MV(st.mv), mvO = defend ? {} : MV(st.om);
     if (prev) {
@@ -385,8 +386,9 @@ export function separate(T, O, b) {
   const all = [...T.map((p, i) => ({ p, k: 't' + i })), ...(O || []).map((p, i) => ({ p, k: 'o' + i }))];
   for (let it = 0; it < 3; it++) for (let a = 0; a < all.length; a++) for (let c = a + 1; c < all.length; c++) {
     const P1 = all[a].p, P2 = all[c].p, same = all[a].k[0] === all[c].k[0], min = same ? 3 : 1.6, d = dist(P1, P2);
-    if (d >= min || d < 1e-3) continue;
-    const near1 = dist(P1, b) < 1.6, near2 = dist(P2, b) < 1.6, push = (min - d) / 2, ux = (P2.x - P1.x) / d, uy = (P2.y - P1.y) / d;
+    if (d >= min) continue;
+    /* two players on exactly the same spot are split across the pitch, not left on top of each other */
+    const near1 = dist(P1, b) < 1.6, near2 = dist(P2, b) < 1.6, push = (min - d) / 2, ux = d < 1e-3 ? 0 : (P2.x - P1.x) / d, uy = d < 1e-3 ? (P2.y < 34 ? -1 : 1) : (P2.y - P1.y) / d;
     const w1 = near1 ? 0 : near2 ? 2 : 1, w2 = near2 ? 0 : near1 ? 2 : 1;
     P1.x -= ux * push * w1; P1.y -= uy * push * w1; P2.x += ux * push * w2; P2.y += uy * push * w2;
   }

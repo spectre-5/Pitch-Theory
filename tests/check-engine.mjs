@@ -126,5 +126,50 @@ for (const [k, rp] of RPS) {
     if (best >= 106) fails.push(`tactics ${TT.FORMS[f].name}: a tactic takes ${best} of 108 points (${TT.encode(T)})`);
   }
 }
+/* build your tactics, the football: across random teams (every formation, role and instruction), team-mates never
+   stand on top of each other, every pass goes to a player who was onside when it was played, "into midfield" never
+   means a defender, the back line is goal-side when their attack reaches your third, and no single option of any
+   instruction is right on average against the 36 managers */
+{
+  const TT = await import('../js/tactics.js');
+  TT.setFams(D.FAM); TT.setStock(D.OS);
+  let seed = 11; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rand() * a.length)];
+  const teams = [];
+  for (let n = 0; n < 1500; n++) {
+    const f = Math.floor(rand() * TT.FORMS.length), T = TT.newTactics(f);
+    for (const s of TT.slots(TT.FORMS[f].k).slice(1)) T.r[s.i] = pick(TT.roleOpts(T, s.i)).v;
+    for (const i of TT.INSTR) T.c[i.ph][i.id] = pick(i.o).v;
+    teams.push(T);
+  }
+  const DEF = ['fb', 'wb', 'cb', 'wcb'];
+  for (const T of teams) {
+    const code = TT.encode(T), sl = TT.slots(TT.FORMS[T.f].k);
+    for (const fn of [TT.buildSeq, TT.attackSeq, TT.loseSeq, TT.winSeq]) {
+      const seq = fn(T), L = simulate(seq);
+      L.forEach((s, k) => {
+        for (let i = 1; i < 11; i++) for (let j = i + 1; j < 11; j++) if (dist(s.team[i], s.team[j]) < 3) fails.push(`tactics ${code} ${fn.name} step ${k + 1}: two team-mates within 3 m`);
+        const st = seq.steps[k];
+        if (/undefined|null|NaN/.test(st.cap + st.beat)) fails.push(`tactics ${code} ${fn.name} step ${k + 1}: broken caption`);
+        if (/midfield/.test(st.cap) && /^Into the/.test(st.cap) && typeof st.b === 'number' && DEF.includes(sl[st.b].t) && T.r[st.b] !== 'inv') fails.push(`tactics ${code} ${fn.name}: "${st.cap}" goes to a defender`);
+        if (!k || typeof st.b !== 'number' || dist(L[k - 1].ball, s.ball) < 6) return;
+        const a = L[k - 1], line = a.opp.map(p => p.x).sort((x, z) => z - x)[1], r = a.team[st.b];
+        if (r.x > line + 0.5 && r.x > a.ball.x + 0.5) fails.push(`tactics ${code} ${fn.name} step ${k + 1}: the receiver was offside when the pass was played`);
+      });
+    }
+    if (T.c.block.mark === 'zonal') simulate(TT.stockAttack(), TT.myBlock(T)).forEach((s, k) => {
+      if (s.ball.x > 70 && s.ball.x < 90 && s.opp.slice(1).filter(p => p.x > s.ball.x).length < 4) fails.push(`tactics ${code} block step ${k + 1}: fewer than four defenders goal-side of the ball in your third`);
+    });
+  }
+  const PR = Object.fromEntries(D.M.map(m => [m.id, TT.theirProfile(m, D.SEQ)]));
+  const by = {};
+  for (const T of teams) {
+    const Y = TT.myProfile(T), p = D.M.reduce((a, m) => { const r = TT.judge(Y, PR[m.id]).r; return a + (r === 'w' ? 3 : r === 'd' ? 1 : 0); }, 0);
+    for (const i of TT.INSTR) { const k = i.ph + '.' + i.id, v = T.c[i.ph][i.id]; ((by[k] ||= {})[v] ||= []).push(p); }
+  }
+  for (const [k, o] of Object.entries(by)) {
+    const means = Object.entries(o).map(([v, a]) => [v, a.reduce((x, y) => x + y, 0) / a.length]).sort((x, z) => z[1] - x[1]);
+    if (means[0][1] - means[means.length - 1][1] > 8) fails.push(`tactics: ${k} = ${means[0][0]} averages ${means[0][1].toFixed(1)} points against ${means[means.length - 1][1].toFixed(1)} for ${means[means.length - 1][0]}: one option is nearly always right`);
+  }
+}
 if (fails.length) { console.error(fails.slice(0, 40).join('\n')); console.error(`${fails.length} problem(s)`); process.exit(1); }
 console.log('Engine checks passed.');
