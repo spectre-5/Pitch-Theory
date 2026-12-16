@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live space map (prototype) · Pitch Theory</title>
+<link rel="icon" href="../../favicon.svg">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(../../fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(../../fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(../../fonts/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders";font-weight:100 900;font-display:swap;src:url(../../fonts/big-shoulders-latin-var.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:600;font-display:swap;src:url(../../fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(../../fonts/kalam-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#edf2eb;--panel:#fbfcfa;--panel2:#e2e9df;--ink:#12201a;--soft:#33463a;--muted:#5a6b60;--line:#cbd6c8;--accent:#15623c;--accent-ink:#fff;--pen:#8ff0b4;--bad:#b8361f;
+  --display:"Big Shoulders","Arial Narrow",Impact,sans-serif;--body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a120e;--panel:#111c16;--panel2:#17251d;--ink:#e7efe9;--soft:#c2d0c6;--muted:#8fa396;--line:#223429;--accent:#5cc48b;--accent-ink:#07130c;--bad:#f07a62}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.eyebrow{font:600 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(34px,5vw,54px)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:8px 0 6px}
+.lede{color:var(--soft);max-width:62ch;margin:0 0 18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 12px}
+select,button{font:600 15px/1 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:40px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:84px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;border-radius:0;background:transparent;padding:9px 12px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+label.ck{display:inline-flex;gap:7px;align-items:center;font-weight:600;font-size:15px;cursor:pointer}
+label.ck input{accent-color:var(--accent);width:17px;height:17px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.screen{position:relative;background:#0d3a1f;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 30px -14px rgba(0,0,0,.45)}
+.screen canvas{display:block;width:100%;aspect-ratio:111/74}
+.cap{min-height:64px;padding:10px 2px 0}
+.cap b{display:block;font:700 22px/1.2 Kalam,cursive;color:#c62a1f}
+@media (prefers-color-scheme:dark){.cap b{color:#ff7a6f}}
+.cap p{margin:2px 0 0;color:var(--soft);font-size:16px}
+.step{font:600 13px/1 var(--mono);color:var(--muted);margin-left:auto}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:9px 0}
+.stat:last-of-type{border-bottom:0}
+.stat span{font-size:15px;color:var(--soft)}
+.stat b{font:800 28px/1 var(--display)}
+.stat b small{font:600 12px var(--mono);color:var(--muted);margin-left:2px}
+#spark{width:100%;height:54px;display:block;margin:6px 0 2px}
+.key{margin-top:12px;font-size:14px;color:var(--soft);line-height:1.45}
+.key i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:7px}
+.key div{margin:5px 0}
+.perf{margin-top:10px;font:600 12px var(--mono);color:var(--muted)}
+.how{max-width:70ch;color:var(--soft);font-size:16px;margin-top:26px}
+.how h2{font:800 26px/1 var(--display);text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+.loading{padding:40px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Prototype · not linked from the site</div>
+  <h1>Live space map</h1>
+  <p class="lede">Who owns each patch of grass, frame by frame, as a manager's move plays out. A patch belongs to whichever side can get there first, so a runner already at full speed claims the space in front of him before he arrives.</p>
+
+  <div class="bar">
+    <select id="mgr" aria-label="Manager"></select>
+    <select id="ph" aria-label="Phase"></select>
+    <button id="prev" type="button" aria-label="Previous step">◀</button>
+    <button id="play" class="go" type="button">Play</button>
+    <button id="next" type="button" aria-label="Next step">▶</button>
+    <label class="ck"><input id="slow" type="checkbox"> Slow-mo</label>
+    <span class="step" id="stepNo"></span>
+  </div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Map">
+      <button type="button" data-layer="reach" aria-pressed="true">First to the ball</button>
+      <button type="button" data-layer="voronoi" aria-pressed="false">Nearest player</button>
+      <button type="button" data-layer="pressure" aria-pressed="false">Pressure</button>
+      <button type="button" data-layer="off" aria-pressed="false">Off</button>
+    </div>
+    <label class="ck"><input id="lanes" type="checkbox" checked> Passing lanes</label>
+    <label class="ck"><input id="trails" type="checkbox" checked> Run trails</label>
+  </div>
+
+  <div class="wrap">
+    <div>
+      <div class="screen"><canvas id="cv" role="img" aria-label="Top-down pitch with the space map"></canvas></div>
+      <div class="cap"><b id="beat"></b><p id="capt"></p></div>
+    </div>
+    <aside>
+      <div class="eyebrow" id="who">Space owned</div>
+      <div class="stat"><span>Whole pitch</span><b id="sAll">–</b></div>
+      <div class="stat"><span>Ahead of the ball</span><b id="sAhead">–</b></div>
+      <div class="stat"><span>Final third</span><b id="sThird">–</b></div>
+      <canvas id="spark" aria-hidden="true"></canvas>
+      <div class="stat"><span>Open passing lanes</span><b id="sLanes">–</b></div>
+      <div class="stat"><span>Pressure on the ball</span><b id="sPress">–</b></div>
+      <div class="key" id="key"></div>
+      <div class="perf" id="perf"></div>
+    </aside>
+  </div>
+
+  <section class="how">
+    <h2>How the map works</h2>
+    <p>Every frame, each player's speed and direction are read from the last few frames. For every square metre of the pitch the map works out how long each player needs to get there: he keeps going the way he is running for half a second, then sprints straight to it at 7 m/s. The side that arrives first owns the square; when both arrive together it is shared, and the colour fades.</p>
+    <p><b>Nearest player</b> is the classic Voronoi diagram: every player gets the grass closer to him than to anyone else, ignoring which way he is running. <b>Pressure</b> shows how quickly the side without the ball can reach each spot. A <b>passing lane</b> is open when no defender can reach any point on the ball's path before the ball does (a 15 m/s ground pass), tight when one would be within a third of a second, and cut where a defender gets there first.</p>
+  </section>
+  <p class="loading" id="loading">Loading the managers…</p>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
