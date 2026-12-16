@@ -448,7 +448,9 @@ html.has-full .tabbar{display:none}
   box-shadow:0 0 0 7px #8e9d94,0 0 0 9px #4f5d55,0 18px 34px -8px rgba(0,0,0,.35)}
 .tb-ctl::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;border-radius:0 0 6px 6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='30' viewBox='0 0 160 30'%3E%3Cg transform='rotate(-3 40 14)'%3E%3Crect x='14' y='9' width='50' height='10' rx='5' fill='%23eef4ef'/%3E%3Crect x='14' y='9' width='50' height='4' rx='2' fill='%23fff' opacity='.55'/%3E%3C/g%3E%3Crect x='72' y='11' width='36' height='10' rx='5' fill='%238ff0b4'/%3E%3Crect x='72' y='11' width='36' height='4' rx='2' fill='%23fff' opacity='.35'/%3E%3Crect x='118' y='4' width='34' height='17' rx='2.5' fill='%2327362d'/%3E%3Crect x='118' y='4' width='34' height='6' rx='2.5' fill='%23b9c4bc'/%3E%3C/svg%3E") right 20px bottom 8px/160px 30px no-repeat,linear-gradient(to top,#8e9d94 0 12px,#4f5d55 12px 14px,transparent 14px);pointer-events:none}
 .tb-h{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
-.tsteps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+/* each phase tab is as wide as its name plus an equal share of what is left, so the long ones (Transitions) never run into their neighbours */
+.tsteps{list-style:none;padding:0;margin:0;display:flex;gap:6px;container-type:inline-size}
+.tsteps li{flex:1 1 auto;min-width:0}
 .tsteps button{position:relative;width:100%;display:grid;gap:3px;text-align:left;background:none;border:0;padding:13px 0 0;cursor:pointer;color:var(--muted);min-height:54px}
 .tsteps button::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--line-strong);filter:url(#roughl)}
 .tsteps button span{font:600 12px var(--mono);letter-spacing:.1em}
@@ -647,7 +649,8 @@ body{font-size:var(--fs-body);line-height:1.6;font-variant-numeric:lining-nums}
 .bug{font-size:clamp(12px,1.2vw,17px);letter-spacing:.04em}
 .tag{font-size:clamp(12px,1.15vw,16px)}
 .lower b{font-size:clamp(14px,2vw,26px);line-height:1.1}
-.tsteps button em{font-size:clamp(12px,3.2vw,15px);letter-spacing:.03em}
+/* sized to the row of tabs, not the window: on a desktop the builder's left column is narrow */
+.tsteps button em{font-size:clamp(11px,3.9cqi,15px);letter-spacing:.03em}
 /* calm headings: the condensed caps are kept for the page title, the big numbers and the nav-level headings. Everything below is Barlow in sentence case, the way a newspaper sets sub-heads */
 :is(.sec-title h2,.doors-h,.dt b,.hpz-t b,.card h3,.article h2,.phtext h2,.phtext h3,.dossier h2,.ymatch-h h3,.article .deep-h){font-family:var(--body);font-weight:800;text-transform:none;letter-spacing:-.01em;line-height:1.12}
 .sec-title h2,.doors-h{font-size:clamp(1.875rem,1.4rem + 1.6vw,2.75rem)}

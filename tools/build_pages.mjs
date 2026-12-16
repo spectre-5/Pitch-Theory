@@ -78,6 +78,22 @@ for (const k of KEYS) {
   urls.push(SITE + pathOf(k));
 }
 
+/* 404.html: the "Off the pitch" page, which Cloudflare serves for any address with no file (not_found_handling in
+   wrangler.jsonc). It is static text, so it is cut straight from the template; it has no canonical link and asks not
+   to be indexed. The app reads the address and keeps the same page. */
+{
+  let html = template
+    .replace(/<title>[^<]*<\/title>/, '<title>Page not found · Pitch Theory</title>')
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="There is no page at this address on Pitch Theory.">\n<meta name="robots" content="noindex">')
+    .replace(/<link rel="canonical" href="[^"]*">\n/, '')
+    .replace(/<meta property="og:url" content="[^"]*">\n/, '')
+    .replace('<main class="wrap" id="v-home">', '<main class="wrap" id="v-home" hidden>')
+    .replace('<main class="wrap" id="v-lost" hidden>', '<main class="wrap" id="v-lost">')
+    .replace('<html lang="en">', '<html lang="en" data-pre="lost">');
+  if (!html.includes('<main class="wrap" id="v-lost">') || html.includes('rel="canonical"')) throw new Error('404 page: template changed');
+  await writeFile(join(root, '404.html'), html);
+}
+
 /* link-preview images, 1200 × 630, in the dark theme */
 await pg.setViewportSize({ width: 1200, height: 630 });
 await open('managers');
