@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Live space map (prototype) · Pitch Theory</title>
+<meta name="claude:search" content="An interactive football tactics prototype: pick a manager and a phase, play the move, and watch a top-down pitch shade who controls each patch of grass frame by frame. Switch between a first-to-the-ball pitch control map, a Voronoi diagram, a pressure heatmap and passing lanes, with live percentages beside the pitch.">
 <link rel="icon" href="../../favicon.svg">
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(../../fonts/barlow-latin-400-normal.woff2) format("woff2")}
@@ -15,7 +16,8 @@
 @font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(../../fonts/kalam-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:light;--bg:#edf2eb;--panel:#fbfcfa;--panel2:#e2e9df;--ink:#12201a;--soft:#33463a;--muted:#5a6b60;--line:#cbd6c8;--accent:#15623c;--accent-ink:#fff;--pen:#8ff0b4;--bad:#b8361f;
   --display:"Big Shoulders","Arial Narrow",Impact,sans-serif;--body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a120e;--panel:#111c16;--panel2:#17251d;--ink:#e7efe9;--soft:#c2d0c6;--muted:#8fa396;--line:#223429;--accent:#5cc48b;--accent-ink:#07130c;--bad:#f07a62}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a120e;--panel:#111c16;--panel2:#17251d;--ink:#e7efe9;--soft:#c2d0c6;--muted:#8fa396;--line:#223429;--accent:#5cc48b;--accent-ink:#07130c;--bad:#f07a62}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a120e;--panel:#111c16;--panel2:#17251d;--ink:#e7efe9;--soft:#c2d0c6;--muted:#8fa396;--line:#223429;--accent:#5cc48b;--accent-ink:#07130c;--bad:#f07a62}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
 main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
@@ -38,7 +40,8 @@ label.ck input{accent-color:var(--accent);width:17px;height:17px}
 .screen canvas{display:block;width:100%;aspect-ratio:111/74}
 .cap{min-height:64px;padding:10px 2px 0}
 .cap b{display:block;font:700 22px/1.2 Kalam,cursive;color:#c62a1f}
-@media (prefers-color-scheme:dark){.cap b{color:#ff7a6f}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cap b{color:#ff7a6f}}
+:root[data-theme=dark] .cap b{color:#ff7a6f}
 .cap p{margin:2px 0 0;color:var(--soft);font-size:16px}
 .step{font:600 13px/1 var(--mono);color:var(--muted);margin-left:auto}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
