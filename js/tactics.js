@@ -724,7 +724,7 @@ function flawsOf(A) {
 export const critique = T => myProfile(T).flaws;
 
 export const DRAW = 0.05, FAMILIAR = 0.11, CONFUSION = 0.06;
-const H = { high: 1, mid: 0.65, low: 0.15 }, POSS = { high: 1, mid: 1.06, low: 1.15 };
+const H = { high: 1, mid: 0.65, low: 0.15 }, POSS = { high: 1, mid: 1.06, low: 1.2 };
 /* A builds up against B's press */
 function duelBuild(A, B, who) {
   const why = [], a = A.c.build, p = B.c.press, h = H[p.height];
@@ -736,8 +736,8 @@ function duelBuild(A, B, who) {
   if (Math.abs(num) >= 0.15) why.push([Math.abs(num), num > 0 ? `${who.a} have ${A.back % 1 ? Math.floor(A.back) + ' and a half' : A.back} players (counting the keeper) against ${who.Bp} ${pN} pressers, so there is always a free man.` : `${who.Bp} ${pN} pressers outnumber ${who.ap} ${A.back % 1 ? Math.floor(A.back) + ' and a half' : A.back} players at the back.`]);
   const md = clamp((A.mid - B.pressFront - 1) * 0.06, -0.15, 0.15) * lng; s += md;
   if (a.route === 'middle') {
-    s += 0.12;
-    if (p.how === 'outside') { s += 0.25; why.push([0.25, `${who.B} show the ball wide, but ${who.a} go through the middle, which they leave open.`]); }
+    s += 0.06;
+    if (p.how === 'outside') { s += 0.18; why.push([0.18, `${who.B} show the ball wide, but ${who.a} go through the middle, which they leave open.`]); }
     else if (p.how === 'inside') { const t = A.create >= 2 ? 0.05 : -0.25; s += t; why.push([0.25, t > 0 ? `${who.B} force the ball inside, but ${who.a} have enough creators in midfield to play through the trap.` : `${who.B} force the ball inside into their midfield trap, and ${who.a} do not have the extra creator to play through it.`]); }
   } else if (a.route === 'wide') {
     if (p.how === 'inside') { s += 0.18; why.push([0.18, `${who.B} force the ball inside, so ${who.ap} passes down the touchline go round the press.`]); }
@@ -772,7 +772,7 @@ function duelAttack(A, B, who) {
   } else if (a.final === 'cross') {
     add(-0.14 + 0.04 * Math.min(4, A.arrive) + 0.13 * Math.min(1, A.aerial), A.aerial ? `${who.a} cross for the target man with ${Math.round(A.arrive)} players arriving.` : `${who.a} cross with ${Math.round(A.arrive)} players arriving but no target man.`);
     add(A.wFocus >= 1 ? 0.05 : -0.2, A.wFocus >= 1 ? '' : `${who.a} have nobody wide on the side ${who.a} attack, so the crosses come from the half-space.`);
-    add({ narrow: 0.18, balanced: 0, wide: -0.1 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block gives ${who.ap} crossers all the time they want.` : b.compact === 'wide' ? `${who.B} cover the width, so the crossers are pressed.` : '');
+    add({ narrow: 0.12, balanced: 0, wide: -0.1 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block gives ${who.ap} crossers all the time they want.` : b.compact === 'wide' ? `${who.B} cover the width, so the crossers are pressed.` : '');
     add(b.line === 'deep' ? -0.1 : b.line === 'high' ? 0.08 : 0, b.line === 'deep' ? `${who.Bp} deep line has bodies in the box to head the crosses away.` : '');
     add(B.blockBack >= 5 ? -0.08 : 0, B.blockBack >= 5 ? `${who.B} defend the box with five.` : '');
   } else {
@@ -800,8 +800,8 @@ function duelAttack(A, B, who) {
   add(clamp(0.06 * (B.outlets - 2.5), -0.06, 0.12), B.outlets > 3 ? `${who.Bp} forwards stay up for the counter instead of defending, so ${who.Bp} block is short of men.` : '');
   if (a.focus !== 'centre') { const fs = a.focus === 'left' ? 1 : -1, wk = B.weak(fs); add(wk ? 0.08 : 0, `${who.a} attack the side where ${who.Bp} ${wk} does not track back.`); }
   if (a.focus === 'centre') {
-    add(0.08 * Math.min(2, A.create), A.create >= 1.5 ? `${who.ap} creators combine between the lines.` : '');
-    add({ narrow: -0.3, balanced: 0, wide: 0.15 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block shuts the middle where ${who.a} want to play.` : b.compact === 'wide' ? `${who.B} cover the width, which leaves gaps in the middle for ${who.ao}.` : '');
+    add(0.06 * Math.min(2, A.create), A.create >= 1.5 ? `${who.ap} creators combine between the lines.` : '');
+    add({ narrow: -0.3, balanced: 0, wide: 0.1 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block shuts the middle where ${who.a} want to play.` : b.compact === 'wide' ? `${who.B} cover the width, which leaves gaps in the middle for ${who.ao}.` : '');
     add(b.shape === 'one' ? -0.1 : 0, `${who.Bp} extra midfielder clogs the middle.`);
   } else {
     add((A.c.attack.focus === 'left' ? A.wL : A.wR) >= 2 ? 0.06 : 0, `${who.a} overload one flank with two wide players.`);
