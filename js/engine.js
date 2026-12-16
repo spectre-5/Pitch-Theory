@@ -319,7 +319,8 @@ export function simulate(seq, defend) {
         const fixed = {};
         for (const i in over) {
           const o = over[i];
-          if (!mvD[i]) { const at = { x: blk[i].x + o.off.x * o.w, y: blk[i].y + o.off.y * o.w }; if (dist(at, b) > 16) o.w *= 0.5; }
+          /* a man who stepped out to the ball in an earlier step gets back into the block once it has been moved on */
+          if (!mvD[i]) { const at = { x: blk[i].x + o.off.x * o.w, y: blk[i].y + o.off.y * o.w }; if (dist(at, b) > 16 || (prev && dist(prev.ball, b) > 10)) o.w *= 0.5; }
           if (o.w < 0.2) { delete over[i]; continue; }
           def[i] = { x: blk[i].x + o.off.x * o.w, y: blk[i].y + o.off.y * o.w }; fixed[i] = true;
         }
@@ -328,7 +329,9 @@ export function simulate(seq, defend) {
         /* nobody in front of the back line drops behind it: midfielders stay at least 4 m ahead of the line's height */
         { const g = p => Math.abs(p.x - dGoal), lb = def.map((p, i) => back[i] ? g(p) : null).filter(v => v !== null).sort((x, y) => x - y), Lb = lb[Math.floor(lb.length / 2)];
           def.forEach((p, i) => { if (!i || back[i] || fixed[i] || g(p) >= Lb + 4) return; def[i] = { x: dGoal - sg * (Lb + 4), y: p.y }; }); }
-        const keep = new Set(Object.keys(fixed).map(Number)), cover = new Set();
+        /* only this step's scripted men hold their spot whatever happens; one left over from an earlier step still gives
+           the ball room if it has come to him */
+        const keep = new Set(Object.keys(mvD).map(Number)), cover = new Set();
         const nearestFree = skip => { let ci = -1, cd = 14; def.forEach((p, i) => { if (i && !fixed[i] && !skip.has(i) && (b.x - p.x) * sg <= 5 && dist(p, b) < cd) { cd = dist(p, b); ci = i; } }); return ci; };
         const carryOn = prev && typeof st.b === 'number' && seq.steps[si - 1] && seq.steps[si - 1].b === st.b;
         /* a dribble that goes past his man (by: 1): the man he beat is left a stride behind the ball, chasing */
@@ -336,13 +339,13 @@ export function simulate(seq, defend) {
         if (carryOn && st.by) {
           const PD = att ? prev.opp : prev.team; let bd = 9;
           PD.forEach((p, i) => { if (i && !fixed[i] && dist(p, prev.ball) < bd) { bd = dist(p, prev.ball); beaten = i; } });
-          if (beaten > 0) { const side = PD[beaten].y < b.y ? -1 : 1; def[beaten] = { x: b.x - sg * 2.6, y: clamp(b.y + side * 1.4, 2, 66) }; keep.add(beaten); }
+          if (beaten > 0) { const side = PD[beaten].y < b.y ? -1 : 1; def[beaten] = { x: b.x - sg * 2.6, y: clamp(b.y + side * 1.4, 2, 66) }; keep.add(beaten); def.beaten = beaten; }
         }
-        if (!Object.keys(fixed).some(i => dist(def[i], b) < 5)) {
+        if (!Object.keys(fixed).some(i => dist(def[i], b) < 7)) {
           const pi = pressBall(def, b, dGoal, seq.press || 18, beaten > 0 ? { ...fixed, [beaten]: true } : fixed, style.up > 0.4, carryOn ? 3.4 : 1.9);
           if (pi > 0) keep.add(pi);
           const ci = nearestFree(keep); if (ci > 0) cover.add(ci);
-        } else { const ci = nearestFree(keep); if (ci > 0) cover.add(ci); }
+        } else if (!Object.keys(mvD).some(i => dist(def[i], b) >= 5 && dist(def[i], b) < 12)) { const ci = nearestFree(keep); if (ci > 0) cover.add(ci); }
         unCrowd(def, zone, b, keep, cover, sg, Math.abs(b.x - dGoal) <= 28);
         cover.forEach(i => keep.add(i));
         def.fixed = fixed; def.keep = keep;
@@ -367,10 +370,25 @@ export function simulate(seq, defend) {
       for (const i in mvT) { const a = prev.team[i], z = team[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'run' : 'press', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, true) }); }
       for (const i in mvO) { const a = prev.opp[i], z = opp[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'press' : 'orun', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, false) }); }
     }
-    out.push({ team, opp, ball: b, side: seq.side, arrows, vac: (st.vac || []).filter(() => prev).map(i => ({ ...prev.team[i] })), zones: st.zone || [], spot: st.spot || [], float: st.float || [], rest: st.rest || seq.rest || [], cap: st.cap || '', beat: st.beat || '', movers: new Set(Object.keys(mvT).map(Number)), omovers: new Set(Object.keys(mvO).map(Number)) });
-    prev = out[out.length - 1]; prev.dFixed = (def && def.fixed) || {}; prev.won = !!won;
+    out.push({ team, opp, ball: b, side: seq.side, arrows, beaten: def && def.beaten ? { i: def.beaten, opp: att } : null, vac: (st.vac || []).filter(() => prev).map(i => ({ ...prev.team[i] })), zones: st.zone || [], spot: st.spot || [], float: st.float || [], rest: st.rest || seq.rest || [], cap: st.cap || '', beat: st.beat || '', movers: new Set(Object.keys(mvT).map(Number)), omovers: new Set(Object.keys(mvO).map(Number)) });
+    prev = out[out.length - 1]; prev.dFixed = won ? {} : Object.fromEntries(Object.keys(MV(att ? st.om : st.mv)).map(i => [i, true])); prev.won = !!won;
   });
+  /* The shape named in the corner. Mid-press or mid-recovery the lines break up and a count of them reads as nonsense
+     (1-5-4, 3-3-4), so a step whose lines do not make a formation keeps the last one that did, and the moment the
+     ball changes hands names none. */
+  const ok = sh => shapeOk(sh, seq.side === 'att');
+  let good = ok(shapeOf(P(seq.base))) ? shapeOf(P(seq.base)) : '';
+  out.forEach(s => { const sh = shapeOf(s.team); if (ok(sh)) good = sh; s.shape = s.won ? '' : good; });
   return out;
+}
+/* a count of lines that a coach would call a formation: three or four lines; without the ball three to five at the back
+   and no more than three up front (four only in the 4-2-4 that presses high); with it two to five at the back and up to
+   five across the front (2-3-5, 3-2-5) */
+export function shapeOk(sh, withBall) {
+  const f = sh.split('-').map(Number), n = f.length;
+  if (n < 3 || n > 4 || f.some(v => v < 1) || /1-1/.test(sh)) return false;
+  if (withBall) return f[0] >= 2 && f[0] <= 5 && f[n - 1] <= 5;
+  return f[0] >= 3 && f[0] <= 5 && (f[n - 1] <= 3 || sh === '4-2-4');
 }
 
 export function Motion() {
@@ -409,6 +427,18 @@ export function Motion() {
       const e = H ? clamp(rd - 0.04, tt + 0.06, 0.94) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
       ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot };
+    }
+    /* Taking a man on: the dribbler bends his run around the defender instead of through him, and the defender holds his
+       ground, jockeying back half a step, until the dribbler is on him; only then does he turn and chase, a stride behind. */
+    if (ball.kind === 'dribble' && st.beaten && st.beaten.opp !== H.opp) {
+      const P = st.beaten.opp ? pO : pT, q = P && P[st.beaten.i], h = (H.opp ? pO : pT)[H.i];
+      if (q && h) {
+        const L = dist(h.a, h.z), mx = (h.a.x + h.z.x) / 2, my = (h.a.y + h.z.y) / 2, px = -(h.z.y - h.a.y) / (L || 1), py = (h.z.x - h.a.x) / (L || 1);
+        const sd = (q.a.x - mx) * px + (q.a.y - my) * py >= 0 ? -1 : 1, bend = Math.min(4.5, 1.2 + L * 0.3);
+        if (L > 2) h.c = { x: mx + px * bend * sd, y: my + py * bend * sd };
+        const back = toward(q.a, q.z, Math.min(1.5, dist(q.a, q.z) * 0.3));
+        q.c = back; q.d0 = 0.42; q.d1 = 1; q.mover = true;
+      }
     }
     /* The side without the ball reacts to the pass; it does not read it in advance. Until the ball is released a defender
        may only close down the man on the ball; every other move starts once the pass is played, at sprinting speed at

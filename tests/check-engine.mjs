@@ -1,6 +1,6 @@
 // Numeric checks on the movement engine: run with `npm run check`.
 import { readFileSync } from 'node:fs';
-import { simulate, Motion } from '../js/engine.js';
+import { simulate, Motion, shapeOk } from '../js/engine.js';
 import { buildReplay } from '../js/replay.js';
 import { dist } from '../js/util.js';
 
@@ -14,6 +14,8 @@ for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
   const vs = D.SEQ[id][ph].variants || [D.SEQ[id][ph]];
   vs.forEach((v, vi) => simulate(v).forEach((s, si) => {
     const tag = `${id}/${ph}/${vi}/step ${si + 1}`;
+    /* the shape named in the corner is one a coach would recognise, or none at all */
+    if (s.shape && !shapeOk(s.shape, v.side === 'att')) fails.push(`${tag}: shape label ${s.shape}`);
     const def = s.side === 'att' ? s.opp : s.team, sg = s.side === 'att' ? 1 : -1;
     if (def.slice(1).some(p => p.x * sg > def[0].x * sg)) fails.push(`${tag}: a defender is behind his keeper`);
     if ([...s.team, ...s.opp].some(p => !inPitch(p))) fails.push(`${tag}: a player is off the pitch`);
