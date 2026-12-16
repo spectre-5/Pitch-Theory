@@ -89,6 +89,7 @@ nav.main a[aria-current=page]::after{content:"";position:absolute;left:12px;righ
 /* the pitch screen: always night, whatever the page theme */
 .screen{position:relative;aspect-ratio:16/9;background:#0b2a17;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 24px 48px -28px rgba(0,0,0,.7)}
 .screen canvas,.screen svg{position:absolute;inset:0;width:100%;height:100%}
+.screen canvas.cv2{pointer-events:none}
 .screen.flat{background:#cfd3d8}
 .bug{position:absolute;left:2.2%;top:4%;display:flex;align-items:stretch;font:700 clamp(13px,1.6vw,20px)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .bug b{padding:.42em .6em}

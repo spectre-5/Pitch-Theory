@@ -1,4 +1,4 @@
-import { NS, clamp, dist, f2, rnd, hex, lum } from './util.js';
+import { NS, clamp, dist, f2, rnd, hex, lum, reduce } from './util.js';
 import { teamOf } from './teams.js';
 import { curvePts, hull, GC, GR, control, contour, circlePts, rect, PITCH_LINES, dense, wobble, shapeOf } from './engine.js';
 
@@ -6,12 +6,25 @@ import { curvePts, hull, GC, GR, control, contour, circlePts, rect, PITCH_LINES,
 export let stageN = 0;
 export function Stage(host, opts = {}) {
   const id = 'st' + (++stageN);
-  host.innerHTML = `<div class="screen"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Whiteboard view of the move" hidden></svg>
+  host.innerHTML = `<div class="screen"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Whiteboard view of the move" hidden></svg><canvas class="cv2" aria-hidden="true" hidden></canvas>
     <div class="bug"><b></b><span></span></div><div class="tag"><span class="shp" hidden></span><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><p class="rot">Turn your phone sideways for a bigger pitch</p></div><div class="cap2"><b></b><p></p></div>`;
   if (opts.noCaption) host.classList.add('nocap');
-  const scr = host.querySelector('.screen'), cv3 = scr.querySelector('canvas'), svg = scr.querySelector('svg'), c3 = cv3.getContext('2d');
+  const scr = host.querySelector('.screen'), cv3 = scr.querySelector('canvas'), svg = scr.querySelector('svg'), c3 = cv3.getContext('2d'), cv2 = scr.querySelector('canvas.cv2'), c2 = cv2.getContext('2d');
   const X = { mode: '3d', shadow: true, space: false, labels: true, team: teamOf('klopp'), lab: [], decor: { arrows: [], spot: [], zones: [], rest: [], float: [], vac: [] }, info: { T: 1 }, t0: 0, cam: { x: 60, y: 34, zoom: 1 }, n: 0 };
-  const sizes = () => { const r = cv3.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (r.width) { cv3.width = Math.round(r.width * dpr); cv3.height = Math.round(r.height * dpr); } };
+  /* Motion history for the glide: the last half second of every player and the ball. A run faster than a jog leaves a
+     fading trail and a light smear behind it; standing, walking and jogging draw nothing extra. Drawing only: the
+     positions come from the engine untouched. */
+  const hist = { T: Array.from({ length: 11 }, () => []), O: Array.from({ length: 11 }, () => []), B: [] };
+  const KEEP = 520, SPR = 3.2;
+  const track = (F, now) => {
+    const add = (h, p) => { const l = h[h.length - 1]; if (l && (now - l.t > 300 || Math.hypot(p.x - l.x, p.y - l.y) > 9)) h.length = 0; h.push({ x: p.x, y: p.y, t: now }); while (h.length && now - h[0].t > KEEP) h.shift(); };
+    F.T.forEach((p, i) => add(hist.T[i], p)); if (F.O) F.O.forEach((p, i) => add(hist.O[i], p)); else hist.O.forEach(h => { h.length = 0; });
+    add(hist.B, F.B);
+  };
+  /* speed in metres a second over the last ~140 ms, and the unit direction of travel */
+  const velo = h => { const n = h.length; if (n < 2) return { v: 0, dx: 0, dy: 0 }; const e = h[n - 1]; let o = h[0]; for (let k = n - 2; k >= 0; k--) { o = h[k]; if (e.t - o.t >= 140) break; } const dt = (e.t - o.t) / 1000; if (dt < .03) return { v: 0, dx: 0, dy: 0 }; const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy) || 1; return { v: d / dt, dx: dx / d, dy: dy / d }; };
+  const vis = v => clamp((v - SPR) / 4.5, 0, 1);
+  const sizes = () => { const r = cv3.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (r.width) { cv3.width = Math.round(r.width * dpr); cv3.height = Math.round(r.height * dpr); cv2.width = cv3.width; cv2.height = cv3.height; } };
   new ResizeObserver(sizes).observe(scr);
   /* full screen: a fixed overlay works everywhere (iPhone has no element full screen); where the browser allows it,
      real full screen and a landscape lock are added on top */
@@ -41,7 +54,7 @@ export function Stage(host, opts = {}) {
   const gZone = el('g', {}), gSmudge = el('g', { opacity: .09, fill: 'none', 'stroke-linecap': 'round' }), gArr = el('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
   const trailP = el('path', { fill: 'none', stroke: '#2456c9', 'stroke-width': .3, 'stroke-dasharray': '1 .7', 'stroke-linecap': 'round' });
   const restP = el('path', { fill: 'none', stroke: '#2f9a5e', 'stroke-width': .35, 'stroke-dasharray': '.15 .9', 'stroke-linecap': 'round' });
-  const gOpp = el('g', {}), gTeam = el('g', {}), gRing = el('g', { fill: 'none', stroke: '#d12b1f', 'stroke-width': .3, 'stroke-linecap': 'round' }), gBall = el('g', {});
+  const gOpp = el('g', { display: 'none' }), gTeam = el('g', { display: 'none' }), gRing = el('g', { fill: 'none', stroke: '#d12b1f', 'stroke-width': .3, 'stroke-linecap': 'round' }), gBall = el('g', { display: 'none' });
   const shapeT = el('text', { x: VB.x + 3, y: VB.y + VB.h - 3.2, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 3, fill: '#1d6b3f' });
   const title = el('text', { x: VB.x + 3, y: VB.y + 4.6, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 3.3, fill: '#22262b' });
   [['#1f2328', 114], ['#c62a1f', 107], ['#2456c9', 100]].forEach(([c, x]) => el('path', { d: `M${x} 70.2 L${x + 5.6} 70.2`, stroke: c, 'stroke-width': 1.4, 'stroke-linecap': 'round' }));
@@ -73,7 +86,7 @@ export function Stage(host, opts = {}) {
     rings = (s.spot || []).map((_, n) => el('path', { d: wobble(circlePts(0, 0, 2.65, .4, 6.95, 22), n + 11, .1) }, gRing));
     floats = (s.float || []).map(() => el('circle', { r: 2.5, fill: 'none', stroke: '#2f9a5e', 'stroke-width': .26, 'stroke-dasharray': '.6 .45' }, gRing));
   }
-  X.setMode = m => { X.mode = m; cv3.toggleAttribute('hidden', m !== '3d'); svg.toggleAttribute('hidden', m !== '2d'); scr.classList.toggle('flat', m === '2d'); host.classList.toggle('is-flat', m === '2d'); sizes(); };
+  X.setMode = m => { X.mode = m; cv3.toggleAttribute('hidden', m !== '3d'); cv2.toggleAttribute('hidden', m !== '2d'); svg.toggleAttribute('hidden', m !== '2d'); scr.classList.toggle('flat', m === '2d'); host.classList.toggle('is-flat', m === '2d'); sizes(); };
   X.setTeam = (team, lab) => { X.team = team; X.lab = lab; const b = scr.querySelector('.bug b'); b.style.cssText = `background:${team.kit};color:${team.txt}`; b.textContent = team.abbr; paint2d(); };
   X.setLabels = v => { X.labels = v; paint2d(); };
   X.show = (s, info) => {
@@ -89,11 +102,43 @@ export function Stage(host, opts = {}) {
     host.querySelector('.cap2 b').textContent = s.beat || ''; host.querySelector('.cap2 p').textContent = s.cap || '';
     decor2d(s, info);
   };
-  X.draw = (F, now) => { X.n++; if (X.mode === '2d') draw2d(F); else draw3d(F, now); };
-  function draw2d(F) {
-    F.T.forEach((p, i) => tN[i].m.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})`));
-    gOpp.style.display = F.O ? '' : 'none'; if (F.O) F.O.forEach((p, i) => oN[i].m.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})`));
-    gBall.setAttribute('transform', `translate(${f2(F.B.x)} ${f2(F.B.y - F.lift * 1.3)}) scale(${f2(1 + F.lift * .45)})`);
+  X.draw = (F, now) => { X.n++; if (X.mode === '2d') draw2d(F, now); else draw3d(F, now); };
+  /* the whiteboard's players and ball on a canvas: same discs as before, drawn at the exact frame position every frame */
+  function canvas2d(F, now) {
+    const W = cv2.width, H = cv2.height; if (W < 2) return;
+    track(F, now);
+    const k = Math.min(W / VB.w, H / VB.h), ox = (W - VB.w * k) / 2 - VB.x * k, oy = (H - VB.h * k) / 2 - VB.y * k, fx = x => ox + x * k, fy = y => oy + y * k;
+    c2.clearRect(0, 0, W, H); c2.lineCap = 'round'; c2.lineJoin = 'round';
+    const trail = (h, col, w) => {
+      const { v } = velo(h), a = vis(v); if (reduce || a <= 0 || h.length < 3) return;
+      const t1 = h[h.length - 1].t;
+      for (let n = 1; n < h.length; n++) { const f = 1 - (t1 - h[n].t) / KEEP; if (f <= 0) continue; c2.globalAlpha = a * f * f * .5; c2.strokeStyle = col; c2.lineWidth = w * k * (.35 + .65 * f); c2.beginPath(); c2.moveTo(fx(h[n - 1].x), fy(h[n - 1].y)); c2.lineTo(fx(h[n].x), fy(h[n].y)); c2.stroke(); }
+      c2.globalAlpha = 1;
+    };
+    const smear = (h, p, draw) => { const { v, dx, dy } = velo(h), a = vis(v); if (reduce || a <= 0) return; for (let g = 3; g >= 1; g--) { c2.globalAlpha = a * .16 * (4 - g) / 3; draw(p.x - dx * g * .42 * Math.min(1.6, v / 6), p.y - dy * g * .42 * Math.min(1.6, v / 6)); } c2.globalAlpha = 1; };
+    const disc = (x, y, fill, lightKit, txt, txtCol, glyph) => {
+      const X0 = fx(x), Y0 = fy(y), r = 1.75 * k;
+      if (glyph === 0) { c2.fillStyle = fill; c2.beginPath(); c2.arc(X0, Y0, r, 0, 7); c2.fill(); return; }
+      c2.fillStyle = 'rgba(20,24,30,.28)'; c2.beginPath(); c2.arc(X0 + .22 * k, Y0 + .38 * k, 1.82 * k, 0, 7); c2.fill();
+      c2.fillStyle = fill; c2.beginPath(); c2.arc(X0, Y0, r, 0, 7); c2.fill();
+      if (lightKit) { c2.strokeStyle = '#2a3038'; c2.lineWidth = .28 * k; c2.stroke(); }
+      c2.strokeStyle = 'rgba(255,255,255,.28)'; c2.lineWidth = .16 * k; c2.beginPath(); c2.arc(X0, Y0, 1.38 * k, 0, 7); c2.stroke();
+      c2.strokeStyle = 'rgba(255,255,255,.55)'; c2.lineWidth = .22 * k; c2.beginPath(); c2.arc(X0, Y0, 1.45 * k, Math.PI * 1.15, Math.PI * 1.62); c2.stroke();
+      if (txt) { c2.fillStyle = txtCol; c2.font = `800 ${1.32 * k}px Barlow,sans-serif`; c2.textAlign = 'center'; c2.textBaseline = 'alphabetic'; c2.fillText(txt, X0, Y0 + .5 * k); }
+    };
+    if (F.O) F.O.forEach((p, i) => trail(hist.O[i], i ? X.team.opp2 : '#5d6673', 2.4));
+    F.T.forEach((p, i) => trail(hist.T[i], i ? (lum(X.team.kit) > .8 ? '#2a3038' : X.team.kit) : X.team.gk, 2.4));
+    if (F.O) F.O.forEach((p, i) => { const f = i ? X.team.opp2 : '#5d6673'; smear(hist.O[i], p, (x, y) => disc(x, y, f, false, '', '', 0)); disc(p.x, p.y, f, false, '', ''); });
+    F.T.forEach((p, i) => { const f = i ? X.team.kit : X.team.gk; smear(hist.T[i], p, (x, y) => disc(x, y, f, false, '', '', 0)); disc(p.x, p.y, f, !!i && lum(X.team.kit) > .8, X.labels ? (X.lab[i] || '') : '', i ? X.team.txt : '#fff'); });
+    /* the ball: a faint trail when it is struck, then the ball itself with its shadow, lifted and enlarged in the air */
+    { const h = hist.B, { v } = velo(h); if (!reduce && v > 8 && h.length > 2) { const t1 = h[h.length - 1].t, a = clamp((v - 8) / 10, 0, 1); for (let n = 1; n < h.length; n++) { const f = 1 - (t1 - h[n].t) / KEEP; if (f <= 0) continue; c2.globalAlpha = a * f * f * .7; c2.strokeStyle = '#fff'; c2.lineWidth = .5 * k * (.3 + .7 * f); c2.beginPath(); c2.moveTo(fx(h[n - 1].x), fy(h[n - 1].y)); c2.lineTo(fx(h[n].x), fy(h[n].y)); c2.stroke(); } c2.globalAlpha = 1; } }
+    const by = F.B.y - F.lift * 1.3, bs = 1 + F.lift * .45, bx = fx(F.B.x), byy = fy(by), br = .9 * k * bs;
+    c2.fillStyle = 'rgba(0,0,0,.25)'; c2.beginPath(); c2.arc(bx + .2 * k, byy + .3 * k, .95 * k * bs, 0, 7); c2.fill();
+    c2.fillStyle = '#fff'; c2.strokeStyle = '#1f2328'; c2.lineWidth = .22 * k * bs; c2.beginPath(); c2.arc(bx, byy, br, 0, 7); c2.fill(); c2.stroke();
+    c2.fillStyle = '#1f2328'; c2.beginPath(); [[-.35, -.2], [0, -.55], [.38, -.22], [.24, .25], [-.22, .25]].forEach(([a, b], n) => { const px = bx + a * k * bs, py = byy + b * k * bs; n ? c2.lineTo(px, py) : c2.moveTo(px, py); }); c2.closePath(); c2.fill();
+  }
+  function draw2d(F, now) {
+    canvas2d(F, now);
     rings.forEach((r, n) => { const p = F.T[X.decor.spot[n]]; if (p) r.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})`); });
     floats.forEach((r, n) => { const p = F.T[X.decor.float[n]]; if (p) { r.setAttribute('cx', f2(p.x)); r.setAttribute('cy', f2(p.y)); } });
     trailP.setAttribute('d', X.trail && X.trail.length > 1 ? 'M' + X.trail.map(p => f2(p.x) + ' ' + f2(p.y)).join('L') : '');
@@ -166,6 +211,12 @@ export function Stage(host, opts = {}) {
     });
     sp.forEach(i => { const q = F.T[i]; if (!q) return; const u = clamp(p / .6, 0, 1); c3.save(); c3.strokeStyle = '#8ff0b4'; c3.lineWidth = Math.max(2, W / 260); c3.shadowColor = '#8ff0b4'; c3.shadowBlur = W / 100; poly(circlePts(q.x, q.y, 2.6, -1.2, -1.2 + Math.PI * 2.1 * u, 36)); c3.stroke(); c3.restore(); });
     (dc.float || []).forEach(i => { const q = F.T[i]; c3.save(); c3.strokeStyle = 'rgba(143,240,180,.85)'; c3.lineWidth = Math.max(1.5, W / 420); c3.setLineDash([W / 160, W / 200]); poly(circlePts(q.x, q.y, 2.3)); c3.stroke(); c3.restore(); });
+    track(F, now);
+    if (!reduce) { /* a run at sprint pace leaves a fading line on the grass behind the player, and a struck ball a white one */
+      const tr = (h, col, w, sc) => { const { v } = velo(h), a = vis(v) * sc; if (a <= 0 || h.length < 3) return; const t1 = h[h.length - 1].t; c3.save(); c3.lineCap = 'round'; for (let n = 1; n < h.length; n++) { const f = 1 - (t1 - h[n].t) / KEEP; if (f <= 0) continue; c3.globalAlpha = a * f * f * .55; c3.strokeStyle = col; c3.lineWidth = Math.max(1.5, W / 420) * w * (.3 + .7 * f); poly([h[n - 1], h[n]]); c3.stroke(); } c3.restore(); };
+      hist.T.forEach((h, i) => tr(h, i ? X.team.kit : X.team.gk, 1.6, 1)); if (F.O) hist.O.forEach((h, i) => tr(h, i ? X.team.opp3 : '#f2c300', 1.6, 1));
+      { const { v } = velo(hist.B); tr(hist.B, '#ffffff', 1.2, clamp((v - 8) / 4, 0, 1) * 1.4); }
+    }
     const figs = [...F.T.map((q, i) => ({ q, mine: true, i })), ...(F.O || []).map((q, i) => ({ q, mine: false, i }))].map(o => ({ ...o, z: pr(o.q.x, o.q.y).s })).sort((a, b) => a.z - b.z);
     figs.forEach(({ q, mine, i }) => {
       const g = pr(q.x, q.y), hd = pr(q.x, q.y, 1.9), r = Math.max(2, g.s * .55);
