@@ -7620,13 +7620,13 @@
      },
      {
       "b": 6,
-      "mv": "4:44,26 6:46,22",
+      "mv": "4:44,27 8:50,20",
       "spot": [
        4,
-       6
+       8
       ],
       "beat": "Into their 8 → pincer from both sides",
-      "cap": "Their 8 gets it. The 6 steps up in front of him and the right-sided midfielder closes from the side."
+      "cap": "Their 8 gets it. The 6 steps up in front of him and the left winger drops in to close him from the side."
      },
      {
       "b": [
@@ -7635,7 +7635,7 @@
       ],
       "mv": "10:66,58",
       "spot": [
-       6,
+       4,
        10
       ],
       "beat": "Won · switch at once to the far winger",

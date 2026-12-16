@@ -20,12 +20,13 @@ export function holdLine(d, b, goalX) {
   return d;
 }
 /* the pressing player steps to the ball goal-side, but never onto or behind the goal line, and nobody presses a shot */
-export function pressBall(def, b, goalX, reach, skip, support, gap = 1.9) {
+export function pressBall(def, b, goalX, reach, skip, support, gap = 1.9, from = null) {
   if (Math.abs(b.x - goalX) < 5) return -1;
   let pi = -1, pd = Infinity;
   /* a man the ball has already gone past cannot get goal-side of it to press */
   const s = goalX > 50 ? 1 : -1;
-  def.forEach((p, i) => { if (!i || (skip && skip[i]) || (b.x - p.x) * s > 5) return; const d = dist(p, b); if (d < pd) { pd = d; pi = i; } });
+  /* the presser is the man who can get there first from where he really is, not from where the block will be */
+  def.forEach((p, i) => { if (!i || (skip && skip[i]) || (b.x - p.x) * s > 5) return; const d = from ? Math.max(dist(p, b), dist(from[i], b) * 0.8) : dist(p, b); if (d < pd) { pd = d; pi = i; } });
   if (pd >= reach) return -1;
   const t = toward(b, { x: goalX, y: 34 }, gap), lim = goalX > 50 ? 103 : 2;
   def[pi] = { x: goalX > 50 ? Math.min(t.x, lim) : Math.max(t.x, lim), y: t.y };
@@ -342,7 +343,7 @@ export function simulate(seq, defend) {
           if (beaten > 0) { const side = PD[beaten].y < b.y ? -1 : 1; def[beaten] = { x: b.x - sg * 2.6, y: clamp(b.y + side * 1.4, 2, 66) }; keep.add(beaten); def.beaten = beaten; }
         }
         if (!Object.keys(fixed).some(i => dist(def[i], b) < 7)) {
-          const pi = pressBall(def, b, dGoal, seq.press || 18, beaten > 0 ? { ...fixed, [beaten]: true } : fixed, style.up > 0.4, carryOn ? 3.4 : 1.9);
+          const pi = pressBall(def, b, dGoal, seq.press || 18, beaten > 0 ? { ...fixed, [beaten]: true } : fixed, style.up > 0.4, carryOn ? 3.4 : 1.9, prev ? (att ? prev.opp : prev.team) : null);
           if (pi > 0) keep.add(pi);
           const ci = nearestFree(keep); if (ci > 0) cover.add(ci);
         } else if (!Object.keys(mvD).some(i => dist(def[i], b) >= 5 && dist(def[i], b) < 12)) { const ci = nearestFree(keep); if (ci > 0) cover.add(ci); }
@@ -543,7 +544,9 @@ export function separate(T, O, b) {
     if (d >= min) continue;
     /* two players on exactly the same spot are split across the pitch, not left on top of each other */
     const near1 = dist(P1, b) < 1.6, near2 = dist(P2, b) < 1.6, push = (min - d) / 2, ux = d < 1e-3 ? 0 : (P2.x - P1.x) / d, uy = d < 1e-3 ? (P2.y < 34 ? -1 : 1) : (P2.y - P1.y) / d;
-    const w1 = near1 ? 0 : near2 ? 2 : 1, w2 = near2 ? 0 : near1 ? 2 : 1;
+    /* the man on the ball stays put and the other gives way; if both are on it, the one nearer keeps it */
+    const first = near1 && near2 ? (dist(P1, b) <= dist(P2, b) ? 1 : 2) : near1 ? 1 : near2 ? 2 : 0;
+    const w1 = first === 1 ? 0 : first === 2 ? 2 : 1, w2 = first === 2 ? 0 : first === 1 ? 2 : 1;
     P1.x -= ux * push * w1; P1.y -= uy * push * w1; P2.x += ux * push * w2; P2.y += uy * push * w2;
   }
   all.forEach(({ p }) => { p.x = clamp(p.x, 0.6, 104.4); p.y = clamp(p.y, 0.6, 67.4); });

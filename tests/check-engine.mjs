@@ -105,7 +105,8 @@ for (const [k, rp] of RPS) {
     for (let i = 1; i < list.length; i++) {
       const s = list[i]; now = 0; M.go(s, { movers: s.movers, omovers: s.omovers, dur: 1700 });
       let prev = { ...M.ball }, flew = false;
-      for (let k = 1; k <= 110; k++) {
+      /* play each step to its end, as the page does (a recovery run can carry on after the ball has arrived) */
+      for (let k = 1; k <= 200 && M.p < 9; k++) {
         now = k * 17; M.update(now);
         const tag = `${id}/${ph}${vi ? ' v' + vi : ''} step ${i}`, j = dist(M.ball, prev); prev = { ...M.ball };
         if (!M.inFlight && !flew && M.p < 9 && j > 0.8) fails.push(`${tag}: ball jumps ${j.toFixed(2)} m in one frame`);
