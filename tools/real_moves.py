@@ -95,6 +95,51 @@ ALL = {
 }
 
 
+# The team and season of every move, and, when it is not the team profiled on the manager's page, why it is shown.
+# The page prints both above the move's note, so a reader always knows which team they are watching.
+TEAM = {
+ ('guardiola', '2011 final'): ('Barcelona 2010–11', 'This is the same positional play at his Barcelona, the nearest match in the free data the site uses.'),
+ ('guardiola', '2009 final'): ('Barcelona 2008–09', 'This is the same positional play in his first season at Barcelona, the nearest match in the free data the site uses.'),
+ ('luis-enrique', 'Barcelona 2015'): ('Barcelona 2014–15', 'This is his treble-winning Barcelona, the nearest match in the free data the site uses.'),
+ ('luis-enrique', 'Spain 2022'): ('Spain 2022', 'This is his Spain, the possession side he coached before Paris, the nearest match in the free data the site uses.'),
+ ('klopp', 'City 2015'): ('Liverpool 2015–16', 'His first season at Liverpool, before the team profiled here: the press was already there.'),
+ ('klopp', 'Bayern 2019'): ('Liverpool 2018–19', ''),
+ ('klopp', 'City 2019'): ('Liverpool 2019–20', ''),
+ ('simeone', 'Bernabéu 2016'): ('Atlético Madrid 2015–16', ''),
+ ('alonso', 'Bayern 2024'): ('Bayer Leverkusen 2023–24', ''),
+ ('flick', 'Spain 2022'): ('Germany 2022', 'This is his Germany at the 2022 World Cup, a different team and a different time, the nearest match in the free data the site uses.'),
+ ('ancelotti', '2014 final'): ('Real Madrid 2013–14', 'This is his first Madrid side, the one that won La Décima, the nearest match in the free data the site uses.'),
+ ('ancelotti', '2005 final'): ('AC Milan 2004–05', 'This is his Milan, two decades earlier, the nearest match in the free data the site uses.'),
+ ('ancelotti', '2007 final'): ('AC Milan 2006–07', 'This is his Milan, two decades earlier, the nearest match in the free data the site uses.'),
+ ('mourinho', 'Camp Nou 2012'): ('Real Madrid 2011–12', ''),
+ ('mourinho', 'Porto 2004'): ('Porto 2003–04', 'His Porto, eight years before the team profiled here: the same compact block and fast break.'),
+ ('emery', 'Sevilla 2015'): ('Sevilla 2015–16', 'This is his Sevilla, the nearest match in the free data the site uses.'),
+ ('nagelsmann', 'Euro 2024'): ('Germany 2024', ''),
+ ('tuchel', 'Dortmund 2015'): ('Borussia Dortmund 2015–16', 'This is his Dortmund, the nearest match in the free data the site uses.'),
+ ('pochettino', 'Spurs 2015'): ('Tottenham 2015–16', 'The season before the team profiled here, with the same press and most of the same players.'),
+ ('gasperini', 'Genoa 2016'): ('Genoa 2015–16', 'This is the man-to-man press at Genoa, before Atalanta, the nearest match in the free data the site uses.'),
+ ('michels', 'Netherlands 1974'): ('Netherlands 1974', ''),
+ ('michels', 'Ajax 1971'): ('Ajax 1970–71', 'His Ajax, where the ideas of 1974 were first built.'),
+ ('zagallo', 'Final 1970'): ('Brazil 1970', ''),
+ ('zagallo', 'Opening game'): ('Brazil 1970', ''),
+ ('bilardo', 'England 1986'): ('Argentina 1986', ''),
+ ('bilardo', 'Final 1986'): ('Argentina 1986', ''),
+ ('heynckes', 'Winner 2013'): ('Bayern Munich 2012–13', ''),
+ ('heynckes', 'Opener 2013'): ('Bayern Munich 2012–13', ''),
+ ('ferguson', 'Final 2011'): ('Manchester United 2010–11', 'This is his United twelve years later, the nearest match in the free data the site uses.'),
+ ('ferguson', 'Arsenal 2004'): ('Manchester United 2003–04', 'This is his United five years later, the nearest match in the free data the site uses.'),
+ ('menotti', 'Winner 1983'): ('Barcelona 1982–83', 'This is his Barcelona five years later, the nearest match in the free data the site uses.'),
+ ('menotti', 'Opener 1983'): ('Barcelona 1982–83', 'This is his Barcelona five years later, the nearest match in the free data the site uses.'),
+ ('wenger', 'Charlton 2004'): ('Arsenal 2003–04', ''),
+ ('wenger', 'Spurs 2004'): ('Arsenal 2003–04', ''),
+ ('van-gaal', 'USA 2022'): ('Netherlands 2022', 'This is his last team, the Netherlands at the 2022 World Cup, 27 years later, the nearest match in the free data the site uses.'),
+ ('van-gaal', 'Free kick 2022'): ('Netherlands 2022', 'This is his last team, the Netherlands at the 2022 World Cup, 27 years later, the nearest match in the free data the site uses.'),
+ ('wiegman', 'Sweden 2022'): ('England 2022', ''),
+ ('wiegman', 'Spain 2022'): ('England 2022', ''),
+ ('hayes', 'Title day 2024'): ('Chelsea 2023–24', ''),
+ ('hayes', 'Arsenal 2021'): ('Chelsea 2020–21', 'Three seasons before the team profiled here, with the same front three pressing high.'),
+}
+
 def build_one(src):
     if src[0] == 'lr':
         r = lr_build(src[1])
@@ -120,6 +165,9 @@ if __name__ == '__main__':
         for i, x in enumerate(ALL[mid]):
             meta = {k: v for k, v in old.items() if k in ('title', 'sub', 'note')} if i == 0 else {}
             meta.update(x['meta'])
+            team, why = TEAM[(mid, meta['label'])]
+            meta['team'] = team
+            if why: meta['why'] = why
             fr = build_one(x['src'])
             meta['data'] = 'tracking' if fr.get('track') else '360' if fr['s360'] else 'events'
             metas.append(meta); frames.append(fr)

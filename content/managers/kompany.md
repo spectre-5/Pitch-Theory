@@ -17,7 +17,7 @@ At Burnley in 2022–23 he won the Championship with 101 points, playing possess
 
 ## Building from the back
 
-Kompany builds in a [[build-up-shapes|2+3]]: the two centre-backs stay back, and both full-backs move inside next to the 6, forming a midfield three. The wingers hold the width, and the attacking midfielders take the [[half-spaces|half-spaces]].
+Kompany builds in a [[build-up-shapes|2+3]]: the two centre-backs stay back and a full-back moves inside next to the 6 to form a midfield three, while the other full-back pushes on. Usually only one full-back comes inside; in the most aggressive moments both do, which is the version drawn here. The wingers hold the width, and the attacking midfielders take the [[half-spaces|half-spaces]].
 
 At Bayern, Joshua Kimmich became the deep playmaker, and the centre-backs, Dayot Upamecano and Kim Min-jae, were chosen for their speed and aggression.
 

@@ -32,7 +32,7 @@ At Madrid, Ancelotti built several different teams around different stars:
 
 **2013–15.** A 4-3-3 with Ángel Di María converted into a left-sided 8, Luka Modrić and Xabi Alonso in midfield, and Cristiano Ronaldo, Karim Benzema and Gareth Bale in attack. It won *La Décima*, Madrid’s tenth European Cup, in 2014, beating Atlético in extra time.
 
-**2021–25.** A team built around Benzema and Vinícius Júnior, with Toni Kroos, Modrić and Casemiro in midfield. The 2021–22 run to the Champions League title was full of late comebacks against PSG, Chelsea and Manchester City: Madrid would survive long spells under pressure and then strike in a few minutes.
+**2021–22.** A team built around Benzema and Vinícius Júnior, with Toni Kroos, Modrić and Casemiro in midfield (Casemiro left for Manchester United in August 2022). The 2021–22 run to the Champions League title was full of late comebacks against PSG, Chelsea and Manchester City: Madrid would survive long spells under pressure and then strike in a few minutes.
 
 **2023–24.** After Benzema left, Ancelotti moved to a 4-3-1-2 or diamond, with Jude Bellingham as a free 10 arriving in the box, and Vinícius pushed from the left wing into a central forward role. Madrid won La Liga with 95 points and a club-record 21 clean sheets, and the Champions League again.
 

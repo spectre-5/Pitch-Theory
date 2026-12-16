@@ -194,7 +194,7 @@
        4
       ],
       "beat": "GK → CB · full-backs tuck in",
-      "cap": "Short pass to the middle centre-back. Both full-backs tuck in, so the back four has become a back three."
+      "cap": "Short pass to the middle centre-back. Both full-backs tuck in, but there are still four across the back."
      },
      {
       "b": 2,
@@ -215,8 +215,8 @@
        3,
        5
       ],
-      "beat": "Striker commits → CB steps into midfield",
-      "cap": "Only once their striker commits to the ball does the right centre-back step out beside the 6. With the two 8s ahead, City now have a box of four in midfield."
+      "beat": "Striker commits → CB steps up: back three",
+      "cap": "Only once their striker commits to the ball does the right centre-back step out beside the 6. The three left behind are now a back three, and with the two 8s ahead City have a box of four in midfield."
      },
      {
       "b": 3,
@@ -896,7 +896,7 @@
        6
       ],
       "beat": "Left 8 drops → back three · LB goes high",
-      "cap": "The left 8 drops beside the centre-backs to make a back three, so the left-back is free to push high. The 9 drops towards the ball too."
+      "cap": "A midfielder, here the left 8, drops beside the centre-backs to make a back three, so the left-back is free to push high. The 9 drops towards the ball too."
      },
      {
       "b": 5,
@@ -1238,34 +1238,40 @@
          10
         ],
         "beat": "Front three press in a narrow line",
-        "cap": "Their keeper has it. Liverpool’s front three press in a narrow line."
+        "cap": "Their keeper has it. Liverpool’s front three press in a narrow line, leaving both full-backs free on purpose."
        },
        {
         "b": 2,
-        "mv": "10:90,49 9:88,37",
+        "mv": "10:91,43 9:87,36",
         "spot": [
          10,
          9
         ],
-        "beat": "Winger curves outside-in · 9 screens 6",
-        "cap": "Pass to the right-sided centre-back. The right winger curves his run from outside to block the pass to the full-back; the 9 screens their 6."
+        "beat": "Winger curves to cut the way back inside",
+        "cap": "Pass to the right-sided centre-back. The right winger presses him on a curve that cuts off the pass back inside; the 9 screens their 6. The full-back is the bait."
        },
        {
-        "b": 7,
-        "mv": "7:73,47 5:73,40",
+        "b": 4,
+        "mv": "7:80,59 10:86,55 4:61,59 5:73,44",
         "spot": [
-         7
+         7,
+         10,
+         4
         ],
-        "beat": "Forced inside → 8 jumps from behind",
-        "cap": "Forced inside. The 8 jumps on the receiver from behind."
+        "beat": "Bait taken → 8 jumps, winger closes inside",
+        "cap": "He takes the bait and passes to the free full-back. The 8 jumps out to him, the winger turns back to close the inside and the right-back steps up to their winger. The touchline does the rest."
        },
        {
         "b": [
-         72,
-         45
+         81,
+         62.5
         ],
-        "beat": "Won ~30 m from goal",
-        "cap": "The ball is won about 30 m from goal against a defence that is not set."
+        "beat": "Won against the touchline",
+        "cap": "The ball is won against the touchline, about 25 m from goal, against a defence that is not set.",
+        "mv": "7:80.5,61.5 10:85,58",
+        "spot": [
+         7
+        ]
        }
       ]
      },
@@ -4141,7 +4147,7 @@
      {
       "b": 2,
       "beat": "3+1 · right-back tucks in",
-      "cap": "The right-back tucks in to make a back three, with one 6 in front.",
+      "cap": "Past the first line: the right-back tucks in to make a back three, with one 6 in front. From goal kicks Villa often start deeper, in a 4+2 that invites the press.",
       "spot": [
        4,
        5
@@ -4583,7 +4589,7 @@
      {
       "b": 2,
       "beat": "2+3 · full-backs inside",
-      "cap": "Two centre-backs, and both full-backs inside next to the 6: a midfield three.",
+      "cap": "Two centre-backs, and both full-backs inside next to the 6: the most aggressive version. More often only one came inside.",
       "spot": [
        1,
        4,
@@ -8073,14 +8079,18 @@
     "sub": "Champions League final, May 2011 · Barcelona’s first goal",
     "note": "Guardiola’s Barcelona, not the City version above. Six passes in 14 seconds. Watch the 8s and the 6 swap the ball in a tight triangle until a gap opens, then the right 8 carries forward and slips the winger in.",
     "label": "2011 final",
-    "data": "events"
+    "data": "events",
+    "team": "Barcelona 2010–11",
+    "why": "This is the same positional play at his Barcelona, the nearest match in the free data the site uses."
    },
    {
     "label": "2009 final",
     "title": "Barcelona 2–0 Manchester United",
     "sub": "Champions League final, May 2009 · Barcelona’s second goal",
     "note": "Guardiola’s first season. United clear the ball only as far as Xavi, and his cross from the right is headed in by Messi, the smallest player on the pitch.",
-    "data": "events"
+    "data": "events",
+    "team": "Barcelona 2008–09",
+    "why": "This is the same positional play in his first season at Barcelona, the nearest match in the free data the site uses."
    }
   ],
   "luis-enrique": [
@@ -8089,7 +8099,9 @@
     "sub": "Champions League final, June 2015 · Barcelona’s first goal",
     "note": "Luis Enrique’s Barcelona, not PSG. A 55-second move from a throw-in: patient circulation from side to side until the right winger’s diagonal finds the left-back, then two quick passes set up the right 8.",
     "label": "Barcelona 2015",
-    "data": "events"
+    "data": "events",
+    "team": "Barcelona 2014–15",
+    "why": "This is his treble-winning Barcelona, the nearest match in the free data the site uses."
    },
    {
     "label": "Spain 2022",
@@ -8100,7 +8112,9 @@
      "ESP",
      "#c60b1e"
     ],
-    "data": "360"
+    "data": "360",
+    "team": "Spain 2022",
+    "why": "This is his Spain, the possession side he coached before Paris, the nearest match in the free data the site uses."
    }
   ],
   "klopp": [
@@ -8109,21 +8123,25 @@
     "sub": "Premier League, November 2015 · Liverpool’s second goal",
     "note": "Klopp’s first season at Liverpool. Watch the 9 press a pass back across the City defence, win the ball and set up the left winger in seconds.",
     "label": "City 2015",
-    "data": "events"
+    "data": "events",
+    "team": "Liverpool 2015–16",
+    "why": "His first season at Liverpool, before the team profiled here: the press was already there."
    },
    {
     "label": "Bayern 2019",
     "title": "Bayern Munich 1–3 Liverpool",
     "sub": "Champions League, March 2019 · Liverpool’s first goal",
     "note": "Van Dijk’s long pass over the top finds Mané, who turns away from Neuer and chips the ball in. Every player near the ball is tracked from the video.",
-    "data": "tracking"
+    "data": "tracking",
+    "team": "Liverpool 2018–19"
    },
    {
     "label": "City 2019",
     "title": "Liverpool 3–1 Manchester City",
     "sub": "Premier League, November 2019 · Liverpool’s second goal",
     "note": "Alexander-Arnold switches play to Robertson, whose first-time cross is headed in by Salah. Every player near the ball is tracked from the video.",
-    "data": "tracking"
+    "data": "tracking",
+    "team": "Liverpool 2019–20"
    }
   ],
   "simeone": [
@@ -8132,7 +8150,8 @@
     "sub": "La Liga, February 2016 · the winning goal",
     "note": "Simeone’s Atlético at the Bernabéu. Win the ball, one pass into the second striker, a 25-metre carry, and the left-back returns it for the finish.",
     "label": "Bernabéu 2016",
-    "data": "events"
+    "data": "events",
+    "team": "Atlético Madrid 2015–16"
    }
   ],
   "alonso": [
@@ -8141,7 +8160,8 @@
     "sub": "Bundesliga, February 2024 · Leverkusen’s second goal",
     "note": "The top-of-the-table game that swung the title. A forward wins the ball back in midfield, then the left wing-back plays a one-two with him on the edge of the box and finishes.",
     "label": "Bayern 2024",
-    "data": "360"
+    "data": "360",
+    "team": "Bayer Leverkusen 2023–24"
    }
   ],
   "flick": [
@@ -8150,7 +8170,9 @@
     "sub": "World Cup, November 2022 · Germany’s equaliser",
     "note": "Flick’s Germany, not Barcelona. The right-back wins the ball, the attack goes forward in two passes, and the centre-forward gets to the loose ball first to finish.",
     "label": "Spain 2022",
-    "data": "360"
+    "data": "360",
+    "team": "Germany 2022",
+    "why": "This is his Germany at the 2022 World Cup, a different team and a different time, the nearest match in the free data the site uses."
    }
   ],
   "ancelotti": [
@@ -8159,7 +8181,9 @@
     "sub": "Champions League final, May 2014 · Real Madrid’s second goal (extra time)",
     "note": "Ancelotti’s first Real Madrid side, not the 2023–24 version. Patient possession late in extra time, then a midfielder runs at the defence and shoots; the keeper saves and the winger heads in the rebound.",
     "label": "2014 final",
-    "data": "events"
+    "data": "events",
+    "team": "Real Madrid 2013–14",
+    "why": "This is his first Madrid side, the one that won La Décima, the nearest match in the free data the site uses."
    },
    {
     "label": "2005 final",
@@ -8170,7 +8194,9 @@
      "MIL",
      "#b5121b"
     ],
-    "data": "events"
+    "data": "events",
+    "team": "AC Milan 2004–05",
+    "why": "This is his Milan, two decades earlier, the nearest match in the free data the site uses."
    },
    {
     "label": "2007 final",
@@ -8181,7 +8207,9 @@
      "MIL",
      "#b5121b"
     ],
-    "data": "events"
+    "data": "events",
+    "team": "AC Milan 2006–07",
+    "why": "This is his Milan, two decades earlier, the nearest match in the free data the site uses."
    }
   ],
   "mourinho": [
@@ -8190,7 +8218,8 @@
     "sub": "La Liga, April 2012 · the winning goal",
     "note": "Mourinho’s Madrid at Camp Nou, the night that settled the title. From their own half it takes five passes and twelve seconds: the right-back and the right winger combine down the flank, the 10 slips the left winger in behind, and he finishes.",
     "label": "Camp Nou 2012",
-    "data": "events"
+    "data": "events",
+    "team": "Real Madrid 2011–12"
    },
    {
     "label": "Porto 2004",
@@ -8201,7 +8230,9 @@
      "POR",
      "#0b4ea2"
     ],
-    "data": "events"
+    "data": "events",
+    "team": "Porto 2003–04",
+    "why": "His Porto, eight years before the team profiled here: the same compact block and fast break."
    }
   ],
   "emery": [
@@ -8210,7 +8241,9 @@
     "sub": "La Liga, October 2015 · Sevilla’s first goal",
     "note": "Emery’s Sevilla against the European champions. The right-back wins the ball in midfield; Barcelona intercept and lose it again, and three passes later the right winger and the striker combine for the left winger to finish.",
     "label": "Sevilla 2015",
-    "data": "events"
+    "data": "events",
+    "team": "Sevilla 2015–16",
+    "why": "This is his Sevilla, the nearest match in the free data the site uses."
    }
   ],
   "nagelsmann": [
@@ -8219,7 +8252,8 @@
     "sub": "Euro 2024, June 2024 · Germany’s second goal",
     "note": "The opening game of Nagelsmann’s home Euro. Patient circulation through the deep playmaker and the centre-backs, then a pass into the 10 between the lines; the striker lays it off and the right-sided attacker finishes. Every player the camera could see is placed from 360 data.",
     "label": "Euro 2024",
-    "data": "360"
+    "data": "360",
+    "team": "Germany 2024"
    }
   ],
   "tuchel": [
@@ -8228,7 +8262,9 @@
     "sub": "Bundesliga, September 2015 · Dortmund’s second goal",
     "note": "Tuchel’s first season at Dortmund. A long spell of possession from the goalkeeper; Leverkusen block a shot and break, the right-back wins it straight back, and quick combinations through midfield put the 10 through to score.",
     "label": "Dortmund 2015",
-    "data": "events"
+    "data": "events",
+    "team": "Borussia Dortmund 2015–16",
+    "why": "This is his Dortmund, the nearest match in the free data the site uses."
    }
   ],
   "pochettino": [
@@ -8237,7 +8273,9 @@
     "sub": "Premier League, September 2015 · Tottenham’s fourth goal",
     "note": "Pochettino’s Spurs against the league leaders. A duel won in midfield, a centre-back plays forward, the 10 carries and slips the right winger in, and he finishes.",
     "label": "Spurs 2015",
-    "data": "events"
+    "data": "events",
+    "team": "Tottenham 2015–16",
+    "why": "The season before the team profiled here, with the same press and most of the same players."
    }
   ],
   "gasperini": [
@@ -8246,7 +8284,9 @@
     "sub": "Serie A, May 2016 · Genoa’s third goal",
     "note": "Gasperini’s Genoa in the city derby. A quick attack: a shot is blocked and the keeper saves the follow-up, but the striker is first to the loose ball and sets up the winger to score.",
     "label": "Genoa 2016",
-    "data": "events"
+    "data": "events",
+    "team": "Genoa 2015–16",
+    "why": "This is the man-to-man press at Genoa, before Atalanta, the nearest match in the free data the site uses."
    }
   ],
   "michels": [
@@ -8255,7 +8295,8 @@
     "sub": "World Cup, July 1974 · the Netherlands’ second goal",
     "note": "Against the world champions. The left-back, Krol, has pushed up like a winger; his cross is volleyed in by Cruyff.",
     "label": "Netherlands 1974",
-    "data": "events"
+    "data": "events",
+    "team": "Netherlands 1974"
    },
    {
     "label": "Ajax 1971",
@@ -8266,7 +8307,9 @@
      "AJX",
      "#d2122e"
     ],
-    "data": "events"
+    "data": "events",
+    "team": "Ajax 1970–71",
+    "why": "His Ajax, where the ideas of 1974 were first built."
    }
   ],
   "zagallo": [
@@ -8275,14 +8318,16 @@
     "sub": "World Cup final, June 1970 · Brazil’s fourth goal",
     "note": "Often called the greatest team goal. Clodoaldo dribbles out of his own half, Rivelino finds Jairzinho, and Pelé rolls the ball into the path of the right-back, Carlos Alberto.",
     "label": "Final 1970",
-    "data": "events"
+    "data": "events",
+    "team": "Brazil 1970"
    },
    {
     "label": "Opening game",
     "title": "Brazil 4–1 Czechoslovakia",
     "sub": "World Cup, June 1970 · Brazil’s second goal",
     "note": "Gérson’s long pass from deep finds Pelé, who controls it on his chest and scores.",
-    "data": "events"
+    "data": "events",
+    "team": "Brazil 1970"
    }
   ],
   "bilardo": [
@@ -8291,14 +8336,16 @@
     "sub": "World Cup quarter-final, June 1986 · Argentina’s second goal",
     "note": "The Goal of the Century: Maradona takes Enrique’s pass in his own half and runs past five players to score. The data records the run as one long carry.",
     "label": "England 1986",
-    "data": "events"
+    "data": "events",
+    "team": "Argentina 1986"
    },
    {
     "label": "Final 1986",
     "title": "Argentina 3–2 West Germany",
     "sub": "World Cup final, June 1986 · the winning goal",
     "note": "Six minutes left at 2–2. Argentina win the ball in midfield and Maradona’s first-time pass sends Burruchaga clear to score.",
-    "data": "events"
+    "data": "events",
+    "team": "Argentina 1986"
    }
   ],
   "heynckes": [
@@ -8307,14 +8354,16 @@
     "sub": "Champions League final, May 2013 · the winning goal",
     "note": "The 89th minute at Wembley. Ribéry backheels the ball into Robben’s path and he slides it past the keeper.",
     "label": "Winner 2013",
-    "data": "events"
+    "data": "events",
+    "team": "Bayern Munich 2012–13"
    },
    {
     "label": "Opener 2013",
     "title": "Borussia Dortmund 1–2 Bayern Munich",
     "sub": "Champions League final, May 2013 · Bayern’s first goal",
     "note": "Robben runs onto Ribéry’s pass, goes round the keeper and squares it for Mandžukić.",
-    "data": "events"
+    "data": "events",
+    "team": "Bayern Munich 2012–13"
    }
   ],
   "ferguson": [
@@ -8323,14 +8372,18 @@
     "sub": "Champions League final, May 2011 · United’s goal",
     "note": "A quick one-two between Rooney and Giggs at Wembley, and Rooney curls in the equaliser.",
     "label": "Final 2011",
-    "data": "events"
+    "data": "events",
+    "team": "Manchester United 2010–11",
+    "why": "This is his United twelve years later, the nearest match in the free data the site uses."
    },
    {
     "label": "Arsenal 2004",
     "title": "Arsenal 1–1 Manchester United",
     "sub": "Premier League, March 2004 · United’s goal",
     "note": "A late equaliser against the Invincibles. Scholes and Solskjær combine on the right and Saha finishes.",
-    "data": "events"
+    "data": "events",
+    "team": "Manchester United 2003–04",
+    "why": "This is his United five years later, the nearest match in the free data the site uses."
    }
   ],
   "menotti": [
@@ -8343,7 +8396,9 @@
      "BAR",
      "#a50044"
     ],
-    "data": "events"
+    "data": "events",
+    "team": "Barcelona 1982–83",
+    "why": "This is his Barcelona five years later, the nearest match in the free data the site uses."
    },
    {
     "label": "Opener 1983",
@@ -8354,7 +8409,9 @@
      "BAR",
      "#a50044"
     ],
-    "data": "events"
+    "data": "events",
+    "team": "Barcelona 1982–83",
+    "why": "This is his Barcelona five years later, the nearest match in the free data the site uses."
    }
   ],
   "wenger": [
@@ -8363,14 +8420,16 @@
     "sub": "Premier League, February 2004 · Arsenal’s first goal",
     "note": "Inside the first minute: more than 20 passes, with Bergkamp and Vieira involved early, before Henry and Ljungberg set up Pirès.",
     "label": "Charlton 2004",
-    "data": "events"
+    "data": "events",
+    "team": "Arsenal 2003–04"
    },
    {
     "label": "Spurs 2004",
     "title": "Tottenham 2–2 Arsenal",
     "sub": "Premier League, April 2004 · Arsenal’s second goal",
     "note": "The draw that sealed the title at White Hart Lane. Bergkamp and Vieira combine and Pirès scores.",
-    "data": "events"
+    "data": "events",
+    "team": "Arsenal 2003–04"
    }
   ],
   "van-gaal": [
@@ -8383,7 +8442,9 @@
      "NED",
      "#f36c21"
     ],
-    "data": "360"
+    "data": "360",
+    "team": "Netherlands 2022",
+    "why": "This is his last team, the Netherlands at the 2022 World Cup, 27 years later, the nearest match in the free data the site uses."
    },
    {
     "label": "Free kick 2022",
@@ -8394,7 +8455,9 @@
      "NED",
      "#f36c21"
     ],
-    "data": "360"
+    "data": "360",
+    "team": "Netherlands 2022",
+    "why": "This is his last team, the Netherlands at the 2022 World Cup, 27 years later, the nearest match in the free data the site uses."
    }
   ],
   "wiegman": [
@@ -8403,14 +8466,16 @@
     "sub": "Women’s Euro semi-final, July 2022 · England’s third goal",
     "note": "Patient build-up from the back. Russo’s first shot is saved; she gets the ball back and backheels it through the keeper’s legs.",
     "label": "Sweden 2022",
-    "data": "events"
+    "data": "events",
+    "team": "England 2022"
    },
    {
     "label": "Spain 2022",
     "title": "England 2–1 Spain",
     "sub": "Women’s Euro quarter-final, July 2022 · the equaliser",
     "note": "A goal down late on, England keep the ball, Hemp wins it back, and Russo lays it off for Toone to score.",
-    "data": "360"
+    "data": "360",
+    "team": "England 2022"
    }
   ],
   "hayes": [
@@ -8419,14 +8484,17 @@
     "sub": "WSL, May 2024 · Chelsea’s third goal",
     "note": "The final day: Chelsea needed a big win to take the title on goal difference. A long spell of possession ends with Nüsken scoring.",
     "label": "Title day 2024",
-    "data": "events"
+    "data": "events",
+    "team": "Chelsea 2023–24"
    },
    {
     "label": "Arsenal 2021",
     "title": "Chelsea 3–0 Arsenal",
     "sub": "WSL, February 2021 · Chelsea’s first goal",
     "note": "Chelsea win the ball back high after an Arsenal attack, and Kirby sets up Harder.",
-    "data": "events"
+    "data": "events",
+    "team": "Chelsea 2020–21",
+    "why": "Three seasons before the team profiled here, with the same front three pressing high."
    }
   ]
  },
@@ -8706,6 +8774,18 @@
       "Comes inside from the right, presses and links the play. Mahrez also played here."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "trans.win": "keep"
+    },
+    "r": {
+     "1": "hold",
+     "4": "hold",
+     "6": "mez",
+     "7": "mez",
+     "9": "run"
+    }
    }
   },
   {
@@ -8796,7 +8876,7 @@
     }
    },
    "trans": "Rest defence comes first: two or three defenders and the 6 stay behind every attack, and fouls stop counters early.",
-   "setp": "Corner routines designed by set-piece coach Nicolas Jover, with screens and blocks around the keeper. Arsenal scored a Premier League record 18 goals from corners in 2025–26.",
+   "setp": "Corner routines designed by set-piece coach Nicolas Jover, with screens and blocks around the keeper. Arsenal scored a Premier League record 19 goals from corners in 2025–26.",
    "roles": [
     [
      "Inverted full-back",
@@ -8855,7 +8935,7 @@
     ],
     [
      "TrebleStats",
-     "The title came with 85 points, 19 clean sheets and a Premier League record 18 goals from corners.",
+     "The title came with 85 points, 19 clean sheets and a Premier League record 19 goals from corners.",
      "https://treblestats.co.uk/premier-league/2025-2026/arsenal-premier-league-title-2025-26"
     ]
    ],
@@ -8880,7 +8960,7 @@
      ],
      [
       "From corners",
-      "18 goals (PL record)"
+      "19 goals (PL record)"
      ]
     ],
     "note": "Arsenal lost the Champions League final to PSG on penalties the same season."
@@ -8955,6 +9035,15 @@
       "Isolated 1v1 on the right, the focal point of the attack."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "trans.lose": "counterpress",
+     "trans.win": "keep"
+    },
+    "r": {
+     "4": "over"
+    }
    }
   },
   {
@@ -8968,7 +9057,7 @@
    "idea": "Collective intensity: everyone presses, rotates and attacks. A Barcelona positional base, now far more fluid, with players swapping places instead of holding fixed lanes.",
    "ph": {
     "build": {
-     "t": "The left 8 drops beside the centre-backs to form a back three, the left-back goes high, and the 6 and a dropping 9 draw the press before the ball goes beyond it.",
+     "t": "A midfielder, often Vitinha and sometimes the left 8, drops to the left of the centre-backs to form a back three, the left-back goes high, and the 6 and a dropping 9 draw the press before the ball goes beyond it.",
      "p": "6,34 42,16 12,20 12,48 42,52 20,34 30,24 30,44 60,6 52,34 60,62",
      "b": [
       7.5,
@@ -9207,6 +9296,11 @@
       "Right forward who drifts inside; two goals in the 2025 final."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "attack.final": "cutback"
+    }
    }
   },
   {
@@ -9456,6 +9550,15 @@
       "Isolated on the right, where he can go outside or cut inside."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle"
+    },
+    "r": {
+     "3": "bpd",
+     "4": "hold"
+    }
    }
   },
   {
@@ -9692,6 +9795,15 @@
       "The other 10: presses, links and arrives at the far post."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.height": "mid"
+    },
+    "r": {
+     "2": "bpd"
+    }
    }
   },
   {
@@ -9910,6 +10022,19 @@
       "Right winger who stays wide and runs at his full-back."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.how": "man",
+     "block.line": "mid",
+     "block.behave": "drop",
+     "attack.final": "cutback"
+    },
+    "r": {
+     "1": "hold",
+     "4": "inv"
+    }
    }
   },
   {
@@ -10143,6 +10268,14 @@
       "Stays high on the right; 29 goals and 18 assists in the league."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle"
+    },
+    "r": {
+     "9": "run"
+    }
    }
   },
   {
@@ -10488,8 +10621,7 @@
    "infl": "Wolfgang Frank, Ralf Rangnick",
    "rel": [
     "slot",
-    "iraola",
-    "nagelsmann"
+    "iraola"
    ],
    "read": [
     "Raphael Honigstein, Bring the Noise (book)",
@@ -10606,6 +10738,13 @@
       "Right forward who moves inside to score; 19 league goals."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "press.how": "outside",
+     "press.trigger": "fb",
+     "block.behave": "stepup"
+    }
    }
   },
   {
@@ -10848,6 +10987,15 @@
       "Moves across the front line to link with Vinícius and Bellingham."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "long",
+     "press.height": "mid"
+    },
+    "r": {
+     "1": "over"
+    }
    }
   },
   {
@@ -11085,6 +11233,17 @@
       "Second striker who drops to link and presses the 6; 22 league goals."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "attack.final": "cross",
+     "attack.focus": "right",
+     "press.how": "outside",
+     "block.compact": "narrow"
+    },
+    "r": {
+     "1": "over"
+    }
    }
   },
   {
@@ -11303,6 +11462,13 @@
       "Right forward who arrives on the far side of the counter."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "long",
+     "attack.tempo": "quick",
+     "block.compact": "balanced"
+    }
    }
   },
   {
@@ -11520,6 +11686,13 @@
       "Runs the channels and carries the ball forward on the counter."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.height": "mid",
+     "press.how": "outside"
+    }
    }
   },
   {
@@ -11747,6 +11920,12 @@
       "Right 10 who drifts inside; hat-trick in the final."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "trans.lose": "counterpress",
+     "block.compact": "balanced"
+    }
    }
   },
   {
@@ -11975,6 +12154,11 @@
       "Right 10 who runs diagonally in behind the full-back."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle"
+    }
    }
   },
   {
@@ -12197,6 +12381,13 @@
       "Right 10 who runs in behind and leads the press."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "press.height": "mid",
+     "press.how": "outside",
+     "block.line": "mid"
+    }
    }
   },
   {
@@ -12414,6 +12605,12 @@
       "Right winger who comes inside onto his left foot."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "block.behave": "drop"
+    }
    }
   },
   {
@@ -12427,7 +12624,7 @@
    "idea": "Detailed preparation for each opponent; positional play mixed with pragmatism.",
    "ph": {
     "build": {
-     "t": "A 3+1: the right-back tucks in to make a back three, and wide players come inside.",
+     "t": "From goal kicks a deep 4+2 near their own box that invites the press. Past the first line it becomes a 3+1: the right-back tucks in to make a back three, and wide players come inside.",
      "p": "6,34 30,8 14,26 14,42 20,58 28,34 44,40 56,30 56,14 66,34 60,62",
      "b": [
       15.5,
@@ -12639,6 +12836,15 @@
       "Right winger who attacks the space behind the full-back."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.height": "bait",
+     "press.how": "outside"
+    },
+    "r": {
+     "4": "hold"
+    }
    }
   },
   {
@@ -12851,6 +13057,16 @@
       "Right 10 in the half-space."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.how": "outside"
+    },
+    "r": {
+     "4": "hold",
+     "6": "anchor"
+    }
    }
   },
   {
@@ -12864,7 +13080,7 @@
    "idea": "Guardiola-inspired possession with an aggressive press and a very high line.",
    "ph": {
     "build": {
-     "t": "A 2+3, with both full-backs moving inside next to the 6.",
+     "t": "A 2+3: usually one full-back moves inside next to the 6 while the other pushes on. In the most aggressive moments both come inside, as drawn here.",
      "p": "7,34 30,22 16,24 16,44 30,46 28,34 40,40 52,28 58,5 60,34 58,63",
      "b": [
       17.5,
@@ -13059,6 +13275,15 @@
       "Right winger who cuts inside onto his left foot."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.how": "man"
+    },
+    "r": {
+     "1": "over"
+    }
    }
   },
   {
@@ -13267,6 +13492,13 @@
       "Right 10 who comes inside onto his left foot."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.how": "outside",
+     "block.shape": "two"
+    }
    }
   },
   {
@@ -13473,6 +13705,14 @@
       "Right 10 who runs at the defence."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "press.height": "mid"
+    },
+    "r": {
+     "9": "tm"
+    }
    }
   },
   {
@@ -13687,6 +13927,13 @@
       "Right winger who stays wide to go 1v1. Johnson also played here."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.trigger": "always",
+     "trans.lose": "counterpress"
+    }
    }
   },
   {
@@ -13902,6 +14149,13 @@
       "Creator from the right; 101 chances created, the league’s most."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "press.trigger": "always",
+     "block.shape": "one"
+    }
    }
   },
   {
@@ -14150,6 +14404,11 @@
       "Right winger who ran in behind."
      ]
     ]
+   },
+   "eng": {
+    "r": {
+     "9": "f9"
+    }
    }
   },
   {
@@ -14399,6 +14658,11 @@
       "Right winger on the touchline."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle"
+    }
    }
   },
   {
@@ -14651,6 +14915,13 @@
       "Pressed first, linked and scored twice in the 1989 final."
      ]
     ]
+   },
+   "eng": {
+    "r": {
+     "1": "over",
+     "5": "wing",
+     "8": "wing"
+    }
    }
   },
   {
@@ -14893,6 +15164,11 @@
       "Dropped off to link; 18 league goals."
      ]
     ]
+   },
+   "eng": {
+    "r": {
+     "5": "wing"
+    }
    }
   },
   {
@@ -15135,6 +15411,12 @@
       "Dropped between the lines as a 10 in a 4-4-2."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "attack.focus": "left"
+    }
    }
   },
   {
@@ -15627,6 +15909,11 @@
       "Right winger; scored the third goal in the final."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "block.compact": "balanced"
+    }
    }
   },
   {
@@ -15887,6 +16174,13 @@
       "Free 10 with no defensive job; five goals and five assists."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "block.mark": "man",
+     "block.shape": "two",
+     "trans.win": "counter"
+    }
    }
   },
   {
@@ -16139,6 +16433,11 @@
       "Cut in from the right; scored the winner."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle"
+    }
    }
   },
   {
@@ -16392,6 +16691,14 @@
       "Right winger on the touchline."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "middle",
+     "attack.final": "cross",
+     "block.line": "high",
+     "block.behave": "stepup"
+    }
    }
   },
   {
@@ -16650,6 +16957,15 @@
       "Right winger; tournament top scorer with six goals and five assists."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "build.route": "wide",
+     "block.behave": "drop"
+    },
+    "r": {
+     "9": "tm"
+    }
    }
   },
   {
@@ -16892,6 +17208,14 @@
       "Right 10 who arrives in the box."
      ]
     ]
+   },
+   "eng": {
+    "c": {
+     "trans.lose": "counterpress"
+    },
+    "r": {
+     "10": "ss"
+    }
    }
   }
  ]

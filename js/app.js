@@ -3,7 +3,7 @@ import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense, shapeOf, shapeOk } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
 import { initPuzzles } from './puzzles.js';
-import { FORMS, PHASES, INSTR, QUIZ, AX_WORDS, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock } from './tactics.js';
+import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
 import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read.js';
@@ -185,7 +185,7 @@ function boot(D) {
     stP.setTeam(r.kit ? kitTeam(r.kit) : teamOf(cur.id, true), r.labels);
     stP.show({ arrows: [], spot: [], zones: [], rest: [], float: [], vac: [], side: 'rep', beat: r.title, cap: r.sub }, { bug: r.track ? 'Real move · tracking data' : r.s360 ? 'Real move · StatsBomb 360 data' : 'Real move · StatsBomb data', title: `${r.title} — real move`, T: 1 });
     $('sbRep').hidden = !!r.track; $('lrRep').hidden = !r.track;
-    $('phText').textContent = r.note; $('phNote').textContent = r.track ? 'Rebuilt from tracking data: every player in the broadcast picture is placed 20 times a second, so the off-ball runs are real too. The few players out of the picture hold their team’s shape around the ball.' : r.s360 ? 'Rebuilt from StatsBomb open data. Every touch comes from the match events, and every player the camera could see is placed from StatsBomb 360 freeze-frames at each event. Players out of shot hold their team’s shape around the ball.' : 'Rebuilt from StatsBomb open event data. Every touch (who, where and when) is real. Event data does not record players away from the ball, so they hold their team’s shape around the ball and run to where the data next places them.';
+    $('phText').innerHTML = (r.team ? `<b>${esc(r.team)}</b>${r.why ? `, not the ${esc(cur.ver)} team profiled on this page. ${esc(r.why)}` : '.'} ` : '') + esc(r.note); $('phNote').textContent = r.track ? 'Rebuilt from tracking data: every player in the broadcast picture is placed 20 times a second, so the off-ball runs are real too. The few players out of the picture hold their team’s shape around the ball.' : r.s360 ? 'Rebuilt from StatsBomb open data. Every touch comes from the match events, and every player the camera could see is placed from StatsBomb 360 freeze-frames at each event. Players out of shot hold their team’s shape around the ball.' : 'Rebuilt from StatsBomb open event data. Every touch (who, where and when) is real. Event data does not record players away from the ball, so they hold their team’s shape around the ball and run to where the data next places them.';
     const yr = (r.sub.match(/\d{4}/) || [''])[0], scorer = (r.nar.find(n => n[1] === 'Shot') || [])[3] || '';
     $('rYT').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${r.title.replace('–', '-')} ${yr} ${scorer} goal`);
     $('rNar').innerHTML = r.nar.map(n => `<li${n[1] === 'Opp' ? ' class="opp"' : ''}>${n[0].toFixed(1)}s · ${esc(narSay(r, n))}</li>`).join('');
@@ -282,7 +282,7 @@ function boot(D) {
       <section><h2>Matches to watch</h2><ul class="list">${m.matches.map(([a, b, c]) => `<li><b>${esc(a)}</b><small>${esc(b)}</small>${esc(c)}</li>`).join('')}</ul></section>
       <section><h2>How it evolved</h2><p>${esc(m.evo)}</p></section>
       <section><h2>Strengths and weak spots</h2><div class="sw2"><div><span>Strength</span>${esc(m.str)}</div><div><span>How opponents beat it</span>${esc(m.weak)}</div></div></section>
-      <section><h2>Family tree</h2><p>Influenced by ${esc(m.infl)}.</p>${rel ? `<div class="related">${rel}</div>` : ''}</section>
+      <section><h2>Family tree</h2><p>Influenced by ${esc(m.infl)}.</p>${rel ? `<p>Similar styles on this site:</p><div class="related">${rel}</div>` : ''}</section>
       <section class="wide"><h2>Further reading</h2><ul class="reading">${m.read.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>
       ${m.src ? `<section class="wide"><h2>Sources</h2><ol class="sources">${m.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol></section>` : ''}`;
     const i = D.M.indexOf(m), pv = D.M[(i - 1 + D.M.length) % D.M.length], nx = D.M[(i + 1) % D.M.length];
@@ -446,7 +446,13 @@ function boot(D) {
     const n = PHASES.findIndex(p => p.k === tPh); $('tPrev').disabled = n === 0; $('tNext').textContent = n === PHASES.length - 1 ? 'Finish' : `Next: ${PHASES[n + 1].t}`;
     $('tTr').hidden = tPh !== 'trans'; [...$('tTr').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tr === tTr)));
     const dragged = Object.keys(T.d[tPh] || {}).length;
+    paintStaff();
     $('tHint').innerHTML = tPh === 'trans' ? 'Transitions use your attacking and defending shapes, so there is nothing to drag here.' : `Drag players on the board to fine-tune this phase.${dragged ? ` <button class="linkbtn" id="tReset">Reset ${dragged} moved player${dragged > 1 ? 's' : ''}</button>` : ''}`;
+  }
+  /* the staff room: every choice that contradicts another, the moment it is made, with the page that explains why */
+  function paintStaff() {
+    const fl = critique(T).sort((a, b) => (b.ph === tPh) - (a.ph === tPh) || (a.level === 'note') - (b.level === 'note')), n = fl.filter(f => f.level === 'conflict').length;
+    $('tStaff').innerHTML = `<h3>Staff room</h3>` + (fl.length ? `<p class="small">${n ? `${n === 1 ? 'One choice contradicts' : `${n} choices contradict`} the rest of your tactics. In a match, each conflict costs you chances in that part of the game.` : 'Nothing contradicts, but one thing to watch.'}</p><ul>${fl.map(f => `<li class="${f.level}"><b>${esc(f.t)}</b> ${esc(f.x)} <span class="sr-go">${f.ph !== tPh ? `<button class="linkbtn" data-ph="${f.ph}">Change it in ${esc(PHN[f.ph])}</button> · ` : ''}<a href="${href('c-' + f.c)}">Tactics explained: ${esc(f.cn)}</a></span></li>`).join('')}</ul>` : '<p class="small">Nothing in your tactics contradicts anything else.</p>');
   }
   function tChanged(replay) {
     tstore.set({ code: encode(T) });
@@ -461,6 +467,8 @@ function boot(D) {
     if (q && got) $('tStale').insertAdjacentHTML('beforebegin', '<p class="small shared">You opened someone’s shared tactics. Change anything to make them your own, or press Finish to see how they do.</p>');
     $('tForm').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b || +b.dataset.f === T.f) return; setForm(T, +b.dataset.f); tSel = null; paintRole(); tChanged(true); });
     $('tPh').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) tSetPhase(b.dataset.ph); });
+    $('tStaff').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) { tSetPhase(b.dataset.ph); $('tPh').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } });
+    $('tRule').textContent = `How a match is judged: each part of the match pits one of your choices against one of theirs, and every choice has a counter. A press that forces play inside is beaten by extra men in midfield, a high line by runners in behind, a narrow block by crosses and switches, a thin rest defence by fast counters. Choices that contradict each other inside your own tactics (the staff room above the board lists them) cost you in that part of the game, and each one also takes ${Math.round(CONFUSION * 100)}% off all your chances, because players given two jobs do neither well. The result is the difference in expected goals: under ${DRAW.toFixed(2)} either way is a draw. Their side also gets +${FAMILIAR.toFixed(2)} for familiarity, because they have played their system for years. It is a test of ideas on the board, not a prediction.`;
     $('tIns').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; T.c[tPh][b.dataset.id] = b.dataset.v; tChanged(true); });
     $('tIns').addEventListener('keydown', e => { const b = e.target.closest('[role="radio"]'); if (!b || !/Arrow(Left|Right|Up|Down)/.test(e.key)) return; e.preventDefault(); const all = [...b.parentNode.children], k = all.indexOf(b) + (/Right|Down/.test(e.key) ? 1 : -1), n = all[(k + all.length) % all.length]; n.click(); $('tIns').querySelector(`[data-id="${n.dataset.id}"][data-v="${n.dataset.v}"]`).focus(); });
     $('tRole').addEventListener('click', e => { if (e.target.closest('[data-close]')) { closeRole(); return; } const b = e.target.closest('[data-role]'); if (!b || tSel == null) return; T.r[tSel] = b.dataset.role; tChanged(true); paintRole(); $('tRole').querySelector(`[data-role="${b.dataset.role}"]`).focus(); });
@@ -511,8 +519,8 @@ function boot(D) {
     const mix = top.map((x, i) => ({ m: x.m, pc: pc[i] })).filter(x => x.pc > 0).sort((a, b) => b.pc - a.pc); T.mix = mix;
     const why = m => {
       const f = FP.F[m.id], ax = AXES.map(a => ({ a, d: Math.abs(f[a.k] - mine[a.k]) })).sort((x, y) => x.d - y.d);
-      const say = a => AX_WORDS[a.k][mine[a.k] >= FP.avg[a.k] ? 0 : 1], far = ax[ax.length - 1].a;
-      return `Like ${esc(sname(m))}, you ${say(ax[0].a)} and ${say(ax[1].a)}.${manMe && m.ph.block.man ? ' You both mark man to man.' : ''} The biggest difference: you ${AX_WORDS[far.k][mine[far.k] > f[far.k] ? 2 : 3]}.`;
+      const say = a => axWord(T, a.k, mine[a.k] >= FP.avg[a.k] ? 0 : 1), far = ax[ax.length - 1].a;
+      return `Like ${esc(sname(m))}, you ${say(ax[0].a)} and ${say(ax[1].a)}.${manMe && m.ph.block.man ? ' You both mark man to man.' : ''} The biggest difference: you ${axWord(T, far.k, mine[far.k] > f[far.k] ? 2 : 3)}.`;
     };
     $('tSum').innerHTML = summary(T).map(p => `<p>${esc(p)}</p>`).join('');
     $('tDnaLine').innerHTML = mix.map(x => `<b>${x.pc}%</b> ${esc(x.m.name)}`).join('<span class="dot"> · </span>');
@@ -558,7 +566,7 @@ function boot(D) {
     $('tMatchV').innerHTML = `${g.r === 'w' ? 'You win' : g.r === 'l' ? `${esc(m.name)} wins` : 'A draw'}<span class="xg">${xg(g.you)} – ${xg(g.them)} in expected goals</span>`;
     const cls = k => { const d = P[k].you - P[k].them; return d > 0.04 ? 'w' : d < -0.04 ? 'l' : 'd'; };
     const line = (k, t) => `<li class="b-${cls(k)}"><b>${t}: ${xg(P[k].you)} – ${xg(P[k].them)}.</b> ${esc(P[k].mine[0] || '')} ${esc(P[k].theirs[0] || '')}</li>`;
-    $('tReport').innerHTML = `<li class="b-n scout"><b>Their tactics:</b> ${esc(scout(m))}</li>` + line('build', 'Build-up and press') + line('attack', 'Attack and block') + line('trans', 'Transitions') + `<li class="b-n"><b>Familiarity: +${xg(g.familiar)} to them.</b> ${esc(sname(m))}’s team has played this way for years; your tactics are new.</li>`;
+    $('tReport').innerHTML = `<li class="b-n scout"><b>Their tactics:</b> ${esc(scout(m))}</li>` + line('build', 'Build-up and press') + line('attack', 'Attack and block') + line('trans', 'Transitions') + (g.flaws.length ? `<li class="b-l"><b>Staff room: −${xg(g.flaws.reduce((a, f) => a + f.cost, 0) + g.org)} to you.</b> Your tactics contradict themselves: ${g.flaws.map(f => esc(f.t.replace(/\.$/, '').toLowerCase())).join('; ')}. ${g.flaws.length === 1 ? 'It' : 'Each'} also costs a little of everything you do.</li>` : '') + `<li class="b-n"><b>Familiarity: +${xg(g.familiar)} to them.</b> ${esc(sname(m))}’s team has played this way for years; your tactics are new.</li>`;
     $('tMoves').innerHTML = MOVES.map((t, i) => `<button class="btn" data-m="${i}" aria-pressed="${i === tMv}">${t}</button>`).join('');
     showMove(false);
   }

@@ -657,6 +657,10 @@ export function managerTactics(m, SEQ) {
   const wid = side => sl.filter(x => x.i && x.s === side && ['wing', 'over', 'att', 'ocb'].includes(r[x.i])).length;
   if (!wid(-1) && !wid(1)) { c.attack.final = 'through'; c.attack.focus = 'centre'; }
   else if (c.attack.final !== 'through' && (c.attack.focus === 'centre' || !wid(c.attack.focus === 'left' ? -1 : 1))) c.attack.focus = wid(-1) > wid(1) ? 'left' : wid(1) > wid(-1) ? 'right' : fy < 34 ? 'left' : 'right';
+  /* where the reading above disagrees with the manager's own page, the page wins: each "eng" entry in data/site.json
+     was checked by hand against his phase texts and articles */
+  for (const k in m.eng?.c || {}) { const [ph, id] = k.split('.'); c[ph][id] = m.eng.c[k]; }
+  for (const i in m.eng?.r || {}) r[+i] = m.eng.r[i];
   return (MT[m.id] = { fam: m.fam, c, r, shapes: { press: pr, block: bl } });
 }
 
@@ -686,24 +690,58 @@ function profile(sl, r, c, shapes) {
   /* the flank where the wide forward or wing-back does not track back (side +1 is their right, your left) */
   P0.weak = side => { const s = sl.find(x => x.i && x.s === side && ['w', 'wb'].includes(x.t) && ['if', 'att'].includes(r[x.i])); return s ? (s.t === 'w' ? 'inside forward' : 'wing-back') : null; };
   P0.c = c; P0.r = r; P0.wFocus = c.attack.focus === 'left' ? P0.wL : c.attack.focus === 'right' ? P0.wR : Math.max(P0.wL, P0.wR) * 0.75;
+  P0.runners = sl.filter(s => s.i && ['run', 'if', 'ss'].includes(r[s.i])).length;
+  P0.flaws = flawsOf(P0);
   return P0;
 }
 export function myProfile(T) { return profile(S(T), T.r, T.c, { press: pressShape(T), block: blockShape(T) }); }
-export function theirProfile(m, SEQ) { const mt = managerTactics(m, SEQ); return profile(slots(m.fam), mt.r, mt.c, mt.shapes); }
+/* a manager's flaws are kept for checking how he is read, but not charged: his team is real and rehearsed, so a
+   contradiction in his reading is a fault of the reading, not of his football */
+export function theirProfile(m, SEQ) { const mt = managerTactics(m, SEQ), p = profile(slots(m.fam), mt.r, mt.c, mt.shapes); p.readFlaws = p.flaws; p.flaws = []; return p; }
 
-const DRAW = 0.16, FAMILIAR = 0.11, H = { high: 1, mid: 0.65, low: 0.15 }, POSS = { high: 1, mid: 1.06, low: 1.15 };
+/* ---------- the staff room: choices inside one tactic that contradict each other ----------
+   Each conflict names the phase to fix it in and the Tactics explained page behind it. In a match it costs the part of
+   the game it belongs to: `cut` is the share of your own chances there that never happen, `give` the chances (xG) it
+   hands the opponent. These are charged on top of the duels, whoever the opponent is, because they are mistakes
+   against football, not against one manager. */
+const CONCEPT = { 'build-up-shapes': 'Build-up shapes', 'half-spaces': 'Half-spaces', 'overload-to-isolate': 'Overload to isolate', 'high-line': 'High line and offside trap', 'man-oriented-pressing': 'Man-oriented pressing', 'rest-defence': 'Rest defence', 'counter-pressing': 'Counter-pressing', 'low-block': 'Low and mid blocks', 'third-man': 'The third man' };
+function flawsOf(A) {
+  const c = A.c, out = [], add = (id, ph, part, cut, give, t, x, cid, level = 'conflict') => out.push({ id, ph, part, cut, give, t, x, c: cid, cn: CONCEPT[cid], level });
+  const side = c.attack.focus === 'left' ? 'left' : 'right';
+  if (c.build.route === 'long' && !A.aerial) {
+    if (!A.runners) add('long-nobody', 'build', 'build', 0.8, 0.16, 'Long to the forwards, but nobody up front to aim at.', 'You have no target man to win the header and no runner to chase it, so every long ball is their ball. Pick a target man or an advanced forward, or build through midfield.', 'build-up-shapes');
+    else add('long-no-target', 'build', 'build', 0, 0, 'Long to the forwards with runners but no target man.', 'Your runners can chase a ball over a high line, but nobody wins the header, so against a team that defends deep the long ball just comes back. Fine against a high press; think twice against a deep block.', 'build-up-shapes', 'note');
+  }
+  if (c.build.route === 'long' && c.build.height === 'bait') add('bait-long', 'build', 'build', 0.35, 0.06, 'You invite the press, then kick it long.', 'Starting deep only pays if you then pass through the press into the space behind it. Going long throws that space away and leaves the second ball near your own box. Start on the edge of the box, or build through midfield.', 'build-up-shapes');
+  if (c.attack.final === 'cross' && c.attack.focus === 'centre') add('cross-centre', 'attack', 'attack', 0.7, 0, 'Crosses, but you attack through the middle.', 'A cross comes from wide, so a team that combines through the centre has nobody out there to deliver it. Attack down one side, or pick a through ball.', 'overload-to-isolate');
+  if (c.attack.final === 'cutback' && c.attack.focus === 'centre') add('cutback-centre', 'attack', 'attack', 0.6, 0, 'Cut-backs, but you attack through the middle.', 'The cut-back is pulled back from the byline, and you only reach the byline down a flank. Attack down one side, or pick a through ball.', 'half-spaces');
+  if (c.attack.final !== 'through' && c.attack.focus !== 'centre' && A.wFocus < 1) add('no-width', 'attack', 'attack', 0.45, 0, `${c.attack.final === 'cross' ? 'Crosses' : 'Cut-backs'} down the ${side}, but nobody wide on the ${side}.`, `Nobody on the ${side} holds the touchline, so the ball never reaches the byline or a crossing position. Make the ${side} winger a winger, the full-back an overlapping full-back or the wing-back an attacking wing-back, or attack the other side.`, 'overload-to-isolate');
+  if (c.attack.final === 'cross' && !A.aerial && A.arrive < 3) add('cross-empty-box', 'attack', 'attack', 0.35, 0, 'Crosses, but almost nobody in the box.', `Only about ${NUM[Math.round(A.arrive)]} of your players get into the box and none of them is a target man, so the crosses land on their centre-backs. Add a target man or runners from midfield, or pick the cut-back.`, 'half-spaces');
+  if (c.attack.final === 'through' && !A.runners && A.late < 1) add('through-no-runner', 'attack', 'attack', 0.7, 0, 'Through balls, but nobody runs in behind.', 'A through ball needs a runner. You have no advanced forward, inside forward or shadow striker, and nobody arriving late from midfield. Give one of your forwards a running role, or pick another final ball.', 'third-man');
+  if (c.block.mark === 'man' && c.block.compact !== 'balanced') add('man-compact', 'block', 'attack', 0, 0.15, `Man-to-man marking, but told to ${c.block.compact === 'wide' ? 'cover the width' : 'stay narrow'}.`, `A man-marker goes wherever his man goes, so the shape of your block is set by their players, not by you. The two instructions pull each player two ways, and the gaps appear between them. Choose zonal marking to set the shape, or balanced to let the markers follow.`, 'man-oriented-pressing');
+  if (c.block.mark === 'man' && c.block.behave === 'stepup') add('man-stepup', 'block', 'attack', 0, 0.15, 'Man-to-man marking, but a line that steps up for offside.', 'An offside trap needs the back line to move as one; man-markers are following different men at different depths, so somebody always plays the runner on. Drop off, or mark zonally.', 'high-line');
+  if (c.press.height === 'low' && c.block.line === 'high') add('high-line-no-press', 'block', 'attack', 0, 0.18, 'A high line, but nobody presses the ball.', 'A high line survives only when the passer is under pressure; left alone, he picks out the run in behind every time. Press outside their box, or drop the line.', 'high-line');
+  if (c.trans.win === 'counter' && A.outlets < 1.5 + 1e-9 && !A.runners) add('counter-nobody', 'trans', 'trans', 0.7, 0, 'Counter at once, but nobody left up to counter.', 'Without the ball you keep one forward up and none of your forwards runs in behind, so the quick ball forward has nobody to find. Keep two up front, give a forward a running role, or keep the ball and settle.', 'counter-pressing');
+  if (c.trans.lose === 'counterpress' && A.rest < 3) add('thin-rest', 'trans', 'trans', 0, 0.15, `Counter-press, but only ${NUM[Math.round(A.rest)]} behind the ball.`, `When the counter-press is beaten there are only about ${NUM[Math.round(A.rest)]} of your players left between the ball and your goal. Counter-pressing needs a rest defence behind it: hold a full-back or a midfielder back, or regroup.`, 'rest-defence');
+  return out;
+}
+export const critique = T => myProfile(T).flaws;
+
+export const DRAW = 0.05, FAMILIAR = 0.11, CONFUSION = 0.06;
+const H = { high: 1, mid: 0.65, low: 0.15 }, POSS = { high: 1, mid: 1.06, low: 1.2 };
 /* A builds up against B's press */
 function duelBuild(A, B, who) {
   const why = [], a = A.c.build, p = B.c.press, h = H[p.height];
   if (p.height === 'low') return { a: 0.03, d: 0, s: 0.4, why: [[1, `${who.B} do not press, so ${who.a} build up without trouble.`]] };
   let s = -0.08;
   const pN = p.how === 'man' ? A.back : B.pressFront + (p.trigger === 'always' ? 1 : 0);
-  const num = clamp((A.back - pN) * 0.2, -0.4, 0.4); s += num;
+  /* a long ball skips the press, so the count at the back and in midfield hardly matters */
+  const lng = a.route === 'long' ? 0.25 : 1, num = clamp((A.back - pN) * 0.2, -0.4, 0.4) * lng; s += num;
   if (Math.abs(num) >= 0.15) why.push([Math.abs(num), num > 0 ? `${who.a} have ${A.back % 1 ? Math.floor(A.back) + ' and a half' : A.back} players (counting the keeper) against ${who.Bp} ${pN} pressers, so there is always a free man.` : `${who.Bp} ${pN} pressers outnumber ${who.ap} ${A.back % 1 ? Math.floor(A.back) + ' and a half' : A.back} players at the back.`]);
-  const md = clamp((A.mid - B.pressFront - 1) * 0.06, -0.15, 0.15); s += md;
+  const md = clamp((A.mid - B.pressFront - 1) * 0.06, -0.15, 0.15) * lng; s += md;
   if (a.route === 'middle') {
-    s += 0.12;
-    if (p.how === 'outside') { s += 0.25; why.push([0.25, `${who.B} show the ball wide, but ${who.a} go through the middle, which they leave open.`]); }
+    s += 0.06;
+    if (p.how === 'outside') { s += 0.18; why.push([0.18, `${who.B} show the ball wide, but ${who.a} go through the middle, which they leave open.`]); }
     else if (p.how === 'inside') { const t = A.create >= 2 ? 0.05 : -0.25; s += t; why.push([0.25, t > 0 ? `${who.B} force the ball inside, but ${who.a} have enough creators in midfield to play through the trap.` : `${who.B} force the ball inside into their midfield trap, and ${who.a} do not have the extra creator to play through it.`]); }
   } else if (a.route === 'wide') {
     if (p.how === 'inside') { s += 0.18; why.push([0.18, `${who.B} force the ball inside, so ${who.ap} passes down the touchline go round the press.`]); }
@@ -711,15 +749,15 @@ function duelBuild(A, B, who) {
     if (p.trigger === 'fb') { s -= 0.15; why.push([0.15, `${who.B} jump on the pass to the full-back, ${who.ap} first pass.`]); }
   } else {
     const t = -0.22 + 0.24 * Math.min(1, A.aerial) + 0.12 * Math.min(1, A.pace / 2) + (p.how === 'man' ? 0.15 : 0) - (p.height === 'mid' ? 0.14 : 0) + (B.blockBack >= 5 ? -0.06 : 0);
-    s += t; why.push([Math.abs(t) + 0.1, t > 0 ? `${who.a} go long over the press${A.aerial ? ' to the target man' : ' for the runners'}${p.how === 'man' ? ', and man-marking leaves nobody spare to win the second ball' : ''}.` : `${who.a} go long, but without a target man or runners in behind the ball just comes back.`]);
+    s += t; why.push([Math.abs(t) + 0.1, t > 0 ? `${who.a} go long over the press${A.aerial ? ' to the target man' : ' for the runners'}${p.how === 'man' ? ', and man-marking leaves nobody spare to win the second ball' : ''}.` : A.aerial || A.runners ? `${who.a} go long, but ${who.Bp} ${p.height === 'mid' ? 'press waits outside the box, so their defenders are set to win the long ball' : 'defenders win the long ball and it just comes back'}.` : `${who.a} go long, but without a target man or runners in behind the ball just comes back.`]);
   }
   if (p.how === 'man') { const t = (A.rot >= 2.5 ? 0.18 : A.rot >= 1.5 ? 0 : -0.24) + 0.06 * Math.min(2, A.pace / 1.5); s += t; if (a.route !== 'long') why.push([Math.abs(t) + 0.05, t > 0 ? `${who.B} mark man for man, and ${who.ap} players who drop and drift drag the markers away.` : `${who.B} mark man for man and ${who.ap} players stay in their positions, so every pass has a man on it.`]); }
   if (B.c.block.line === 'high' && a.route !== 'long') { s -= 0.07; why.push([0.07, `${who.Bp} high back line keeps the press compact, so there is little room between ${who.Bp} lines to play into.`]); }
   if (B.c.block.line === 'high' && a.route === 'long') { s += 0.08; why.push([0.08, `${who.a} go long into the space behind ${who.Bp} high line.`]); }
   if (p.trigger === 'back' && a.route !== 'long') { s -= 0.12; why.push([0.12, `${who.B} jump on back passes, which ${who.ap} short build-up keeps making.`]); }
   if (p.trigger === 'back' && a.route === 'long') { s += 0.1; why.push([0.1, `${who.B} wait for a back pass that never comes: ${who.a} go long.`]); }
-  if (p.trigger === 'always') { const t = A.back > pN - 1 ? 0.15 : -0.12; s += t; why.push([0.15, t > 0 ? `${who.B} press every pass, but with enough men at the back ${who.a} find the gaps it leaves.` : `${who.B} press every pass with an extra man and ${who.a} have nobody spare.`]); }
-  const k = { bait: a.route === 'long' ? 0.9 : p.height === 'high' ? (s > 0 ? 1.2 : 1.6) : (s > 0 ? 0.9 : 1.3), normal: 1, high: s > 0 ? 0.8 : 0.65 }[a.height];
+  if (p.trigger === 'always' && a.route !== 'long') { const t = A.back > pN - 1 ? 0.15 : -0.12; s += t; why.push([0.15, t > 0 ? `${who.B} press every pass, but with enough men at the back ${who.a} find the gaps it leaves.` : `${who.B} press every pass with an extra man and ${who.a} have nobody spare.`]); }
+  const k = { bait: a.route === 'long' ? 0.9 : p.height === 'high' ? (s > 0 ? 1.1 : 1.6) : (s > 0 ? 0.9 : 1.3), normal: 1, high: s > 0 ? 0.9 : 0.6 }[a.height];
   if (a.height === 'bait' && a.route === 'long') why.push([0.15, `${who.a} invite the press and then kick it long, so the space the bait created is never used.`]);
   if (a.height === 'bait' && p.height === 'high' && s > 0) why.push([0.2, `${who.a} start deep and invite ${who.Bp} press, so beating it leaves space behind.`]);
   if (a.height === 'bait' && s < 0) why.push([0.2, `${who.a} start deep, so the balls ${who.B} win are close to goal.`]);
@@ -736,9 +774,9 @@ function duelAttack(A, B, who) {
     if (b.behave === 'stepup') add(A.late >= 1 ? 0.1 : -0.22, A.late >= 1 ? `${who.B} step up for offside, but ${who.ap} runners arrive from deep and stay onside.` : `${who.B} step up together and catch ${who.ap} lone runner offside.`);
     if (a.tempo === 'quick') add(b.line === 'deep' ? 0 : 0.1, `${who.a} play the ball early, before the line is set.`);
   } else if (a.final === 'cross') {
-    add(-0.1 + 0.05 * Math.min(4, A.arrive) + 0.18 * Math.min(1, A.aerial), A.aerial ? `${who.a} cross for the target man with ${Math.round(A.arrive)} players arriving.` : `${who.a} cross with ${Math.round(A.arrive)} players arriving but no target man.`);
-    add(A.wFocus >= 1 ? 0.05 : -0.2, A.wFocus >= 1 ? '' : `${who.a} have nobody wide on the side they attack, so the crosses come from the half-space.`);
-    add({ narrow: 0.18, balanced: 0, wide: -0.1 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block gives ${who.ap} crossers all the time they want.` : b.compact === 'wide' ? `${who.B} cover the width, so the crossers are pressed.` : '');
+    add(-0.14 + 0.04 * Math.min(4, A.arrive) + 0.13 * Math.min(1, A.aerial), A.aerial ? `${who.a} cross for the target man with ${Math.round(A.arrive)} players arriving.` : `${who.a} cross with ${Math.round(A.arrive)} players arriving but no target man.`);
+    add(A.wFocus >= 1 ? 0.05 : -0.2, A.wFocus >= 1 ? '' : `${who.a} have nobody wide on the side ${who.a} attack, so the crosses come from the half-space.`);
+    add({ narrow: 0.12, balanced: 0, wide: -0.1 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block gives ${who.ap} crossers all the time they want.` : b.compact === 'wide' ? `${who.B} cover the width, so the crossers are pressed.` : '');
     add(b.line === 'deep' ? -0.1 : b.line === 'high' ? 0.08 : 0, b.line === 'deep' ? `${who.Bp} deep line has bodies in the box to head the crosses away.` : '');
     add(B.blockBack >= 5 ? -0.08 : 0, B.blockBack >= 5 ? `${who.B} defend the box with five.` : '');
   } else {
@@ -754,7 +792,7 @@ function duelAttack(A, B, who) {
      width is free */
   add({ deep: 0.13, mid: -0.04, high: -0.06 }[b.line], b.line === 'mid' ? `${who.Bp} mid block keeps its lines close together.` : b.line === 'deep' ? `${who.B} sit deep, so ${who.a} camp around their box.` : b.line === 'high' ? `${who.Bp} high line squeezes the space ${who.a} have to play in.` : '');
   if (false) add(0, b.line === 'deep' ? `${who.B} sit deep, so ${who.a} camp around their box.` : b.line === 'high' ? `${who.Bp} high line squeezes the space ${who.a} have to play in.` : '');
-  add({ narrow: 0.05, balanced: 0, wide: 0.08 }[b.compact], b.compact === 'wide' ? `${who.B} spread across the width, leaving gaps between their players.` : '');
+  add({ narrow: 0, balanced: 0, wide: 0.08 }[b.compact], b.compact === 'wide' ? `${who.B} spread across the width, leaving gaps between their players.` : '');
   if (a.final === 'through' && b.compact === 'wide') add(0.08, `${who.ap} through balls go through the gaps in ${who.Bp} wide block.`);
   add(-0.06 * Math.min(2, B.screen) * (a.focus === 'centre' || a.final === 'through' ? 1 : 0.4), B.screen >= 1 ? `${who.Bp} anchor screens the space in front of their defence.` : '');
   if (a.final === 'through') add(0.05 * Math.min(1.5, A.create), A.create >= 1 ? `${who.a} have a creator to play the through ball.` : '');
@@ -766,15 +804,15 @@ function duelAttack(A, B, who) {
   add(clamp(0.06 * (B.outlets - 2.5), -0.06, 0.12), B.outlets > 3 ? `${who.Bp} forwards stay up for the counter instead of defending, so ${who.Bp} block is short of men.` : '');
   if (a.focus !== 'centre') { const fs = a.focus === 'left' ? 1 : -1, wk = B.weak(fs); add(wk ? 0.08 : 0, `${who.a} attack the side where ${who.Bp} ${wk} does not track back.`); }
   if (a.focus === 'centre') {
-    add(0.08 * Math.min(2, A.create), A.create >= 1.5 ? `${who.ap} creators combine between the lines.` : '');
-    add({ narrow: -0.3, balanced: 0, wide: 0.25 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block shuts the middle where ${who.a} want to play.` : b.compact === 'wide' ? `${who.B} cover the width, which leaves gaps in the middle for ${who.ao}.` : '');
+    add(0.06 * Math.min(2, A.create), A.create >= 1.5 ? `${who.ap} creators combine between the lines.` : '');
+    add({ narrow: -0.3, balanced: 0, wide: 0.1 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block shuts the middle where ${who.a} want to play.` : b.compact === 'wide' ? `${who.B} cover the width, which leaves gaps in the middle for ${who.ao}.` : '');
     add(b.shape === 'one' ? -0.1 : 0, `${who.Bp} extra midfielder clogs the middle.`);
   } else {
     add((A.c.attack.focus === 'left' ? A.wL : A.wR) >= 2 ? 0.06 : 0, `${who.a} overload one flank with two wide players.`);
     add(b.compact === 'wide' ? -0.1 : 0, b.compact === 'wide' ? `${who.B} keep a player on each flank, so ${who.ap} overload meets a full-back and a winger.` : '');
   }
   if (a.tempo === 'patient') {
-    add(b.compact === 'narrow' ? 0.2 : 0, `${who.ap} patient passing switches play and pulls ${who.Bp} narrow block apart.`);
+    add(b.compact === 'narrow' ? 0.12 : 0, `${who.ap} patient passing switches play and pulls ${who.Bp} narrow block apart.`);
     add(b.line === 'high' ? -0.1 : 0, `${who.ap} patience gives ${who.Bp} high line time to squeeze.`);
   } else add(b.line === 'deep' ? -0.12 : 0, `${who.a} rush forward into ${who.Bp} set, deep block.`);
   add(B.c.press.height === 'low' ? -0.08 : 0, `${who.B} never leave their shape to press, so ${who.ap} attack always meets a set block.`);
@@ -817,9 +855,21 @@ export function judge(Y, O) {
     attack: { you: ya.a * POSS[O.c.press.height] + tt.keep * ya.a, them: ta.a * POSS[Y.c.press.height] + yt.keep * ta.a, mine: tidy([...ya.why, ...noPress(O, 'They never press, so you have the ball for longer and attack more often.')]), theirs: tidy([...ta.why, ...noPress(Y, 'You never press, so they have the ball for longer and attack more often.')]) },
     trans: { you: yt.a + tt.d, them: tt.a + yt.d, mine: tidy(tt.why), theirs: tidy(yt.why) }
   };
+  /* contradictions inside a tactic: each side's own conflicts cost it in the part of the game where they show */
+  const flaws = []; let org = 0;
+  for (const [S0, mine, other] of [[Y, 'you', 'them'], [O, 'them', 'you']]) for (const f of S0.flaws || []) {
+    const P0 = part[f.part], lost = P0[mine] * f.cut; P0[mine] -= lost; P0[other] += f.give;
+    if (mine === 'you' && f.level === 'conflict') flaws.push({ ...f, cost: lost + f.give });
+  }
+  /* and players given two jobs do neither well: every conflict also takes a little off everything that side does */
+  for (const [S0, mine] of [[Y, 'you'], [O, 'them']]) {
+    const n = (S0.flaws || []).filter(f => f.level === 'conflict').length, k = Math.min(0.3, CONFUSION * n);
+    if (!n) continue;
+    for (const P0 of Object.values(part)) { const lost = P0[mine] * k; P0[mine] -= lost; if (mine === 'you') org += lost; }
+  }
   /* tactical familiarity: their side has rehearsed its system for years, yours is new */
   const you = part.build.you + part.attack.you + part.trans.you, them = part.build.them + part.attack.them + part.trans.them + FAMILIAR;
-  return { you, them, part, familiar: FAMILIAR, r: you - them > DRAW ? 'w' : them - you > DRAW ? 'l' : 'd' };
+  return { you, them, part, flaws, org, familiar: FAMILIAR, r: you - them > DRAW ? 'w' : them - you > DRAW ? 'l' : 'd' };
 }
 
 /* ---------- a match: the verdict, and the four moves shown on the board ---------- */
@@ -848,11 +898,20 @@ export function myRaw(T) {
   const span = a => Math.max(...a) - Math.min(...a);
   return { press: avg(pr.map(p => p.x)), line: backLine(bl), compact: -(span(bl.map(p => p.x)) * span(bl.map(p => p.y))), width: span(at.map(p => p.y)), build: avg(bu.map(p => p.x)) };
 }
+/* the words for one axis of the DNA. Width is how far apart your players stand in attack, which is not where the ball
+   goes: a team that keeps its wingers on the touchlines can still combine through the middle, so say both */
+export function axWord(T, k, i) {
+  const w = AX_WORDS[k][i], f = T.c.attack.focus;
+  if (k !== 'width') return w;
+  if (f === 'centre' && i % 2 === 0) return w + ' to pin their full-backs, then combine through the middle';
+  if (f !== 'centre' && i % 2 === 1) return w + ', overloading the ' + f;
+  return w;
+}
 export const AX_WORDS = {
   press: ['press higher than most', 'wait further back than most before pressing', 'press higher', 'press less high'],
   line: ['hold a higher back line than most', 'defend with a deeper back line than most', 'hold a higher line', 'defend deeper'],
   compact: ['defend more compactly than most', 'cover more of the pitch than most without the ball', 'defend more compactly', 'cover more of the pitch'],
-  width: ['attack wider than most', 'attack more through the middle than most', 'attack wider', 'attack more narrowly'],
+  width: ['keep more width in attack than most', 'keep your attackers closer together than most', 'keep more width in attack', 'keep your attackers closer together'],
   build: ['start the build-up higher than most', 'build from deeper than most', 'start the build-up higher', 'build from deeper']
 };
 
