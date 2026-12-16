@@ -1,0 +1,164 @@
+import { dist, clamp } from './util.js';
+
+/* ===================== WHITEBOARD: draw a move on the builder pitch =====================
+   A coach's pen for the on-the-ball phases. With the run pen, a stroke that starts on one of your players is his run;
+   with the pass pen, a stroke from the player on the ball is a pass, to whoever is nearest where it ends (or into
+   space, or a shot if it ends in the goal). The strokes are read in the order they were drawn and turned into the
+   same step list the engine plays for every other move, so the opponents defend it as they would any move.
+   Prototype: the engine still draws its own curves for runs, not the exact line you drew. */
+
+const NS = 'http://www.w3.org/2000/svg';
+const VB = '-16.5 -6.8 138 77.6';
+const NEAR_RUN = 4, NEAR_PASS = 6, CATCH = 5.5;
+const INK = { run: '#1f2328', pass: '#2456c9' };
+
+const CSS = `
+.screen svg.wb{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:none;cursor:crosshair}
+.screen svg.wb[hidden]{display:none}
+.wbbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.wbbar[hidden],.wbbar .wbtools[hidden]{display:none}
+.wbbar .wbtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wbbar .seg button{min-height:40px}
+.wbhint{flex-basis:100%;margin:2px 0 0;min-height:1.4em}
+.wbhint.warn{color:#c62a1f}
+`;
+
+const simplify = (pts, min = 0.9) => pts.reduce((out, p, k) => { if (!out.length || k === pts.length - 1 || dist(p, out[out.length - 1]) >= min) out.push(p); return out; }, []);
+const pathD = pts => pts.map((p, k) => (k ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join(' ');
+const R = p => ({ x: clamp(p.x, 1, 104), y: clamp(p.y, 1, 67) });
+
+/* what a run looks like, in words a coach would use (your team attacks left to right) */
+function runWords(a, z) {
+  const dx = z.x - a.x, inside = Math.abs(z.y - 34) < Math.abs(a.y - 34) - 4, wide = Math.abs(z.y - 34) > Math.abs(a.y - 34) + 4;
+  if (z.x > 88 && Math.abs(z.y - 34) < 20 && dx > 4) return 'attacks the box';
+  if (dx > 10) return inside ? 'runs inside and forward' : wide ? 'runs forward and wide' : 'runs forward';
+  if (dx < -6) return 'drops to come short';
+  return inside ? 'moves inside' : wide ? 'moves out wide' : 'shifts across';
+}
+
+/* turn the strokes into the engine's step list, and say what each stroke did */
+export function readStrokes(strokes, start) {
+  const pos = start.team.map(p => ({ ...p })), L = start.labels;
+  const nm = i => i === 0 ? 'keeper' : (L[i] || 'player');
+  let holder = start.holder, ball = { ...pos[holder] }, pending = {}, pendingTxt = [], done = false;
+  const steps = [{ b: holder, beat: 'Your move', cap: `The ${nm(holder)} has the ball.` }], notes = [];
+  const mvs = o => Object.entries(o).map(([i, p]) => `${i}:${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const flush = (b, beat, cap) => { steps.push({ b, mv: mvs(pending), beat, cap: [cap, ...pendingTxt].filter(Boolean).join(' ') }); pending = {}; pendingTxt = []; };
+  const nearest = (p, skip) => { let bi = -1, bd = Infinity; pos.forEach((q, i) => { if (i === skip) return; const d = dist(p, q); if (d < bd) { bd = d; bi = i; } }); return { i: bi, d: bd }; };
+  for (const s of strokes) {
+    const a = s.pts[0], z = R(s.pts[s.pts.length - 1]);
+    if (done) { notes.push({ ok: false, t: 'The move already ended with a shot. Undo it to keep drawing.' }); continue; }
+    if (s.kind === 'run') {
+      const { i, d } = nearest(a, 0);
+      if (i < 1 || d > NEAR_RUN) { notes.push({ ok: false, t: 'Start a run on one of your players.' }); continue; }
+      if (holder === i) { /* the man on the ball carries it: his run is a step of its own */
+        if (Object.keys(pending).length) flush(holder, 'Off the ball', '');
+        pending[i] = z; pos[i] = z; ball = { ...z };
+        flush(i, 'Carry', `The ${nm(i)} carries it ${runWords(a, z).replace(/^runs |^moves /, '')}.`);
+        notes.push({ ok: true, t: `${nm(i)} carries the ball` });
+      } else {
+        pending[i] = z; pos[i] = z; pendingTxt.push(`The ${nm(i)} ${runWords(a, z)}.`);
+        notes.push({ ok: true, t: `${nm(i)} ${runWords(a, z)}` });
+      }
+    } else {
+      if (dist(a, ball) > NEAR_PASS) { notes.push({ ok: false, t: 'Start a pass from the player on the ball (circled).' }); continue; }
+      const from = holder;
+      if (z.x > 101 && z.y > 27 && z.y < 41) {
+        flush([105, clamp(z.y, 30.5, 37.5)], 'Shot', `${from != null ? `The ${nm(from)}` : 'He'} shoots.`);
+        done = true; holder = null; notes.push({ ok: true, t: 'Shot' }); continue;
+      }
+      const { i, d } = nearest(z, from);
+      if (i >= 0 && d <= CATCH) {
+        flush(i, `To the ${nm(i)}`, `${from != null ? `The ${nm(from)}` : 'It'} finds the ${nm(i)}.`);
+        holder = i; ball = { ...pos[i] }; notes.push({ ok: true, t: `pass to the ${nm(i)}` });
+      } else {
+        flush([z.x, z.y], 'Into space', `${from != null ? `The ${nm(from)} plays` : 'It goes'} it into space.`);
+        holder = null; ball = { ...z }; notes.push({ ok: true, t: 'pass into space' });
+      }
+    }
+  }
+  if (Object.keys(pending).length) flush(holder ?? [ball.x, ball.y], 'Off the ball', '');
+  return { steps, notes, holder, ball };
+}
+
+export function mountWhiteboard(o) {
+  if (!document.getElementById('wb-css')) { const st = document.createElement('style'); st.id = 'wb-css'; st.textContent = CSS; document.head.appendChild(st); }
+  const screen = o.screen;
+  screen.querySelector('svg.wb')?.remove();
+  const ov = document.createElementNS(NS, 'svg'); ov.setAttribute('viewBox', VB); ov.setAttribute('class', 'wb'); ov.setAttribute('aria-hidden', 'true'); ov.toggleAttribute('hidden', true);
+  screen.appendChild(ov);
+  o.after.parentNode.querySelector('.wbbar')?.remove();
+  const bar = document.createElement('div'); bar.className = 'wbbar';
+  bar.innerHTML = `<button class="btn" data-wb="toggle" aria-pressed="false">Draw a move</button>
+    <span class="wbtools" hidden><span class="seg" role="group" aria-label="Pen"><button data-pen="run" aria-pressed="true">Run</button><button data-pen="pass" aria-pressed="false">Pass</button></span>
+    <button class="btn" data-wb="undo">Undo</button><button class="btn" data-wb="clear">Clear</button><button class="btn solid" data-wb="play">Play my move</button></span>
+    <p class="small wbhint" aria-live="polite"></p>`;
+  o.after.insertAdjacentElement('afterend', bar);
+  const $b = s => bar.querySelector(s), hint = $b('.wbhint');
+  const store = {}; /* strokes per formation and phase, kept while the page is open */
+  let on = false, pen = 'run', cur = null, start = null;
+  const key = () => o.key();
+  const strokes = () => (store[key()] ||= []);
+  const say = (t, warn) => { hint.textContent = t; hint.classList.toggle('warn', !!warn); };
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || ov).appendChild(e); return e; };
+
+  function paint() {
+    ov.innerHTML = '';
+    if (!on || !start) return;
+    const defs = el('defs', {});
+    for (const k in INK) { const m = el('marker', { id: 'wbh-' + k, viewBox: '0 0 6 6', refX: 4.6, refY: 3, markerWidth: 4.2, markerHeight: 4.2, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M.6 .6 L5 3 L.6 5.4', fill: 'none', stroke: INK[k], 'stroke-width': 1.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m); }
+    const read = readStrokes(strokes(), start);
+    strokes().forEach((s, k) => {
+      const bad = read.notes[k] && !read.notes[k].ok;
+      el('path', { d: pathD(s.pts), fill: 'none', stroke: INK[s.kind], 'stroke-width': s.kind === 'run' ? .42 : .38, 'stroke-dasharray': s.kind === 'pass' ? '1.1 .8' : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: bad ? .3 : .9, 'marker-end': `url(#wbh-${s.kind})` });
+      const m = s.pts[Math.floor(s.pts.length / 2)];
+      const g = el('g', { transform: `translate(${m.x.toFixed(2)} ${(m.y - 1.6).toFixed(2)})`, opacity: bad ? .35 : 1 });
+      el('circle', { r: 1.15, fill: '#fdfdfb', stroke: INK[s.kind], 'stroke-width': .16 }, g);
+      const t = el('text', { y: .48, 'text-anchor': 'middle', 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 1.4, fill: INK[s.kind] }, g); t.textContent = k + 1;
+    });
+    /* who has the ball now: the next pass starts here */
+    if (read.ball && !strokes().some((_, k) => read.notes[k]?.t === 'Shot')) el('circle', { cx: read.ball.x.toFixed(2), cy: read.ball.y.toFixed(2), r: 2.9, fill: 'none', stroke: INK.pass, 'stroke-width': .26, 'stroke-dasharray': '.7 .55' });
+    if (cur) el('path', { d: pathD(cur.pts), fill: 'none', stroke: INK[cur.kind], 'stroke-width': .4, 'stroke-dasharray': cur.kind === 'pass' ? '1.1 .8' : 'none', 'stroke-linecap': 'round', opacity: .7 });
+    return read;
+  }
+  function status() {
+    const n = strokes().length, read = start ? readStrokes(strokes(), start) : null, last = read?.notes[n - 1];
+    if (last && !last.ok) return say(last.t, true);
+    if (!n) return say(pen === 'run' ? 'Run pen: drag from a player to where he should run. Switch to Pass to move the ball from the circled player.' : 'Pass pen: drag from the circled player to a team-mate, into space, or into the goal to shoot.');
+    const passes = strokes().filter(s => s.kind === 'pass').length, runs = n - passes;
+    say(`${runs} run${runs === 1 ? '' : 's'}, ${passes} pass${passes === 1 ? '' : 'es'}. Last: ${last.t}. Press Play my move to see it against their defence.`);
+  }
+  function refresh() {
+    const ok = o.drawable();
+    bar.hidden = !ok; if (!ok) setOn(false);
+    start = ok ? o.start() : null;
+    ov.toggleAttribute('hidden', !on); paint(); if (on) status();
+  }
+  function setOn(v) {
+    on = v; $b('[data-wb="toggle"]').setAttribute('aria-pressed', String(on)); $b('[data-wb="toggle"]').textContent = on ? 'Stop drawing' : 'Draw a move';
+    $b('.wbtools').hidden = !on; ov.toggleAttribute('hidden', !on); if (!on) say('');
+    if (on) { o.edit(); start = o.start(); status(); }
+    paint();
+  }
+  const ptOf = e => { const pt = ov.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(ov.getScreenCTM().inverse()); return { x: clamp(q.x, 0, 105), y: clamp(q.y, 0, 68) }; };
+  ov.addEventListener('pointerdown', e => { if (!on) return; e.preventDefault(); ov.setPointerCapture(e.pointerId); cur = { kind: pen, pts: [ptOf(e)] }; paint(); });
+  ov.addEventListener('pointermove', e => { if (!cur) return; const p = ptOf(e); if (dist(p, cur.pts[cur.pts.length - 1]) > .35) { cur.pts.push(p); paint(); } });
+  const end = () => { if (!cur) return; const s = { kind: cur.kind, pts: simplify(cur.pts) }; cur = null; if (s.pts.length > 1 && dist(s.pts[0], s.pts[s.pts.length - 1]) > 2.5) strokes().push(s); else say('Draw a longer line: a tap does nothing.', true); paint(); if (strokes().length) status(); };
+  ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.pen) { pen = b.dataset.pen; bar.querySelectorAll('[data-pen]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (!strokes().length) status(); return; }
+    const w = b.dataset.wb;
+    if (w === 'toggle') setOn(!on);
+    else if (w === 'undo') { strokes().pop(); paint(); status(); }
+    else if (w === 'clear') { strokes().length = 0; paint(); status(); }
+    else if (w === 'play') {
+      if (!start) return;
+      const read = readStrokes(strokes(), start);
+      if (read.steps.length < 2) return say('Draw at least one run or pass first.', true);
+      ov.toggleAttribute('hidden', true);
+      o.play({ ...start.seq, base: start.team.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '), steps: read.steps, fix: undefined });
+    }
+  });
+  return { refresh, get on() { return on; } };
+}
