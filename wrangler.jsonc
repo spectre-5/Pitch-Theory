@@ -1,0 +1,8 @@
+{
+  // A static site: every file in the repo root is served as-is (see .assetsignore for what is left out).
+  "name": "pitch-theory",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." },
+  // Needed for the pull-request preview builds (`npx wrangler preview`). It can stay empty.
+  "previews": {}
+}

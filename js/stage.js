@@ -82,7 +82,7 @@ export function Stage(host, opts = {}) {
     scr.querySelector('.bug span').textContent = info.bug || '';
     scr.querySelector('.slow').hidden = !info.slow;
     /* the shape the team is really in at this step, as text only: no lines added to the pitch */
-    const lab = (s.side === 'att' || s.side === 'def') && s.team && !s.nolab ? shapeOf(s.team) + (s.side === 'att' ? ' with the ball' : ' without the ball') : '';
+    const lab = (s.side === 'att' || s.side === 'def') && s.team && !s.nolab && (s.shape ?? shapeOf(s.team)) ? (s.shape ?? shapeOf(s.team)) + (s.side === 'att' ? ' with the ball' : ' without the ball') : '';
     const shp = scr.querySelector('.shp'); shp.hidden = !lab; shp.textContent = lab; shapeT.textContent = lab;
     scr.querySelector('.lower b').textContent = s.beat || ''; scr.querySelector('.lower p').textContent = s.cap || '';
     scr.querySelector('.lower').hidden = !(s.beat || s.cap);

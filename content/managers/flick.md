@@ -56,7 +56,7 @@ Barcelona scored 102 league goals in 2024–25, more than any other team in Euro
 
 **Germany, 2021–23.** A difficult spell. Germany went out in the group stage of the 2022 World Cup, and Flick was sacked in September 2023 after a heavy home defeat to Japan.
 
-**Barcelona, since 2024.** The same principles with a younger, technical squad. Barcelona won La Liga, the Copa del Rey and the Spanish Super Cup in Flick’s first season.
+**Barcelona, since 2024.** The same principles with a younger, technical squad. Barcelona won La Liga, the Copa del Rey and the Spanish Super Cup in Flick’s first season, and La Liga again in 2025–26.
 
 ## How teams beat it
 

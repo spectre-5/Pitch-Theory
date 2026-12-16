@@ -52,7 +52,7 @@ Conte’s teams press at mid-height in a 3-4-3 and drop into a compact 5-4-1 whe
 
 **Inter, 2019–21.** Serie A in 2021, ending Juventus’s run of nine titles in a row.
 
-**Tottenham, 2021–23, and Napoli, since 2024.** Conte won Serie A again with Napoli, his third Italian club to win the league under him.
+**Tottenham, 2021–23, and Napoli, 2024–26.** Conte won Serie A again with Napoli in 2024–25, his third Italian club to win the league under him. He left Napoli in May 2026 and has not taken a new job since.
 
 ## How teams beat it
 

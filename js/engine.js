@@ -20,12 +20,15 @@ export function holdLine(d, b, goalX) {
   return d;
 }
 /* the pressing player steps to the ball goal-side, but never onto or behind the goal line, and nobody presses a shot */
-export function pressBall(def, b, goalX, reach, skip, support) {
+export function pressBall(def, b, goalX, reach, skip, support, gap = 1.9, from = null) {
   if (Math.abs(b.x - goalX) < 5) return -1;
   let pi = -1, pd = Infinity;
-  def.forEach((p, i) => { if (!i || (skip && skip[i])) return; const d = dist(p, b); if (d < pd) { pd = d; pi = i; } });
+  /* a man the ball has already gone past cannot get goal-side of it to press */
+  const s = goalX > 50 ? 1 : -1;
+  /* the presser is the man who can get there first from where he really is, not from where the block will be */
+  def.forEach((p, i) => { if (!i || (skip && skip[i]) || (b.x - p.x) * s > 5) return; const d = from ? Math.max(dist(p, b), dist(from[i], b) * 0.8) : dist(p, b); if (d < pd) { pd = d; pi = i; } });
   if (pd >= reach) return -1;
-  const t = toward(b, { x: goalX, y: 34 }, 1.9), lim = goalX > 50 ? 103 : 2;
+  const t = toward(b, { x: goalX, y: 34 }, gap), lim = goalX > 50 ? 103 : 2;
   def[pi] = { x: goalX > 50 ? Math.min(t.x, lim) : Math.max(t.x, lim), y: t.y };
   /* cover: the next nearest team-mate steps in behind the presser, so the press is a pair and not a lone runner */
   if (support) {
@@ -221,34 +224,168 @@ export function vsDefender(blockP, man, setp, press) {
   fn.high = hp; fn.reach = reachP;
   return fn;
 }
+/* The defending side's back line: the outfield players whose authored spot is within 6 m of the deepest one. */
+const backLineOf = (base, sg) => { const xs = base.map((p, i) => i ? p.x * sg : -Infinity), deep = Math.max(...xs); return base.map((p, i) => i > 0 && xs[i] > deep - 6); };
+/* Hold the back line together: no unscripted back-line player more than a couple of metres off the line's height (the
+   far-side one may sit a step deeper to cover). */
+function lineUp(def, back, fixed, b, sg) {
+  const ids = def.map((p, i) => i).filter(i => back[i] && !fixed[i]); if (ids.length < 2) return;
+  const xs = ids.map(i => def[i].x * sg).sort((a, c) => a - c), line = xs[Math.floor(xs.length / 2)];
+  const far = ids.reduce((a, i) => Math.abs(def[i].y - b.y) > Math.abs(def[a].y - b.y) ? i : a, ids[0]);
+  ids.forEach(i => { const c = line + (i === far && ids.length > 3 ? 1.5 : 0), x = clamp(def[i].x * sg, c - 2.5, c + 2.5); def[i] = { x: x * sg, y: def[i].y }; });
+}
+/* Only the presser goes right up to the ball; his cover stays 4 m off, and everyone else keeps 6 m from it (near his own
+   box only the 3 m that stops two men standing on the ball). A man who has slid too close goes back towards his zone,
+   so the others hold their places instead of forming a ring around the ball. */
+function unCrowd(def, zone, b, presser, cover, sg, deep) {
+  def.forEach((p, i) => {
+    if (!i || presser.has(i)) return; const min = deep ? 3 : cover.has(i) ? 4 : 6; if (dist(p, b) >= min) return;
+    const z = zone[i]; let q = null;
+    for (let t = 0.1; t <= 1.001; t += 0.1) { const c = { x: p.x + (z.x - p.x) * t, y: p.y + (z.y - p.y) * t }; if (dist(c, b) >= min) { q = c; break; } }
+    if (!q) { const d = dist(z, b), ux = d < 0.1 ? -sg : (z.x - b.x) / d, uy = d < 0.1 ? 0 : (z.y - b.y) / d; q = { x: b.x + ux * min, y: b.y + uy * min }; }
+    def[i] = { x: clamp(q.x, 1.5, 103.5), y: clamp(q.y, 2, 66) };
+  });
+}
+/* A pass that gets through went past the defenders, not through them: an unscripted defender standing on its line when
+   it is played is moved just off it, to the side he would have been screening from. */
+function clearLane(D, a, z, fixed, gap = 2) {
+  const L = dist(a, z); if (L < 6 || L > 30) return;
+  D.forEach((p, i) => {
+    if (!i || fixed[i]) return; const t = ((p.x - a.x) * (z.x - a.x) + (p.y - a.y) * (z.y - a.y)) / (L * L); if (t < 0.12 || t > 0.88) return;
+    const c = { x: a.x + (z.x - a.x) * t, y: a.y + (z.y - a.y) * t }, d = dist(p, c); if (d >= gap) return;
+    let nx = -(z.y - a.y) / L, ny = (z.x - a.x) / L; if ((p.x - c.x) * nx + (p.y - c.y) * ny < 0) { nx = -nx; ny = -ny; }
+    const room = q => Math.min(...D.map((r, j) => j === i ? Infinity : dist(r, q)));
+    const q1 = { x: c.x + nx * gap, y: c.y + ny * gap }, q2 = { x: c.x - nx * gap, y: c.y - ny * gap };
+    if (room(q1) >= 3) D[i] = q1; else if (room(q2) >= 3) D[i] = q2;
+  });
+}
+/* Every step is one moment of the move. The side with the ball moves up with it (possessionShape); the side without it
+   defends from its authored shape: it slides to the ball, keeps its back line together, sends one presser and one cover,
+   and keeps everyone else in his zone. A defender who is scripted to step out stays out while the ball is near him and
+   then drifts back into the block. When the defending side wins the ball the roles swap there and then: the winners stop
+   defending and stay where they won it, then support the counter; the losers counter-press with the nearest man and
+   everyone else turns and runs back towards his own goal. */
 export function simulate(seq, defend) {
-  const att = seq.side === 'att', dir = att ? 1 : -1, k = seq.k ? { x: seq.k[0], y: seq.k[1] } : { x: 0.35, y: 0.45 };
-  const teamBase = P(seq.base), oppBase = P(seq.opp);
+  /* a block slides about a third of the way the ball goes across, and drops about a third of the way it goes forward */
+  const att = seq.side === 'att', dir = att ? 1 : -1, k = seq.k ? { x: Math.min(0.38, seq.k[0]), y: Math.min(0.38, seq.k[1]) } : { x: 0.35, y: 0.38 };
+  const teamBase = P(seq.base), oppBase = P(seq.opp), dBase = att ? oppBase : teamBase, dGoal = att ? 105 : 0, sg = dGoal > 50 ? 1 : -1;
+  const style = att ? MID_STYLE : (seq.comp || MID_STYLE), back = backLineOf(dBase, sg);
   const carry = att ? cp(teamBase) : cp(oppBase), anchors = carry.map(() => null);
-  const over = {}; let ref = null, prev = null; const out = [];
+  const over = {}; let ref = null, prev = null, won = null; const out = [];
   seq.steps.forEach((st, si) => {
     const mvA = MV(att ? st.mv : st.om), mvD = MV(att ? st.om : st.mv);
-    for (const i in mvA) { carry[i] = mvA[i]; anchors[i] = null; }
-    Object.assign(over, mvD);
-    let b;
-    if (typeof st.b === 'number') {
-      const prevBall = prev ? prev.ball : null;
-      const hp = anchors[st.b] && prevBall ? possessionShape(carry, anchors, prevBall, dir)[st.b] : carry[st.b];
-      b = { x: clamp(hp.x + (att ? 1.2 : -1.2), 0.5, 104.5), y: hp.y + 0.4 };
-    } else b = { x: st.b[0], y: st.b[1] };
-    anchors.forEach((a, i) => { if (!a) anchors[i] = { ...b }; });
-    if (!ref) ref = { ...b };
-    const mine = possessionShape(carry, anchors, b, dir);
-    if (typeof st.b === 'number') mine[st.b] = { x: b.x - (att ? 1.2 : -1.2), y: b.y - 0.4 };
-    let def;
-    if (defend) def = defend(cp(mine), b, si);
-    else {
-      def = holdLine(settle(shiftAll(att ? oppBase : teamBase, ref, b, att ? { x: 0.35, y: 0.45 } : k, true), b, att ? 105 : 0, att ? MID_STYLE : (seq.comp || MID_STYLE)), b, att ? 105 : 0);
-      for (const i in over) def[i] = { ...over[i] };
-      if (!Object.values(over).some(p => dist(p, b) < 5)) pressBall(def, b, att ? 105 : 0, seq.press || 18, over, (att ? MID_STYLE : (seq.comp || MID_STYLE)).up > 0.4);
+    let b, mine, def;
+    /* has the defending side just won it? a step whose ball is a spot, closer to a defender than to anyone in possession */
+    /* (a step can say so outright with w: 1, or rule it out with w: 0) */
+    if (!won && prev && !defend && !seq.mine && typeof st.b !== 'number' && st.w !== 0) {
+      b = { x: st.b[0], y: st.b[1] };
+      const D0 = (att ? prev.opp : prev.team).map((p, i) => mvD[i] || p), A0 = (att ? prev.team : prev.opp).map((p, i) => mvA[i] || p);
+      const dd = Math.min(...D0.slice(1).map(p => dist(p, b))), da = Math.min(...A0.map(p => dist(p, b))), shot = b.x > 99 || b.x < 6;
+      if (st.w === 1 || (!shot && dd < 2.6 && dd < da)) won = { carry: D0, anch: D0.map(() => ({ ...b })), lost: (att ? prev.team : prev.opp).map(p => ({ ...p })) };
+    }
+    if (won) {
+      b = typeof st.b === 'number' ? (() => { const q = won.carry[st.b]; return { x: q.x - dir * 1.2, y: q.y + 0.4 }; })() : { x: st.b[0], y: st.b[1] };
+      for (const i in mvD) { won.carry[i] = mvD[i]; won.anch[i] = { ...b }; }
+      const W = possessionShape(won.carry, won.anch, b, -dir);
+      /* the losers: scripted moves first; the nearest other man within 12 m counter-presses, the rest recover goal-side */
+      const Lg = att ? 0 : 105, ls = Lg > 50 ? 1 : -1, Lo = won.lost;
+      for (const i in mvA) Lo[i] = { ...mvA[i] };
+      let pi = -1, pd = 12; Lo.forEach((p, i) => { if (i && !mvA[i] && dist(p, b) < pd) { pd = dist(p, b); pi = i; } });
+      Lo.forEach((p, i) => {
+        if (!i || mvA[i]) return;
+        if (i === pi) { const t = toward(b, { x: Lg, y: 34 }, 3.5); Lo[i] = dist(p, t) > 8 ? toward(p, t, 8) : t; return; }
+        const ahead = (p.x - b.x) * ls < 0, run = ahead ? 7 : 3;
+        Lo[i] = { x: clamp(p.x + ls * run, 1.5, 103.5), y: clamp(p.y + (34 - p.y) * 0.08, 2, 66) };
+      });
+      won.lost = holdLine(Lo, b, Lg).map(p => ({ ...p }));
+      mine = won.lost.map(p => ({ ...p })); def = W;
+    } else {
+      for (const i in mvA) { carry[i] = mvA[i]; anchors[i] = null; }
+      if (typeof st.b === 'number') {
+        const prevBall = prev ? prev.ball : null;
+        let hp = anchors[st.b] && prevBall ? possessionShape(carry, anchors, prevBall, dir)[st.b] : carry[st.b];
+        /* team-mates make their runs while he has it, so he does not stand still: he carries it on a few metres, into the
+           room in front of him, which is also what gives the runners the moment to go */
+        const same = prev && seq.steps[si - 1] && seq.steps[si - 1].b === st.b, runs = Object.keys(mvA).some(i => +i !== st.b && prev && dist(mvA[i], (att ? prev.team : prev.opp)[i]) > 6);
+        if (same && runs && !mvA[st.b]) {
+          const PD = att ? prev.opp : prev.team, goal = { x: att ? 105 : 0, y: 34 };
+          let go = toward(hp, { x: hp.x + dir * 10, y: hp.y + (goal.y - hp.y) * 0.25 }, 4.5);
+          if (PD.some((p, i) => i && dist(p, go) < 2.5)) go = toward(hp, go, 1.5);
+          hp = { x: clamp(go.x, 2, 103), y: clamp(go.y, 2, 66) }; carry[st.b] = { ...hp }; anchors[st.b] = null;
+        }
+        b = { x: clamp(hp.x + (att ? 1.2 : -1.2), 0.5, 104.5), y: hp.y + 0.4 };
+      } else b = { x: st.b[0], y: st.b[1] };
+      anchors.forEach((a, i) => { if (!a) anchors[i] = { ...b }; });
+      if (!ref) ref = { ...b };
+      mine = possessionShape(carry, anchors, b, dir);
+      if (typeof st.b === 'number') mine[st.b] = { x: b.x - (att ? 1.2 : -1.2), y: b.y - 0.4 };
+      if (defend) def = defend(cp(mine), b, si);
+      else {
+        const zone = shiftAll(dBase, ref, b, att ? { x: 0.35, y: 0.38 } : k, true), blk = settle(zone, b, dGoal, style);
+        /* scripted defenders: placed where the script says this step; afterwards they keep their place relative to the
+           block while the ball stays within ~16 m of them, and drift back into it (half the way each step) once it has gone */
+        for (const i in mvD) over[i] = { off: { x: mvD[i].x - blk[i].x, y: mvD[i].y - blk[i].y }, w: 1 };
+        def = blk.map(p => ({ ...p }));
+        const fixed = {};
+        for (const i in over) {
+          const o = over[i];
+          /* a man who stepped out to the ball in an earlier step gets back into the block once it has been moved on */
+          if (!mvD[i]) { const at = { x: blk[i].x + o.off.x * o.w, y: blk[i].y + o.off.y * o.w }; if (dist(at, b) > 16 || (prev && dist(prev.ball, b) > 10)) o.w *= 0.5; }
+          if (o.w < 0.2) { delete over[i]; continue; }
+          def[i] = { x: blk[i].x + o.off.x * o.w, y: blk[i].y + o.off.y * o.w }; fixed[i] = true;
+        }
+        /* a run is followed: the man nearest the runner when he sets off goes with him part of the way, goal-side, further
+           when the run is in behind than when it comes short (a defender stepping out leaves a hole behind him) */
+        if (prev) {
+          const PA = att ? prev.team : prev.opp, PD = att ? prev.opp : prev.team, used = new Set();
+          for (const i in mvA) {
+            const a0 = PA[i], z = mine[i]; if (+i === 0 || dist(a0, z) < 6 || (typeof st.b === 'number' && +i === st.b)) continue;
+            let j = -1, jd = 8; PD.forEach((p, k) => { if (k && !fixed[k] && !used.has(k) && dist(p, a0) < jd) { jd = dist(p, a0); j = k; } });
+            if (j < 0) continue; used.add(j);
+            const deeper = Math.abs(z.x - dGoal) < Math.abs(a0.x - dGoal), w = deeper ? 0.75 : 0.4;
+            const t = toward(z, { x: dGoal, y: 34 }, 2.2), from = def[j];
+            def[j] = { x: from.x + (t.x - from.x) * w, y: from.y + (t.y - from.y) * w }; fixed[j] = true;
+          }
+        }
+        lineUp(def, back, fixed, b, sg);
+        def = holdLine(def, b, dGoal);
+        /* nobody in front of the back line drops behind it: midfielders stay at least 4 m ahead of the line's height */
+        { const g = p => Math.abs(p.x - dGoal), lb = def.map((p, i) => back[i] ? g(p) : null).filter(v => v !== null).sort((x, y) => x - y), Lb = lb[Math.floor(lb.length / 2)];
+          def.forEach((p, i) => { if (!i || back[i] || fixed[i] || g(p) >= Lb + 4) return; def[i] = { x: dGoal - sg * (Lb + 4), y: p.y }; }); }
+        /* only this step's scripted men hold their spot whatever happens; one left over from an earlier step still gives
+           the ball room if it has come to him */
+        const keep = new Set(Object.keys(mvD).map(Number)), cover = new Set();
+        const nearestFree = skip => { let ci = -1, cd = 14; def.forEach((p, i) => { if (i && !fixed[i] && !skip.has(i) && (b.x - p.x) * sg <= 5 && dist(p, b) < cd) { cd = dist(p, b); ci = i; } }); return ci; };
+        const carryOn = prev && typeof st.b === 'number' && seq.steps[si - 1] && seq.steps[si - 1].b === st.b;
+        /* a dribble that goes past his man (by: 1): the man he beat is left a stride behind the ball, chasing */
+        let beaten = -1;
+        if (carryOn && st.by) {
+          const PD = att ? prev.opp : prev.team; let bd = 9;
+          PD.forEach((p, i) => { if (i && !fixed[i] && dist(p, prev.ball) < bd) { bd = dist(p, prev.ball); beaten = i; } });
+          if (beaten > 0) { const side = PD[beaten].y < b.y ? -1 : 1; def[beaten] = { x: b.x - sg * 2.6, y: clamp(b.y + side * 1.4, 2, 66) }; keep.add(beaten); def.beaten = beaten; }
+        }
+        if (!Object.keys(fixed).some(i => dist(def[i], b) < 7)) {
+          const pi = pressBall(def, b, dGoal, seq.press || 18, beaten > 0 ? { ...fixed, [beaten]: true } : fixed, style.up > 0.4, carryOn ? 3.4 : 1.9, prev ? (att ? prev.opp : prev.team) : null);
+          if (pi > 0) keep.add(pi);
+          const ci = nearestFree(keep); if (ci > 0) cover.add(ci);
+        } else if (!Object.keys(mvD).some(i => dist(def[i], b) >= 5 && dist(def[i], b) < 12)) { const ci = nearestFree(keep); if (ci > 0) cover.add(ci); }
+        unCrowd(def, zone, b, keep, cover, sg, Math.abs(b.x - dGoal) <= 28);
+        cover.forEach(i => keep.add(i));
+        def.fixed = fixed; def.keep = keep;
+      }
+    }
+    /* nobody off the script covers more than ~16 m in one moment of play: a block that has further to go is still
+       getting there at the next step, as real ones are */
+    if (prev && !defend && !seq.mine) {
+      const cap = (arr, was, sc, keepI) => arr.forEach((p, i) => { if (!i || sc[i] || keepI.has(i)) return; const q = was[i]; if (dist(p, q) > 16) arr[i] = toward(q, p, 16); });
+      const holder = typeof st.b === 'number' ? st.b : -1;
+      cap(mine, won ? (att ? prev.team : prev.opp) : (att ? prev.team : prev.opp), won ? mvA : { ...mvA, ...(holder >= 0 ? { [holder]: 1 } : {}) }, new Set());
+      cap(def, att ? prev.opp : prev.team, won ? mvD : (def.fixed || {}), new Set([...(def.keep || [])]));
     }
     separate(mine, def, b);
     if (seq.fix) seq.fix(mine, def, b, si === seq.steps.length - 1);
+    /* the ball got through: the defenders it passed were not standing on its line when it was played */
+    if (prev && !won && !defend && dist(prev.ball, b) > 6) { const PD = att ? prev.opp : prev.team; clearLane(PD, prev.ball, b, prev.dFixed || {}); }
     const team = att ? mine : def, opp = att ? def : mine;
     const arrows = [], mvT = MV(st.mv), mvO = defend ? {} : MV(st.om);
     if (prev) {
@@ -256,10 +393,25 @@ export function simulate(seq, defend) {
       for (const i in mvT) { const a = prev.team[i], z = team[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'run' : 'press', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, true) }); }
       for (const i in mvO) { const a = prev.opp[i], z = opp[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'press' : 'orun', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, false) }); }
     }
-    out.push({ team, opp, ball: b, side: seq.side, arrows, vac: (st.vac || []).filter(() => prev).map(i => ({ ...prev.team[i] })), zones: st.zone || [], spot: st.spot || [], float: st.float || [], rest: st.rest || seq.rest || [], cap: st.cap || '', beat: st.beat || '', movers: new Set(Object.keys(mvT).map(Number)), omovers: new Set(Object.keys(mvO).map(Number)) });
-    prev = out[out.length - 1];
+    out.push({ team, opp, ball: b, side: seq.side, arrows, beaten: def && def.beaten ? { i: def.beaten, opp: att } : null, vac: (st.vac || []).filter(() => prev).map(i => ({ ...prev.team[i] })), zones: st.zone || [], spot: st.spot || [], float: st.float || [], rest: st.rest || seq.rest || [], cap: st.cap || '', beat: st.beat || '', movers: new Set(Object.keys(mvT).map(Number)), omovers: new Set(Object.keys(mvO).map(Number)) });
+    prev = out[out.length - 1]; prev.dFixed = won ? {} : Object.fromEntries(Object.keys(MV(att ? st.om : st.mv)).map(i => [i, true])); prev.won = !!won;
   });
+  /* The shape named in the corner. Mid-press or mid-recovery the lines break up and a count of them reads as nonsense
+     (1-5-4, 3-3-4), so a step whose lines do not make a formation keeps the last one that did, and the moment the
+     ball changes hands names none. */
+  const ok = sh => shapeOk(sh, seq.side === 'att');
+  let good = ok(shapeOf(P(seq.base))) ? shapeOf(P(seq.base)) : '';
+  out.forEach(s => { const sh = shapeOf(s.team); if (ok(sh)) good = sh; s.shape = s.won ? '' : good; });
   return out;
+}
+/* a count of lines that a coach would call a formation: three or four lines; without the ball three to five at the back
+   and no more than three up front (four only in the 4-2-4 that presses high); with it two to five at the back and up to
+   five across the front (2-3-5, 3-2-5) */
+export function shapeOk(sh, withBall) {
+  const f = sh.split('-').map(Number), n = f.length;
+  if (n < 3 || n > 4 || f.some(v => v < 1) || /1-1/.test(sh)) return false;
+  if (withBall) return f[0] >= 2 && f[0] <= 5 && f[n - 1] <= 5;
+  return f[0] >= 3 && f[0] <= 5 && (f[n - 1] <= 3 || sh === '4-2-4');
 }
 
 export function Motion() {
@@ -277,7 +429,8 @@ export function Motion() {
     const mvRank = rank(S.team, mv), omRank = S.opp ? rank(S.opp, om) : new Map();
     const plan = (from, to, isT) => from.map((a, i) => {
       const z = to[i], mover = isT ? mv.has(i) : om.has(i), c = curveCtl(a, z, B, mover);
-      if (mover) return { a: { ...a }, z, c, d0: Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055), d1: 0.9, mover };
+      /* a run takes as long as a sprint would (about 8 m a second): a long one is still going when a short one has ended */
+      if (mover) { const d0 = Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055); return { a: { ...a }, z, c, d0, d1: Math.min(1.8, Math.max(0.9, d0 + dist(a, z) / 8 / (T / 1000))), mover }; }
       const j = i + (isT ? 0 : 20), d0 = clamp(0.05 + dist(a, B) / 70 * 0.34 + rnd(j, 1) * 0.07, 0.04, 0.46);
       return { a: { ...a }, z, c, d0, d1: d0 + (1 - d0) * (0.7 + 0.3 * rnd(j, 2)), mover: false };
     });
@@ -286,7 +439,7 @@ export function Motion() {
        wherever he has got to, and it travels to the spot where the receiver will be when it arrives. */
     const at = (h, t) => { const p = (h.opp ? pO : pT)[h.i], u = clamp((t - p.d0) / (p.d1 - p.d0), 0, 1); return bez(p.a, p.c, p.z, p.mover ? eIO(u) : eOut(u)); };
     const H = findHolder(S.team, pO ? S.opp : null, S.ball), R = findHolder(toT, pO ? toO : null, B);
-    const offA = H ? { x: S.ball.x - at(H, 0).x, y: S.ball.y - at(H, 0).y } : null, offZ = R ? { x: B.x - at(R, 1).x, y: B.y - at(R, 1).y } : null;
+    const offA = H ? { x: S.ball.x - at(H, 0).x, y: S.ball.y - at(H, 0).y } : null, offZ = R ? { x: B.x - at(R, 9).x, y: B.y - at(R, 9).y } : null;
     let ball;
     if (H && R && H.i === R.i && H.opp === R.opp) ball = { kind: 'dribble', s: 1, e: 1 };
     else if (!H && !R && dist(S.ball, B) < 0.6) ball = { kind: 'still', s: 1, e: 1 };
@@ -295,20 +448,45 @@ export function Motion() {
       const rd = R ? (R.opp ? pO : pT)[R.i].d1 : 0.92;
       let tt = Math.min(0.7, (260 + dist(S.ball, B) * 15) / T) * (shot ? 0.55 : 1);
       /* nobody has it (a step skipped mid-pass): it carries straight on to the next player instead of waiting */
-      const e = H ? clamp(rd - 0.04, tt + 0.06, 0.94) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
+      const e = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
       ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot };
     }
+    /* Taking a man on: the dribbler bends his run around the defender instead of through him, and the defender holds his
+       ground, jockeying back half a step, until the dribbler is on him; only then does he turn and chase, a stride behind. */
+    if (ball.kind === 'dribble' && st.beaten && st.beaten.opp !== H.opp) {
+      const P = st.beaten.opp ? pO : pT, q = P && P[st.beaten.i], h = (H.opp ? pO : pT)[H.i];
+      if (q && h) {
+        const L = dist(h.a, h.z), mx = (h.a.x + h.z.x) / 2, my = (h.a.y + h.z.y) / 2, px = -(h.z.y - h.a.y) / (L || 1), py = (h.z.x - h.a.x) / (L || 1);
+        const sd = (q.a.x - mx) * px + (q.a.y - my) * py >= 0 ? -1 : 1, bend = Math.min(4.5, 1.2 + L * 0.3);
+        if (L > 2) h.c = { x: mx + px * bend * sd, y: my + py * bend * sd };
+        const back = toward(q.a, q.z, Math.min(1.5, dist(q.a, q.z) * 0.3));
+        q.c = back; q.d0 = 0.42; q.d1 = 1; q.mover = true;
+      }
+    }
+    /* The side without the ball reacts to the pass; it does not read it in advance. Until the ball is released a defender
+       may only close down the man on the ball; every other move starts once the pass is played, at sprinting speed at
+       most, so a long recovery run carries on after the ball has arrived and the step lasts until he gets there. */
+    let end = Math.max(1, ...pT.map(p => p.d1), ...(pO || []).map(p => p.d1));
+    if (ball.kind === 'pass' && H) {
+      const P = H.opp ? pT : pO, from = H.opp ? S.team : S.opp;
+      if (P) P.forEach((p, i) => {
+        if (R && R.opp !== H.opp && R.i === i) return;
+        const far = dist(p.a, p.z); if (far < 0.8 || (dist(p.z, ball.a) < 7 && dist(p.z, ball.a) < dist(p.z, B))) return;
+        const j = i + (H.opp ? 0 : 20), d0 = ball.s + 0.03 + Math.min(0.1, dist(from[i], ball.z) / 60 * 0.1) + rnd(j, 11) * 0.03;
+        p.d0 = d0; p.d1 = Math.min(1.6, d0 + Math.max(0.28, far / 8.5 / (T / 1000))); end = Math.max(end, p.d1);
+      });
+    }
     S.passAt = ball.kind === 'pass' ? ball.s : 0; S.passDur = ball.kind === 'pass' ? ball.e - ball.s : 0;
     S.passArrow = ball.kind === 'pass' ? { a: ball.a, z: ball.z, c: ball.c } : null; S.T = T;
-    S.tw = { t0: performance.now(), T, pT, pO, ball, H, R, offA, offZ, at, B: { ...B }, end: 1, done: o.done };
+    S.tw = { t0: performance.now(), T, pT, pO, ball, H, R, offA, offZ, at, B: { ...B }, end, done: o.done };
     S.update(S.tw.t0);
   };
   const add = (p, o) => ({ x: p.x + o.x, y: p.y + o.y });
   S.set = (team, opp, ball) => { S.tw = null; S.team = team; S.opp = opp; S.ball = ball; S.loft = 0; S.holder = null; S.p = 9; };
   /* with the ball at his feet a running player pushes it a little ahead and catches up, about two touches a second */
   const feet = (tw, h, off, t, ramp = 1) => {
-    const p = tw.at(h, t), q = tw.at(h, Math.min(1, t + 0.05)), r = tw.at(h, Math.max(0, t - 0.05));
+    const p = tw.at(h, t), q = tw.at(h, Math.min(tw.end, t + 0.05)), r = tw.at(h, Math.max(0, t - 0.05));
     const vx = q.x - r.x, vy = q.y - r.y, v = Math.hypot(vx, vy), sp = v / (0.1 * tw.T / 1000);
     if (sp < 1.5 || reduce) return add(p, off);
     const k = clamp(ramp, 0, 1) * Math.min(1, (sp - 1.5) / 4) * (0.4 + 0.6 * Math.abs(Math.sin(t * tw.T / 1000 * Math.PI * 2.1)));
@@ -319,13 +497,13 @@ export function Motion() {
     const t = (now - tw.t0) / tw.T; S.p = t;
     const run = (P0, arr) => arr.forEach((p, i) => { const u = clamp((t - p.d0) / (p.d1 - p.d0), 0, 1); P0[i] = bez(p.a, p.c, p.z, p.mover ? eIO(u) : eOut(u)); });
     run(S.team, tw.pT); if (tw.pO && S.opp) run(S.opp, tw.pO);
-    const b = tw.ball, tc = clamp(t, 0, 1);
+    const b = tw.ball, tc = clamp(t, 0, tw.end), hd = tw.H ? Math.max(1, (tw.H.opp ? tw.pO : tw.pT)[tw.H.i].d1) : 1;
     S.inFlight = false; S.loft = 0;
-    if (b.kind === 'dribble') { const off = { x: tw.offA.x + (tw.offZ.x - tw.offA.x) * eIO(tc), y: tw.offA.y + (tw.offZ.y - tw.offA.y) * eIO(tc) }; S.ball = feet(tw, tw.H, off, tc, Math.min(tc, 1 - tc) / 0.08); S.holder = tw.H; }
+    if (b.kind === 'dribble') { const u = clamp(tc / hd, 0, 1), off = { x: tw.offA.x + (tw.offZ.x - tw.offA.x) * eIO(u), y: tw.offA.y + (tw.offZ.y - tw.offA.y) * eIO(u) }; S.ball = feet(tw, tw.H, off, tc, Math.min(tc, hd - tc) / 0.08); S.holder = tw.H; }
     else if (b.kind === 'still') { S.ball = { ...tw.B }; S.holder = null; }
     else if (tc < b.s) { S.ball = tw.H ? feet(tw, tw.H, tw.offA, tc, Math.min(tc, b.s - tc) / 0.08) : { ...b.a }; S.holder = tw.H; }
     else if (tc < b.e) { const ub = (tc - b.s) / (b.e - b.s); S.inFlight = true; S.holder = null; S.ball = bez(b.a, b.c, b.z, b.loft ? ub : eOut(ub)); S.loft = b.loft ? Math.sin(Math.PI * ub) : 0; }
-    else { S.ball = tw.R ? feet(tw, tw.R, tw.offZ, tc, Math.min(tc - b.e, 1 - tc) / 0.08) : { ...tw.B }; S.holder = tw.R; }
+    else { S.ball = tw.R ? feet(tw, tw.R, tw.offZ, tc, Math.min(tc - b.e, tw.end - tc) / 0.08) : { ...tw.B }; S.holder = tw.R; }
     if (t >= tw.end) { S.ball = { ...tw.B }; S.tw = null; S.inFlight = false; S.loft = 0; S.p = 9; S.holder = tw.R || (b.kind === 'dribble' ? tw.H : null); tw.done && tw.done(); }
   };
   const drift = (i, opp, t) => { if (reduce || S.still) return { x: 0, y: 0 }; const j = i + (opp ? 31 : 0), A = i === 0 ? 0.18 : 0.5; return { x: A * (0.6 * Math.sin(t * (0.55 + rnd(j, 3) * 0.5) + rnd(j, 4) * 6.28) + 0.4 * Math.sin(t * (1.1 + rnd(j, 5) * 0.6) + rnd(j, 6) * 6.28)), y: A * (0.6 * Math.cos(t * (0.5 + rnd(j, 7) * 0.5) + rnd(j, 8) * 6.28) + 0.4 * Math.sin(t * (1 + rnd(j, 9) * 0.7) + rnd(j, 10) * 6.28)) }; };
@@ -384,12 +562,14 @@ export function wobble(pts, seed, j) {
 /* Players closer than they could really stand are eased apart (the ball carrier and his presser keep their gap). */
 export function separate(T, O, b) {
   const all = [...T.map((p, i) => ({ p, k: 't' + i })), ...(O || []).map((p, i) => ({ p, k: 'o' + i }))];
-  for (let it = 0; it < 3; it++) for (let a = 0; a < all.length; a++) for (let c = a + 1; c < all.length; c++) {
+  for (let it = 0; it < 6; it++) for (let a = 0; a < all.length; a++) for (let c = a + 1; c < all.length; c++) {
     const P1 = all[a].p, P2 = all[c].p, same = all[a].k[0] === all[c].k[0], min = same ? 3 : 1.6, d = dist(P1, P2);
     if (d >= min) continue;
     /* two players on exactly the same spot are split across the pitch, not left on top of each other */
     const near1 = dist(P1, b) < 1.6, near2 = dist(P2, b) < 1.6, push = (min - d) / 2, ux = d < 1e-3 ? 0 : (P2.x - P1.x) / d, uy = d < 1e-3 ? (P2.y < 34 ? -1 : 1) : (P2.y - P1.y) / d;
-    const w1 = near1 ? 0 : near2 ? 2 : 1, w2 = near2 ? 0 : near1 ? 2 : 1;
+    /* the man on the ball stays put and the other gives way; if both are on it, the one nearer keeps it */
+    const first = near1 && near2 ? (dist(P1, b) <= dist(P2, b) ? 1 : 2) : near1 ? 1 : near2 ? 2 : 0;
+    const w1 = first === 1 ? 0 : first === 2 ? 2 : 1, w2 = first === 2 ? 0 : first === 1 ? 2 : 1;
     P1.x -= ux * push * w1; P1.y -= uy * push * w1; P2.x += ux * push * w2; P2.y += uy * push * w2;
   }
   all.forEach(({ p }) => { p.x = clamp(p.x, 0.6, 104.4); p.y = clamp(p.y, 0.6, 67.4); });

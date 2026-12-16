@@ -50,7 +50,7 @@ In October 2024 Villa beat Bayern Munich 1–0 in the Champions League, with the
 
 **Villarreal, 2020–22.** The Europa League in 2021 and a Champions League semi-final.
 
-**Aston Villa, since 2022.** Emery took over a team near the relegation zone, finished seventh, then fourth in 2023–24 to reach the Champions League for the first time since it replaced the European Cup, and reached the quarter-finals in 2024–25.
+**Aston Villa, since 2022.** Emery took over a team near the relegation zone, finished seventh, then fourth in 2023–24 to reach the Champions League for the first time since it replaced the European Cup, and reached the quarter-finals in 2024–25. In 2026 Villa won the Europa League, 3–0 against Freiburg in Istanbul: Emery’s fifth.
 
 ## How teams beat it
 

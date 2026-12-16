@@ -1,17 +1,21 @@
 // Numeric checks on the movement engine: run with `npm run check`.
 import { readFileSync } from 'node:fs';
-import { simulate, Motion } from '../js/engine.js';
+import { simulate, Motion, shapeOk } from '../js/engine.js';
 import { buildReplay } from '../js/replay.js';
 import { dist } from '../js/util.js';
 
 const D = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url)));
 const fails = [];
+/* the profile page defends with each manager's own block style; check the moves the way they are shown */
+{ const { styleOf } = await import('../js/style.js'); for (const m of D.M) for (const ph in D.SEQ[m.id] || {}) (D.SEQ[m.id][ph].variants || [D.SEQ[m.id][ph]]).forEach(v => { if (v.side === 'def') v.comp = styleOf(m); }); }
 const inPitch = p => p.x >= 0 && p.x <= 105 && p.y >= 0 && p.y <= 68;
 
 for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
   const vs = D.SEQ[id][ph].variants || [D.SEQ[id][ph]];
   vs.forEach((v, vi) => simulate(v).forEach((s, si) => {
     const tag = `${id}/${ph}/${vi}/step ${si + 1}`;
+    /* the shape named in the corner is one a coach would recognise, or none at all */
+    if (s.shape && !shapeOk(s.shape, v.side === 'att')) fails.push(`${tag}: shape label ${s.shape}`);
     const def = s.side === 'att' ? s.opp : s.team, sg = s.side === 'att' ? 1 : -1;
     if (def.slice(1).some(p => p.x * sg > def[0].x * sg)) fails.push(`${tag}: a defender is behind his keeper`);
     if ([...s.team, ...s.opp].some(p => !inPitch(p))) fails.push(`${tag}: a player is off the pitch`);
@@ -21,6 +25,68 @@ for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
     }
   }));
 }
+/* the animated moves: nobody receives a pass from an offside position, and no two teammates stand on the same spot */
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
+  const vs = D.SEQ[id][ph].variants || [D.SEQ[id][ph]];
+  vs.forEach((v, vi) => {
+    const L = simulate(v);
+    L.forEach((s, si) => {
+      const tag = `${id}/${ph}/${vi}/step ${si + 1}`;
+      for (const T of [s.team, s.opp]) for (let i = 0; i < 11; i++) for (let j = i + 1; j < 11; j++) if (dist(T[i], T[j]) < 2.5) fails.push(`${tag}: two teammates are ${dist(T[i], T[j]).toFixed(1)} m apart`);
+      const st = v.steps[si], was = si && v.steps[si - 1].b;
+      if (!si || typeof st.b !== 'number' || st.b === was) return;
+      const P = L[si - 1], dir = v.side === 'att' ? 1 : -1, A = dir > 0 ? P.team : P.opp, Df = dir > 0 ? P.opp : P.team;
+      const x = A[st.b].x * dir, second = Df.map(p => p.x * dir).sort((a, b) => b - a)[1];
+      if (x > second + 0.5 && x > P.ball.x * dir + 0.5 && x > 52.5 * dir) fails.push(`${tag}: the receiver is offside when the pass is played`);
+    });
+  });
+}
+/* the side without the ball moves when the pass is played, not before it (closing down the man on the ball is allowed) */
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach((v, vi) => {
+  const L = simulate(v), M = Motion(); M.go(L[0], { snap: true });
+  L.slice(1).forEach((st, si) => {
+    M.go(st, { movers: st.movers, omovers: st.omovers, dur: 2000 }); const tw = M.tw;
+    if (tw && tw.ball.kind === 'pass' && tw.H) (tw.H.opp ? tw.pT : tw.pO || []).forEach((p, i) => {
+      if (tw.R && tw.R.opp !== tw.H.opp && tw.R.i === i) return;
+      if (dist(p.a, p.z) > 0.8 && p.d0 < tw.ball.s && dist(p.z, tw.ball.a) >= 7) fails.push(`${id}/${ph}/${vi}/step ${si + 2}: a defender moves into place before the pass is played`);
+    });
+    M.go(st, { snap: true });
+  });
+});
+/* football sense: when the ball is won, the winners stop defending (nobody off the script moves more than a few metres in
+   that moment) and the losers do not run away from their own goal; away from the box, no more than two defenders who are
+   off the script crowd the ball */
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach((v, vi) => {
+  const L = simulate(v);
+  L.forEach((s, si) => {
+    const tag = `${id}/${ph}/${vi}/step ${si + 1}`, P = L[si - 1];
+    if (s.won && P) {
+      const def = v.side === 'def', W = def ? s.team : s.opp, Wp = def ? P.team : P.opp, Lo = def ? s.opp : s.team, Lp = def ? P.opp : P.team;
+      const wS = def ? s.movers : s.omovers, lS = def ? s.omovers : s.movers, lg = def ? 1 : -1;
+      if (!P.won) W.forEach((p, i) => { if (i && !wS.has(i) && dist(p, Wp[i]) > 4) fails.push(`${tag}: a player who just won the ball runs ${dist(p, Wp[i]).toFixed(0)} m off the script`); });
+      Lo.forEach((p, i) => { if (i && !lS.has(i) && (p.x - Lp[i].x) * lg < -4 && dist(p, s.ball) > 10) fails.push(`${tag}: a player who just lost the ball runs away from his own goal`); });
+    } else if (P) {
+      const att = v.side === 'att', Dd = att ? s.opp : s.team, dS = att ? s.omovers : s.movers, g = att ? 105 : 0;
+      if (Math.abs(s.ball.x - g) > 30 && Dd.filter((p, i) => i && !dS.has(i) && dist(p, s.ball) < 5.5).length > 2) fails.push(`${tag}: three defenders off the script crowd the ball`);
+    }
+  });
+});
+/* every manager has his own press and block, a full typical XI, and no player's name on the pitch */
+const seen = {};
+for (const id in D.SEQ) for (const ph of ['press', 'block']) {
+  const s = D.SEQ[id][ph]; if (!s) continue;
+  const key = (s.variants || [s]).map(v => v.steps.map(x => x.cap).join('|')).join('#');
+  if (seen[key]) fails.push(`${id}/${ph}: the same captions as ${seen[key]}`); else seen[key] = `${id}/${ph}`;
+}
+const surnames = new Set();
+for (const m of D.M) {
+  if (!m.xi || m.xi.p.length !== 11) { fails.push(`${m.id}: the typical XI needs 11 players`); continue; }
+  m.xi.p.forEach(([n, t]) => { if (!n || !t) fails.push(`${m.id}: an XI row is missing a name or a note`); n.split(/[\s-]+/).filter(w => w.length > 3 && /^\p{Lu}/u.test(w)).forEach(w => surnames.add(w)); });
+}
+const nameRe = new RegExp(`(?<![\\p{L}])(${[...surnames].map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'u');
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach(v => v.steps.forEach((st, si) => {
+  for (const k of ['beat', 'cap']) { const hit = (st[k] || '').match(nameRe); if (hit) fails.push(`${id}/${ph}/step ${si + 1}: "${hit[1]}" in the pitch ${k === 'cap' ? 'caption' : 'title'}; use the role instead`); }
+}));
 const RP = JSON.parse(readFileSync(new URL('../data/real.json', import.meta.url)));
 const RPS = Object.entries(RP).flatMap(([k, v]) => [].concat(v).map((rp, i) => [i ? `${k}#${i + 1}` : k, rp]));
 for (const [k, rp] of RPS) {
@@ -39,7 +105,8 @@ for (const [k, rp] of RPS) {
     for (let i = 1; i < list.length; i++) {
       const s = list[i]; now = 0; M.go(s, { movers: s.movers, omovers: s.omovers, dur: 1700 });
       let prev = { ...M.ball }, flew = false;
-      for (let k = 1; k <= 110; k++) {
+      /* play each step to its end, as the page does (a recovery run can carry on after the ball has arrived) */
+      for (let k = 1; k <= 200 && M.p < 9; k++) {
         now = k * 17; M.update(now);
         const tag = `${id}/${ph}${vi ? ' v' + vi : ''} step ${i}`, j = dist(M.ball, prev); prev = { ...M.ball };
         if (!M.inFlight && !flew && M.p < 9 && j > 0.8) fails.push(`${tag}: ball jumps ${j.toFixed(2)} m in one frame`);
