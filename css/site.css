@@ -462,6 +462,16 @@ html.has-full .tabbar{display:none}
 #tPhD{margin:0;font-size:17px;line-height:1.5;color:var(--soft)}
 #tIns{display:grid}
 .tnav{justify-content:space-between;gap:10px}
+/* the staff room: conflicts inside the user's own tactics, under the instructions */
+.staff{position:relative;padding:22px 0 10px}
+.staff::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:2px dashed var(--line-strong);filter:url(#roughl)}
+.staff h3{margin:0 0 4px;font:800 22px/1 var(--display);letter-spacing:.035em;text-transform:uppercase;filter:url(#chalk)}
+.staff .small{margin:0 0 8px}
+.staff ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.staff li{padding:2px 0 2px 14px;border-left:3px solid var(--bad);font:400 15px/1.5 var(--body);color:var(--soft)}
+.staff li.note{border-left:3px dashed var(--line-strong)}
+.staff li b{display:block;color:var(--ink);font-weight:600}
+.staff .sr-go{display:block;margin-top:2px;font-size:14px}
 .quick{display:grid;gap:6px;justify-items:start}
 .quick p{margin:0;font-size:16px;line-height:1.5;color:var(--soft)}
 .quick p b{font:800 20px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);display:block;margin-bottom:2px}
