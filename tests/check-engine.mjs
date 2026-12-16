@@ -229,7 +229,15 @@ for (const [k, rp] of RPS) {
   }
   const PR = Object.fromEntries(D.M.map(m => [m.id, TT.theirProfile(m, D.SEQ)]));
   const by = {};
-  for (const T of teams) {
+  /* judged among 1500 coherent teams: a tactic that contradicts itself is meant to lose, whatever its options */
+  const fair = [];
+  while (fair.length < 1500) {
+    const f = Math.floor(rand() * TT.FORMS.length), T = TT.newTactics(f);
+    for (const s of TT.slots(TT.FORMS[f].k).slice(1)) T.r[s.i] = pick(TT.roleOpts(T, s.i)).v;
+    for (const i of TT.INSTR) T.c[i.ph][i.id] = pick(i.o).v;
+    if (!TT.critique(T).some(x => x.level === 'conflict')) fair.push(T);
+  }
+  for (const T of fair) {
     const Y = TT.myProfile(T), p = D.M.reduce((a, m) => { const r = TT.judge(Y, PR[m.id]).r; return a + (r === 'w' ? 3 : r === 'd' ? 1 : 0); }, 0);
     for (const i of TT.INSTR) { const k = i.ph + '.' + i.id, v = T.c[i.ph][i.id]; ((by[k] ||= {})[v] ||= []).push(p); }
   }
@@ -237,6 +245,44 @@ for (const [k, rp] of RPS) {
     const means = Object.entries(o).map(([v, a]) => [v, a.reduce((x, y) => x + y, 0) / a.length]).sort((x, z) => z[1] - x[1]);
     if (means[0][1] - means[means.length - 1][1] > 8) fails.push(`tactics: ${k} = ${means[0][0]} averages ${means[0][1].toFixed(1)} points against ${means[means.length - 1][1].toFixed(1)} for ${means[means.length - 1][0]}: one option is nearly always right`);
   }
+}
+/* the staff room and the scoring of contradictions. Tactics that contradict themselves must lose to every manager (if
+   any of them takes a point off anyone, the model is not finished); every conflict links to a real Tactics explained
+   page; a coherent default team is not drawn into a draw against most of the managers */
+{
+  const TT = await import('../js/tactics.js');
+  TT.setFams(D.FAM); TT.setStock(D.OS);
+  const { existsSync } = await import('node:fs');
+  const mk = (f, r, c) => { const T = TT.newTactics(f); if (r) T.r = r; for (const ph in c) Object.assign(T.c[ph], c[ph]); return T; };
+  const BAD = [
+    ['the analyst\'s broken 4-3-3: long with no target man, crosses through the middle, a man-to-man block told to cover the width', mk(0, null, { build: { route: 'long' }, attack: { focus: 'centre', final: 'cross' }, press: { height: 'high', how: 'man' }, block: { mark: 'man', compact: 'wide', line: 'high' } }), ['cross-centre', 'man-compact']],
+    ['through balls and counters with no runner', mk(1, [null, 'over', 'stay', 'stay', 'over', 'dlp', 'dlp', 'ten', 'wing', 'f9', 'wing'], { attack: { focus: 'centre', final: 'through' }, block: { shape: 'one' }, trans: { win: 'counter' } }), ['through-no-runner', 'counter-nobody']],
+    ['a high line nobody protects', mk(0, [null, 'over', 'stay', 'stay', 'over', 'dlp', 'b2b', 'mez', 'if', 'run', 'wing'], { press: { height: 'low' }, block: { line: 'high', mark: 'man', behave: 'stepup' }, trans: { lose: 'counterpress' } }), ['man-stepup', 'high-line-no-press', 'thin-rest']],
+    ['crosses down the wrong flank after baiting the press and going long', mk(3, [null, 'hold', 'stay', 'stay', 'over', 'if', 'hold', 'hold', 'wing', 'run', 'run'], { build: { height: 'bait', route: 'long' }, attack: { focus: 'left', final: 'cross' }, block: { mark: 'man', compact: 'wide' } }), ['bait-long', 'no-width', 'man-compact']],
+    ['two false 9s going long, cut-backs through the middle', mk(4, [null, 'stay', 'stay', 'stay', 'sup', 'hold', 'anchor', 'hold', 'sup', 'f9', 'f9'], { build: { route: 'long' }, attack: { focus: 'centre', final: 'cutback' } }), ['long-nobody', 'cutback-centre']]
+  ];
+  const PR = Object.fromEntries(D.M.map(m => [m.id, TT.theirProfile(m, D.SEQ)]));
+  for (const [name, T, ids] of BAD) {
+    const got = TT.critique(T).map(f => f.id);
+    for (const id of ids) if (!got.includes(id)) fails.push(`staff room: ${name} (${TT.encode(T)}) is not warned about ${id}`);
+    const Y = TT.myProfile(T), pts = D.M.filter(m => TT.judge(Y, PR[m.id]).r !== 'l').map(m => m.id);
+    if (pts.length) fails.push(`scoring: ${name} (${TT.encode(T)}) still takes points off ${pts.join(', ')}`);
+  }
+  if (TT.critique(TT.newTactics(0)).some(f => f.level === 'conflict')) fails.push('staff room: the default tactics contradict themselves');
+  let seed = 5; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rand() * a.length)];
+  const seen = new Set();
+  for (let n = 0; n < 600; n++) {
+    const f = Math.floor(rand() * TT.FORMS.length), T = TT.newTactics(f);
+    for (const s of TT.slots(TT.FORMS[f].k).slice(1)) T.r[s.i] = pick(TT.roleOpts(T, s.i)).v;
+    for (const i of TT.INSTR) T.c[i.ph][i.id] = pick(i.o).v;
+    for (const x of TT.critique(T)) {
+      seen.add(x.id);
+      if (!existsSync(new URL(`../content/concepts/${x.c}.md`, import.meta.url)) || !x.cn) fails.push(`staff room: ${x.id} links to a missing Tactics explained page (${x.c})`);
+      if (!TT.PHASES.some(p => p.k === x.ph) || /undefined|NaN/.test(x.t + x.x)) fails.push(`staff room: ${x.id} has a broken phase or text`);
+    }
+  }
+  if (seen.size < 10) fails.push(`staff room: only ${seen.size} kinds of conflict ever fire across 600 random teams`);
+  for (let f = 0; f < TT.FORMS.length; f++) { const Y = TT.myProfile(TT.newTactics(f)), d = D.M.filter(m => TT.judge(Y, PR[m.id]).r === 'd').length; if (d > 12) fails.push(`scoring: the default ${TT.FORMS[f].name} draws ${d} of ${D.M.length}`); }
 }
 if (fails.length) { console.error(fails.slice(0, 40).join('\n')); console.error(`${fails.length} problem(s)`); process.exit(1); }
 console.log('Engine checks passed.');
