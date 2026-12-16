@@ -6,6 +6,8 @@ import { dist } from '../js/util.js';
 
 const D = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url)));
 const fails = [];
+/* the profile page defends with each manager's own block style; check the moves the way they are shown */
+{ const { styleOf } = await import('../js/style.js'); for (const m of D.M) for (const ph in D.SEQ[m.id] || {}) (D.SEQ[m.id][ph].variants || [D.SEQ[m.id][ph]]).forEach(v => { if (v.side === 'def') v.comp = styleOf(m); }); }
 const inPitch = p => p.x >= 0 && p.x <= 105 && p.y >= 0 && p.y <= 68;
 
 for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
@@ -47,6 +49,24 @@ for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [
       if (dist(p.a, p.z) > 0.8 && p.d0 < tw.ball.s && dist(p.z, tw.ball.a) >= 7) fails.push(`${id}/${ph}/${vi}/step ${si + 2}: a defender moves into place before the pass is played`);
     });
     M.go(st, { snap: true });
+  });
+});
+/* football sense: when the ball is won, the winners stop defending (nobody off the script moves more than a few metres in
+   that moment) and the losers do not run away from their own goal; away from the box, no more than two defenders who are
+   off the script crowd the ball */
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach((v, vi) => {
+  const L = simulate(v);
+  L.forEach((s, si) => {
+    const tag = `${id}/${ph}/${vi}/step ${si + 1}`, P = L[si - 1];
+    if (s.won && P) {
+      const def = v.side === 'def', W = def ? s.team : s.opp, Wp = def ? P.team : P.opp, Lo = def ? s.opp : s.team, Lp = def ? P.opp : P.team;
+      const wS = def ? s.movers : s.omovers, lS = def ? s.omovers : s.movers, lg = def ? 1 : -1;
+      if (!P.won) W.forEach((p, i) => { if (i && !wS.has(i) && dist(p, Wp[i]) > 4) fails.push(`${tag}: a player who just won the ball runs ${dist(p, Wp[i]).toFixed(0)} m off the script`); });
+      Lo.forEach((p, i) => { if (i && !lS.has(i) && (p.x - Lp[i].x) * lg < -4 && dist(p, s.ball) > 10) fails.push(`${tag}: a player who just lost the ball runs away from his own goal`); });
+    } else if (P) {
+      const att = v.side === 'att', Dd = att ? s.opp : s.team, dS = att ? s.omovers : s.movers, g = att ? 105 : 0;
+      if (Math.abs(s.ball.x - g) > 30 && Dd.filter((p, i) => i && !dS.has(i) && dist(p, s.ball) < 5.5).length > 2) fails.push(`${tag}: three defenders off the script crowd the ball`);
+    }
   });
 });
 /* every manager has his own press and block, a full typical XI, and no player's name on the pitch */

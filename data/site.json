@@ -349,7 +349,7 @@
        },
        {
         "b": 4,
-        "mv": "10:83,59 4:67,58 5:73,46",
+        "mv": "10:83,59 4:67,58 5:64.6,48.4",
         "zone": [
          [
           72,
@@ -375,7 +375,8 @@
          3
         ],
         "beat": "Forced long → won",
-        "cap": "With no safe pass they go long. City’s centre-backs, already near halfway, win it easily."
+        "cap": "With no safe pass they go long. City’s centre-backs, already near halfway, win it easily.",
+        "w": 1
        }
       ]
      },
@@ -773,7 +774,8 @@
        6
       ],
       "beat": "Pass inside cut out",
-      "cap": "The pass inside is cut out. Arsenal win it about 35 m from goal."
+      "cap": "The pass inside is cut out. Arsenal win it about 35 m from goal.",
+      "w": 1
      }
     ]
    },
@@ -1287,7 +1289,7 @@
        },
        {
         "b": 8,
-        "mv": "7:78,42 9:84,38 5:72,37",
+        "mv": "7:78,42 9:84,38 5:64.5,34",
         "spot": [
          7,
          9,
@@ -1486,7 +1488,7 @@
      },
      {
       "b": 3,
-      "mv": "5:78,8 1:64,10 6:70,18 9:82,18",
+      "mv": "5:78,8 1:52.6,4.6 6:70,18 9:82,18",
       "zone": [
        [
         66,
@@ -1661,7 +1663,8 @@
       "spot": [
        10,
        7
-      ]
+      ],
+      "by": 1
      },
      {
       "b": 8,
@@ -2006,7 +2009,8 @@
       "mv": "10:60,58",
       "spot": [
        10
-      ]
+      ],
+      "w": 1
      }
     ],
     "key": 0
@@ -2172,7 +2176,8 @@
        60
       ],
       "beat": "Won high",
-      "cap": "Forced into a mistake: the ball is won about 25 m from goal."
+      "cap": "Forced into a mistake: the ball is won about 25 m from goal.",
+      "w": 1
      }
     ],
     "key": 2,
@@ -2305,7 +2310,8 @@
       "spot": [
        9,
        8
-      ]
+      ],
+      "by": 1
      },
      {
       "b": 8,
@@ -2792,7 +2798,8 @@
        7
       ],
       "beat": "Won from behind · the 10 turns to go",
-      "cap": "The centre-back wins it from behind before the 8 can turn. The 10 is already facing goal: Chelsea scored more fast-break goals than all but one Premier League side in 2024–25."
+      "cap": "The centre-back wins it from behind before the 8 can turn. The 10 is already facing goal: Chelsea scored more fast-break goals than all but one Premier League side in 2024–25.",
+      "w": 1
      }
     ]
    },
@@ -2856,7 +2863,8 @@
        7
       ],
       "beat": "The 6 wins it · first pass to the 10",
-      "cap": "The 6 wins it and the first pass goes straight to the 10, who never left the middle. From here Chelsea break with the two wingers."
+      "cap": "The 6 wins it and the first pass goes straight to the 10, who never left the middle. From here Chelsea break with the two wingers.",
+      "w": 1
      }
     ]
    }
@@ -2998,7 +3006,8 @@
       "mv": "9:80,40 8:70,12 10:70,56",
       "spot": [
        9
-      ]
+      ],
+      "w": 1
      }
     ],
     "key": 0,
@@ -3047,7 +3056,7 @@
       ],
       "beat": "Won → straight to the 9",
       "cap": "Won, and the first pass goes forward to the 9 at once.",
-      "mv": "9:66,40 10:60,56",
+      "mv": "9:60,36 10:44,52",
       "spot": [
        9
       ]
@@ -3213,7 +3222,7 @@
      },
      {
       "b": 3,
-      "mv": "5:72,8 1:58,10 6:62,26",
+      "mv": "5:72,8 1:52.4,4.6 6:62,26",
       "spot": [
        5,
        1
@@ -3279,7 +3288,7 @@
        33,
        44
       ],
-      "mv": "4:36,8 8:36,60 9:56,30",
+      "mv": "4:32,10 8:32,58 9:56,30",
       "spot": [
        6,
        4,
@@ -3477,7 +3486,8 @@
       "mv": "9:60,34 8:66,26",
       "spot": [
        2
-      ]
+      ],
+      "w": 1
      }
     ],
     "key": 1
@@ -3611,7 +3621,7 @@
      },
      {
       "b": 6,
-      "mv": "6:62,26 5:56,34",
+      "mv": "6:58.5,24.4 5:45.6,33.6",
       "spot": [
        6
       ],
@@ -3629,7 +3639,8 @@
        9
       ],
       "beat": "Won by the second man",
-      "cap": "He tries to turn and the second midfielder takes it off him. The first pass goes straight into the 9."
+      "cap": "He tries to turn and the second midfielder takes it off him. The first pass goes straight into the 9.",
+      "w": 1
      }
     ]
    },
@@ -3685,7 +3696,8 @@
        8
       ],
       "beat": "Won · the counter goes through the 9 and the 10",
-      "cap": "The 6 wins it and plays forward at once: the 9 holds it up and the left 10 runs into the space."
+      "cap": "The 6 wins it and plays forward at once: the 9 holds it up and the left 10 runs into the space.",
+      "w": 1
      }
     ]
    }
@@ -3974,7 +3986,8 @@
       "om": "1:92,12",
       "spot": [
        8
-      ]
+      ],
+      "by": 1
      },
      {
       "b": 9,
@@ -4026,7 +4039,7 @@
      },
      {
       "b": 3,
-      "mv": "8:82,8 1:64,9",
+      "mv": "8:82,8 1:52.8,4.9",
       "spot": [
        8
       ],
@@ -4114,7 +4127,8 @@
        0
       ],
       "beat": "Recovered · the keeper starts again",
-      "cap": "The centre-back gets back to the ball first and plays it to the keeper. Brighton start the bait again from the back."
+      "cap": "The centre-back gets back to the ball first and plays it to the keeper. Brighton start the bait again from the back.",
+      "w": 1
      }
     ]
    }
@@ -4255,7 +4269,7 @@
      },
      {
       "b": 3,
-      "mv": "8:76,9 1:62,10 5:66,22",
+      "mv": "8:76,9 1:52.6,4.6 5:66,22",
       "spot": [
        8,
        1,
@@ -4481,7 +4495,7 @@
      },
      {
       "b": 4,
-      "mv": "10:80,60 4:62,58 6:72,46",
+      "mv": "10:80,60 4:52.6,63.4 6:64.6,48.4",
       "spot": [
        10,
        4,
@@ -4631,7 +4645,8 @@
       "om": "5:92,54",
       "spot": [
        10
-      ]
+      ],
+      "by": 1
      },
      {
       "b": 7,
@@ -4711,7 +4726,8 @@
        3
       ],
       "beat": "Won in their half · Bayern go again",
-      "cap": "The centre-back wins it in front of the striker and Bayern attack again at once. When a centre-back is beaten like this, the space behind is huge."
+      "cap": "The centre-back wins it in front of the striker and Bayern attack again at once. When a centre-back is beaten like this, the space behind is huge.",
+      "w": 1
      }
     ]
    },
@@ -4736,13 +4752,13 @@
      },
      {
       "b": 4,
-      "mv": "10:48,58 4:38,57",
+      "mv": "10:50,58 4:30,57",
       "spot": [
        10,
        4
       ],
-      "beat": "Ball wide → winger and right-back double up",
-      "cap": "The ball goes out to their left-back. The right winger presses and the right-back pushes onto their winger."
+      "beat": "Ball wide → winger presses, full-back stays",
+      "cap": "The ball goes out to their left-back. The right winger presses him from the inside, and the right-back stays tight on their winger instead of leaving his line."
      },
      {
       "b": 7,
@@ -4759,12 +4775,11 @@
        48,
        45
       ],
-      "mv": "2:34,30 3:34,40",
       "spot": [
        6
       ],
-      "beat": "Won · line already up",
-      "cap": "The 6 wins it. The back four never dropped, so Bayern regain it 50 metres from their own goal and go again."
+      "beat": "Won · go again",
+      "cap": "The 6 wins it in midfield and Bayern go again at once, 50 metres from their own goal."
      }
     ]
    }
@@ -4906,7 +4921,7 @@
      },
      {
       "b": 4,
-      "mv": "7:78,60 5:72,44 6:68,36 3:62,54",
+      "mv": "7:78,60 5:64.6,48.4 6:64.6,29.8 3:62,54",
       "spot": [
        7,
        5
@@ -5110,7 +5125,7 @@
      },
      {
       "b": 3,
-      "mv": "8:78,9 4:62,9 1:54,22",
+      "mv": "8:78,9 4:52.6,4.6 1:54,22",
       "spot": [
        8,
        4,
@@ -5595,7 +5610,8 @@
        6
       ],
       "beat": "Won · the 8 carries it out",
-      "cap": "The central midfielder wins it and carries the ball out through midfield under pressure."
+      "cap": "The central midfielder wins it and carries the ball out through midfield under pressure.",
+      "w": 1
      }
     ]
    }
@@ -5985,7 +6001,8 @@
        2
       ],
       "beat": "Won by the stepping centre-back",
-      "cap": "He wins it before the striker can turn, 45 metres from his own goal. Defenders were meant to defend forwards, not backwards."
+      "cap": "He wins it before the striker can turn, 45 metres from his own goal. Defenders were meant to defend forwards, not backwards.",
+      "w": 1
      },
      {
       "b": [
@@ -6174,7 +6191,7 @@
      },
      {
       "b": 3,
-      "mv": "5:50,8 1:40,10 2:34,22 6:46,20",
+      "mv": "5:50,8 1:32.3,7.2 2:34,22 6:46,20",
       "spot": [
        5,
        1,
@@ -6348,14 +6365,14 @@
        64,
        43
       ],
-      "mv": "10:78,38 9:84,28",
+      "mv": "10:72,40 9:80,30",
       "spot": [
        6,
        9,
        10
       ],
       "beat": "Won · straight forward to the strikers",
-      "cap": "Won in their half, and the ball goes straight forward: one striker drops to receive, the other runs beyond."
+      "cap": "Won in their half, and the ball goes straight forward: one striker shows short for it, the other is already running beyond."
      }
     ]
    },
@@ -6397,7 +6414,8 @@
        6
       ],
       "beat": "Won",
-      "cap": "Won, before he can turn."
+      "cap": "Won, before he can turn.",
+      "w": 1
      },
      {
       "b": [
@@ -6762,7 +6780,7 @@
        66.8,
        56.3
       ],
-      "mv": "10:66,56 4:46,58",
+      "mv": "10:66,56 4:40,58",
       "spot": [
        10,
        4
@@ -6957,7 +6975,8 @@
        6
       ],
       "beat": "Won in midfield",
-      "cap": "Won in midfield, where short passing can start again straight away."
+      "cap": "Won in midfield, where short passing can start again straight away.",
+      "w": 1
      },
      {
       "b": [
@@ -7159,20 +7178,21 @@
        10
       ],
       "beat": "Won · find the 10",
-      "cap": "The marker wins it, and the first pass goes to the 10."
+      "cap": "The marker wins it, and the first pass goes to the 10.",
+      "w": 1
      },
      {
       "b": [
        62.8,
        36.3
       ],
-      "mv": "10:62,36 5:70,26",
+      "mv": "10:62,36 5:50,27",
       "spot": [
        10,
        5
       ],
       "beat": "The 10 turns · runner beyond",
-      "cap": "The 10 turns and runs at the defence, with the right-sided midfielder already running beyond him."
+      "cap": "The 10 turns and runs at the defence, with a midfielder bursting forward from deep to support him."
      }
     ]
    },
@@ -7273,7 +7293,8 @@
       "mv": "10:76,46",
       "spot": [
        10
-      ]
+      ],
+      "by": 1
      }
     ],
     "key": 2
@@ -7357,7 +7378,7 @@
      },
      {
       "b": 4,
-      "mv": "10:78,60 4:62,58 6:70,46 5:66,38",
+      "mv": "10:78,60 4:52.6,63.4 6:70,46 5:66,38",
       "spot": [
        10,
        4,
@@ -7499,7 +7520,8 @@
       "om": "3:90,14",
       "spot": [
        8
-      ]
+      ],
+      "by": 1
      },
      {
       "b": 9,
@@ -7617,7 +7639,8 @@
        10
       ],
       "beat": "Won · switch at once to the far winger",
-      "cap": "Won in midfield, and Ajax switch play at once to the winger who stayed wide on the far side."
+      "cap": "Won in midfield, and Ajax switch play at once to the winger who stayed wide on the far side.",
+      "w": 1
      },
      {
       "b": [
@@ -7758,7 +7781,7 @@
      },
      {
       "b": 3,
-      "mv": "8:78,8 1:60,10 6:66,20",
+      "mv": "8:78,8 1:52.6,4.6 6:66,20",
       "spot": [
        8,
        1
@@ -7775,7 +7798,8 @@
        1
       ],
       "beat": "Won · quick forward pass",
-      "cap": "Won by the touchline, and England play forward at once."
+      "cap": "Won by the touchline, and England play forward at once.",
+      "w": 1
      }
     ]
    },
@@ -7829,7 +7853,8 @@
        9
       ],
       "beat": "Won · ball in behind for the 9",
-      "cap": "Won, and the first pass goes in behind for the 9 to chase."
+      "cap": "Won, and the first pass goes in behind for the 9 to chase.",
+      "w": 1
      }
     ]
    }
@@ -8022,14 +8047,15 @@
        3
       ],
       "beat": "Cross → five in the box",
-      "cap": "She crosses, but there are five defenders in the box to meet it."
+      "cap": "She crosses, but there are five defenders in the box to meet it.",
+      "w": 0
      },
      {
       "b": [
        30.8,
        34.3
       ],
-      "mv": "5:30,34 9:56,32",
+      "mv": "5:30,34 9:48,34",
       "spot": [
        5,
        9
