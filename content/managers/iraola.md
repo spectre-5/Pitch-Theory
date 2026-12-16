@@ -31,7 +31,7 @@ The attack has the feel of a 4-2-4: two wide forwards and two central players at
 
 **The block.** Iraola’s teams rarely defend deep. When the press is passed, they drop into a mid-high 4-4-2 and look to press again as soon as possible.
 
-This pressing beat some of the best teams in England. In the 2024–25 season Bournemouth beat both Arsenal and Manchester City 2–1 at home, smothering their build-up.
+This pressing beat some of the best teams in England. In the 2024–25 season Bournemouth beat Arsenal 2–0 at home (against ten men, after William Saliba was sent off) and Manchester City 2–1, smothering their build-up.
 
 ## The roles
 

@@ -41,6 +41,8 @@ Tottenham pressed high and kept the line high even without the ball. The commitm
 
 **Tottenham, 2023–25.** A thrilling start, then a difficult second season in the league. But in May 2025, in a rare compact display, Tottenham beat Manchester United 1–0 in the Europa League final, the club’s first trophy in 17 years. Postecoglou had said earlier that season that he always won something in his second year. He was sacked weeks later.
 
+**Nottingham Forest, 2025.** Appointed in September 2025 and sacked after 39 days in October, without a win.
+
 **Al-Nassr, since July 2026.**
 
 ## How teams beat it
