@@ -21,7 +21,7 @@ He then coached Spain, where his teams kept the ball more than almost anyone, an
 
 ## Building from the back
 
-PSG build in a fluid back three. Usually the left 8 drops beside the centre-backs, the left-back pushes high, and the 6, Vitinha, sets the tempo. The [[false-nine|false 9]] drops to help. The aim is to draw the opponent’s press towards the ball, then play beyond it into the players left free.
+PSG build in a fluid back three. A midfielder drops to the left of the centre-backs, often Vitinha, the 6, and at other times the left 8, so the left-back, Nuno Mendes, can push high. The [[false-nine|false 9]] drops to help. The aim is to draw the opponent’s press towards the ball, then play beyond it into the players left free.
 
 What makes it hard to press is that the shape is not fixed. On one attack it is the left 8 who drops; on the next, a full-back stays deep and a centre-back steps into midfield. An opponent who planned to man-mark specific players finds those players in different places every time.
 

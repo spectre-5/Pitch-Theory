@@ -238,5 +238,15 @@ for (const [k, rp] of RPS) {
     if (means[0][1] - means[means.length - 1][1] > 8) fails.push(`tactics: ${k} = ${means[0][0]} averages ${means[0][1].toFixed(1)} points against ${means[means.length - 1][1].toFixed(1)} for ${means[means.length - 1][0]}: one option is nearly always right`);
   }
 }
+/* the hand-checked engine readings of each manager ("eng" in data/site.json) name real instructions and roles that fit
+   the player in that spot */
+{
+  const TT = await import('../js/tactics.js');
+  TT.setFams(D.FAM);
+  for (const m of D.M) {
+    for (const [k, v] of Object.entries(m.eng?.c || {})) { const [ph, id] = k.split('.'), I = TT.INSTR.find(i => i.ph === ph && i.id === id); if (!I || !I.o.some(o => o.v === v)) fails.push(`${m.id}: engine reading ${k} = ${v} is not an option`); }
+    for (const [i, v] of Object.entries(m.eng?.r || {})) { const s = TT.slots(m.fam)[+i]; if (!s || !(TT.ROLES[s.t] || []).some(o => o.v === v)) fails.push(`${m.id}: role ${v} does not fit spot ${i} (${s?.l})`); }
+  }
+}
 if (fails.length) { console.error(fails.slice(0, 40).join('\n')); console.error(`${fails.length} problem(s)`); process.exit(1); }
 console.log('Engine checks passed.');

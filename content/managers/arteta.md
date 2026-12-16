@@ -49,7 +49,7 @@ On the left, the winger and the 8 offer runs into the box, and the striker pins 
 
 ## Set pieces
 
-No modern team has invested more in set pieces. Nicolas Jover, Arsenal’s set-piece coach, designs corner routines that use screens and blocks around the goalkeeper: players stand in his path, others block the markers, and a runner attacks the space that opens up. Arsenal scored a Premier League record 18 goals from corners in 2025–26. See [[set-pieces|set pieces]] for how these routines work.
+No modern team has invested more in set pieces. Nicolas Jover, Arsenal’s set-piece coach, designs corner routines that use screens and blocks around the goalkeeper: players stand in his path, others block the markers, and a runner attacks the space that opens up. Arsenal scored a Premier League record 19 goals from corners in 2025–26. See [[set-pieces|set pieces]] for how these routines work.
 
 ## The roles
 

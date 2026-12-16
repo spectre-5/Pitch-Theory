@@ -15,7 +15,7 @@ The criticism is the mirror image: against teams that defend deep, his sides can
 
 Maresca was a midfielder who played in England, Italy, Spain and Greece, winning two UEFA Cups with Sevilla and playing at Málaga under Manuel Pellegrini, whom he later assisted at West Ham.
 
-He then coached Manchester City’s elite development squad, winning the under-23 league, and had a short spell in charge of Parma before returning to City as Guardiola’s assistant. Juanma Lillo, another of Guardiola’s mentors, was on the same staff.
+He then coached Manchester City’s elite development squad, winning the under-23 league, and had a short spell in charge of Parma before returning to City as Guardiola’s assistant. Juanma Lillo, another of Guardiola’s mentors, was Guardiola’s assistant while Maresca ran the development squad, though he had left by the time Maresca joined the first-team staff.
 
 ## Building from the back
 

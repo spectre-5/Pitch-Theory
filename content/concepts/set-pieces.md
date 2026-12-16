@@ -24,7 +24,7 @@ Modern corner routines borrow heavily from basketball:
 - **Decoy runs.** Several players run at once, so the defence cannot cover everyone.
 - **Delivery to a zone.** The kicker aims at a specific area, often in front of the goalkeeper or at the near post, and the runners are timed to arrive there.
 
-[[m:arteta|Arteta]]’s Arsenal, with set-piece coach Nicolas Jover, are the modern reference: they scored a Premier League record 18 goals from corners in 2025–26, largely through screens around the goalkeeper.
+[[m:arteta|Arteta]]’s Arsenal, with set-piece coach Nicolas Jover, are the modern reference: they scored a Premier League record 19 goals from corners in 2025–26, largely through screens around the goalkeeper.
 
 ## Defending set pieces
 

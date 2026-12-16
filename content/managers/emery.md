@@ -17,7 +17,7 @@ At Sevilla from 2013 he won three Europa Leagues in a row, 2014, 2015 and 2016, 
 
 ## Building from the back
 
-Villa build in a 3+1: the right-back tucks inside to make a back three, with one midfielder in front, while the wide players come inside to offer passes between the lines. The goalkeeper is involved, and Villa are patient: the ball is moved until the opponent’s press opens up.
+From goal kicks Villa often start very deep, in a 4+2 close to their own box, with the centre-backs split either side of the keeper: like [[m:de-zerbi|De Zerbi]]’s Brighton, they invite the press so there is space behind it. Once past the first line the shape becomes a 3+1: the right-back tucks inside to make a back three, with one midfielder in front, while the wide players come inside to offer passes between the lines. The goalkeeper is involved, and Villa are patient: the ball is moved until the opponent’s press opens up.
 
 ## Attacking
 

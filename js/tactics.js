@@ -657,6 +657,10 @@ export function managerTactics(m, SEQ) {
   const wid = side => sl.filter(x => x.i && x.s === side && ['wing', 'over', 'att', 'ocb'].includes(r[x.i])).length;
   if (!wid(-1) && !wid(1)) { c.attack.final = 'through'; c.attack.focus = 'centre'; }
   else if (c.attack.final !== 'through' && (c.attack.focus === 'centre' || !wid(c.attack.focus === 'left' ? -1 : 1))) c.attack.focus = wid(-1) > wid(1) ? 'left' : wid(1) > wid(-1) ? 'right' : fy < 34 ? 'left' : 'right';
+  /* where the reading above disagrees with the manager's own page, the page wins: each "eng" entry in data/site.json
+     was checked by hand against his phase texts and articles */
+  for (const k in m.eng?.c || {}) { const [ph, id] = k.split('.'); c[ph][id] = m.eng.c[k]; }
+  for (const i in m.eng?.r || {}) r[+i] = m.eng.r[i];
   return (MT[m.id] = { fam: m.fam, c, r, shapes: { press: pr, block: bl } });
 }
 
