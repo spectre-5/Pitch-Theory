@@ -37,6 +37,18 @@ for (const id in D.SEQ) for (const ph in D.SEQ[id]) {
     });
   });
 }
+/* the side without the ball moves when the pass is played, not before it (closing down the man on the ball is allowed) */
+for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach((v, vi) => {
+  const L = simulate(v), M = Motion(); M.go(L[0], { snap: true });
+  L.slice(1).forEach((st, si) => {
+    M.go(st, { movers: st.movers, omovers: st.omovers, dur: 2000 }); const tw = M.tw;
+    if (tw && tw.ball.kind === 'pass' && tw.H) (tw.H.opp ? tw.pT : tw.pO || []).forEach((p, i) => {
+      if (tw.R && tw.R.opp !== tw.H.opp && tw.R.i === i) return;
+      if (dist(p.a, p.z) > 0.8 && p.d0 < tw.ball.s && dist(p.z, tw.ball.a) >= 7) fails.push(`${id}/${ph}/${vi}/step ${si + 2}: a defender moves into place before the pass is played`);
+    });
+    M.go(st, { snap: true });
+  });
+});
 /* every manager has his own press and block, a full typical XI, and no player's name on the pitch */
 const seen = {};
 for (const id in D.SEQ) for (const ph of ['press', 'block']) {

@@ -299,9 +299,22 @@ export function Motion() {
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
       ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot };
     }
+    /* The side without the ball reacts to the pass; it does not read it in advance. Until the ball is released a defender
+       may only close down the man on the ball; every other move starts once the pass is played, at sprinting speed at
+       most, so a long recovery run carries on after the ball has arrived and the step lasts until he gets there. */
+    let end = 1;
+    if (ball.kind === 'pass' && H) {
+      const P = H.opp ? pT : pO, from = H.opp ? S.team : S.opp;
+      if (P) P.forEach((p, i) => {
+        if (R && R.opp !== H.opp && R.i === i) return;
+        const far = dist(p.a, p.z); if (far < 0.8 || (dist(p.z, ball.a) < 7 && dist(p.z, ball.a) < dist(p.z, B))) return;
+        const j = i + (H.opp ? 0 : 20), d0 = ball.s + 0.03 + Math.min(0.1, dist(from[i], ball.z) / 60 * 0.1) + rnd(j, 11) * 0.03;
+        p.d0 = d0; p.d1 = Math.min(1.6, d0 + Math.max(0.28, far / 8.5 / (T / 1000))); end = Math.max(end, p.d1);
+      });
+    }
     S.passAt = ball.kind === 'pass' ? ball.s : 0; S.passDur = ball.kind === 'pass' ? ball.e - ball.s : 0;
     S.passArrow = ball.kind === 'pass' ? { a: ball.a, z: ball.z, c: ball.c } : null; S.T = T;
-    S.tw = { t0: performance.now(), T, pT, pO, ball, H, R, offA, offZ, at, B: { ...B }, end: 1, done: o.done };
+    S.tw = { t0: performance.now(), T, pT, pO, ball, H, R, offA, offZ, at, B: { ...B }, end, done: o.done };
     S.update(S.tw.t0);
   };
   const add = (p, o) => ({ x: p.x + o.x, y: p.y + o.y });
