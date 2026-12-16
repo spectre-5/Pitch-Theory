@@ -303,7 +303,16 @@ export function simulate(seq, defend) {
       for (const i in mvA) { carry[i] = mvA[i]; anchors[i] = null; }
       if (typeof st.b === 'number') {
         const prevBall = prev ? prev.ball : null;
-        const hp = anchors[st.b] && prevBall ? possessionShape(carry, anchors, prevBall, dir)[st.b] : carry[st.b];
+        let hp = anchors[st.b] && prevBall ? possessionShape(carry, anchors, prevBall, dir)[st.b] : carry[st.b];
+        /* team-mates make their runs while he has it, so he does not stand still: he carries it on a few metres, into the
+           room in front of him, which is also what gives the runners the moment to go */
+        const same = prev && seq.steps[si - 1] && seq.steps[si - 1].b === st.b, runs = Object.keys(mvA).some(i => +i !== st.b && prev && dist(mvA[i], (att ? prev.team : prev.opp)[i]) > 6);
+        if (same && runs && !mvA[st.b]) {
+          const PD = att ? prev.opp : prev.team, goal = { x: att ? 105 : 0, y: 34 };
+          let go = toward(hp, { x: hp.x + dir * 10, y: hp.y + (goal.y - hp.y) * 0.25 }, 4.5);
+          if (PD.some((p, i) => i && dist(p, go) < 2.5)) go = toward(hp, go, 1.5);
+          hp = { x: clamp(go.x, 2, 103), y: clamp(go.y, 2, 66) }; carry[st.b] = { ...hp }; anchors[st.b] = null;
+        }
         b = { x: clamp(hp.x + (att ? 1.2 : -1.2), 0.5, 104.5), y: hp.y + 0.4 };
       } else b = { x: st.b[0], y: st.b[1] };
       anchors.forEach((a, i) => { if (!a) anchors[i] = { ...b }; });
@@ -324,6 +333,19 @@ export function simulate(seq, defend) {
           if (!mvD[i]) { const at = { x: blk[i].x + o.off.x * o.w, y: blk[i].y + o.off.y * o.w }; if (dist(at, b) > 16 || (prev && dist(prev.ball, b) > 10)) o.w *= 0.5; }
           if (o.w < 0.2) { delete over[i]; continue; }
           def[i] = { x: blk[i].x + o.off.x * o.w, y: blk[i].y + o.off.y * o.w }; fixed[i] = true;
+        }
+        /* a run is followed: the man nearest the runner when he sets off goes with him part of the way, goal-side, further
+           when the run is in behind than when it comes short (a defender stepping out leaves a hole behind him) */
+        if (prev) {
+          const PA = att ? prev.team : prev.opp, PD = att ? prev.opp : prev.team, used = new Set();
+          for (const i in mvA) {
+            const a0 = PA[i], z = mine[i]; if (+i === 0 || dist(a0, z) < 6 || (typeof st.b === 'number' && +i === st.b)) continue;
+            let j = -1, jd = 8; PD.forEach((p, k) => { if (k && !fixed[k] && !used.has(k) && dist(p, a0) < jd) { jd = dist(p, a0); j = k; } });
+            if (j < 0) continue; used.add(j);
+            const deeper = Math.abs(z.x - dGoal) < Math.abs(a0.x - dGoal), w = deeper ? 0.75 : 0.4;
+            const t = toward(z, { x: dGoal, y: 34 }, 2.2), from = def[j];
+            def[j] = { x: from.x + (t.x - from.x) * w, y: from.y + (t.y - from.y) * w }; fixed[j] = true;
+          }
         }
         lineUp(def, back, fixed, b, sg);
         def = holdLine(def, b, dGoal);
@@ -407,7 +429,8 @@ export function Motion() {
     const mvRank = rank(S.team, mv), omRank = S.opp ? rank(S.opp, om) : new Map();
     const plan = (from, to, isT) => from.map((a, i) => {
       const z = to[i], mover = isT ? mv.has(i) : om.has(i), c = curveCtl(a, z, B, mover);
-      if (mover) return { a: { ...a }, z, c, d0: Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055), d1: 0.9, mover };
+      /* a run takes as long as a sprint would (about 8 m a second): a long one is still going when a short one has ended */
+      if (mover) { const d0 = Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055); return { a: { ...a }, z, c, d0, d1: Math.min(1.8, Math.max(0.9, d0 + dist(a, z) / 8 / (T / 1000))), mover }; }
       const j = i + (isT ? 0 : 20), d0 = clamp(0.05 + dist(a, B) / 70 * 0.34 + rnd(j, 1) * 0.07, 0.04, 0.46);
       return { a: { ...a }, z, c, d0, d1: d0 + (1 - d0) * (0.7 + 0.3 * rnd(j, 2)), mover: false };
     });
@@ -416,7 +439,7 @@ export function Motion() {
        wherever he has got to, and it travels to the spot where the receiver will be when it arrives. */
     const at = (h, t) => { const p = (h.opp ? pO : pT)[h.i], u = clamp((t - p.d0) / (p.d1 - p.d0), 0, 1); return bez(p.a, p.c, p.z, p.mover ? eIO(u) : eOut(u)); };
     const H = findHolder(S.team, pO ? S.opp : null, S.ball), R = findHolder(toT, pO ? toO : null, B);
-    const offA = H ? { x: S.ball.x - at(H, 0).x, y: S.ball.y - at(H, 0).y } : null, offZ = R ? { x: B.x - at(R, 1).x, y: B.y - at(R, 1).y } : null;
+    const offA = H ? { x: S.ball.x - at(H, 0).x, y: S.ball.y - at(H, 0).y } : null, offZ = R ? { x: B.x - at(R, 9).x, y: B.y - at(R, 9).y } : null;
     let ball;
     if (H && R && H.i === R.i && H.opp === R.opp) ball = { kind: 'dribble', s: 1, e: 1 };
     else if (!H && !R && dist(S.ball, B) < 0.6) ball = { kind: 'still', s: 1, e: 1 };
@@ -425,7 +448,7 @@ export function Motion() {
       const rd = R ? (R.opp ? pO : pT)[R.i].d1 : 0.92;
       let tt = Math.min(0.7, (260 + dist(S.ball, B) * 15) / T) * (shot ? 0.55 : 1);
       /* nobody has it (a step skipped mid-pass): it carries straight on to the next player instead of waiting */
-      const e = H ? clamp(rd - 0.04, tt + 0.06, 0.94) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
+      const e = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
       ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot };
     }
@@ -444,7 +467,7 @@ export function Motion() {
     /* The side without the ball reacts to the pass; it does not read it in advance. Until the ball is released a defender
        may only close down the man on the ball; every other move starts once the pass is played, at sprinting speed at
        most, so a long recovery run carries on after the ball has arrived and the step lasts until he gets there. */
-    let end = 1;
+    let end = Math.max(1, ...pT.map(p => p.d1), ...(pO || []).map(p => p.d1));
     if (ball.kind === 'pass' && H) {
       const P = H.opp ? pT : pO, from = H.opp ? S.team : S.opp;
       if (P) P.forEach((p, i) => {
@@ -463,7 +486,7 @@ export function Motion() {
   S.set = (team, opp, ball) => { S.tw = null; S.team = team; S.opp = opp; S.ball = ball; S.loft = 0; S.holder = null; S.p = 9; };
   /* with the ball at his feet a running player pushes it a little ahead and catches up, about two touches a second */
   const feet = (tw, h, off, t, ramp = 1) => {
-    const p = tw.at(h, t), q = tw.at(h, Math.min(1, t + 0.05)), r = tw.at(h, Math.max(0, t - 0.05));
+    const p = tw.at(h, t), q = tw.at(h, Math.min(tw.end, t + 0.05)), r = tw.at(h, Math.max(0, t - 0.05));
     const vx = q.x - r.x, vy = q.y - r.y, v = Math.hypot(vx, vy), sp = v / (0.1 * tw.T / 1000);
     if (sp < 1.5 || reduce) return add(p, off);
     const k = clamp(ramp, 0, 1) * Math.min(1, (sp - 1.5) / 4) * (0.4 + 0.6 * Math.abs(Math.sin(t * tw.T / 1000 * Math.PI * 2.1)));
@@ -474,13 +497,13 @@ export function Motion() {
     const t = (now - tw.t0) / tw.T; S.p = t;
     const run = (P0, arr) => arr.forEach((p, i) => { const u = clamp((t - p.d0) / (p.d1 - p.d0), 0, 1); P0[i] = bez(p.a, p.c, p.z, p.mover ? eIO(u) : eOut(u)); });
     run(S.team, tw.pT); if (tw.pO && S.opp) run(S.opp, tw.pO);
-    const b = tw.ball, tc = clamp(t, 0, 1);
+    const b = tw.ball, tc = clamp(t, 0, tw.end), hd = tw.H ? Math.max(1, (tw.H.opp ? tw.pO : tw.pT)[tw.H.i].d1) : 1;
     S.inFlight = false; S.loft = 0;
-    if (b.kind === 'dribble') { const off = { x: tw.offA.x + (tw.offZ.x - tw.offA.x) * eIO(tc), y: tw.offA.y + (tw.offZ.y - tw.offA.y) * eIO(tc) }; S.ball = feet(tw, tw.H, off, tc, Math.min(tc, 1 - tc) / 0.08); S.holder = tw.H; }
+    if (b.kind === 'dribble') { const u = clamp(tc / hd, 0, 1), off = { x: tw.offA.x + (tw.offZ.x - tw.offA.x) * eIO(u), y: tw.offA.y + (tw.offZ.y - tw.offA.y) * eIO(u) }; S.ball = feet(tw, tw.H, off, tc, Math.min(tc, hd - tc) / 0.08); S.holder = tw.H; }
     else if (b.kind === 'still') { S.ball = { ...tw.B }; S.holder = null; }
     else if (tc < b.s) { S.ball = tw.H ? feet(tw, tw.H, tw.offA, tc, Math.min(tc, b.s - tc) / 0.08) : { ...b.a }; S.holder = tw.H; }
     else if (tc < b.e) { const ub = (tc - b.s) / (b.e - b.s); S.inFlight = true; S.holder = null; S.ball = bez(b.a, b.c, b.z, b.loft ? ub : eOut(ub)); S.loft = b.loft ? Math.sin(Math.PI * ub) : 0; }
-    else { S.ball = tw.R ? feet(tw, tw.R, tw.offZ, tc, Math.min(tc - b.e, 1 - tc) / 0.08) : { ...tw.B }; S.holder = tw.R; }
+    else { S.ball = tw.R ? feet(tw, tw.R, tw.offZ, tc, Math.min(tc - b.e, tw.end - tc) / 0.08) : { ...tw.B }; S.holder = tw.R; }
     if (t >= tw.end) { S.ball = { ...tw.B }; S.tw = null; S.inFlight = false; S.loft = 0; S.p = 9; S.holder = tw.R || (b.kind === 'dribble' ? tw.H : null); tw.done && tw.done(); }
   };
   const drift = (i, opp, t) => { if (reduce || S.still) return { x: 0, y: 0 }; const j = i + (opp ? 31 : 0), A = i === 0 ? 0.18 : 0.5; return { x: A * (0.6 * Math.sin(t * (0.55 + rnd(j, 3) * 0.5) + rnd(j, 4) * 6.28) + 0.4 * Math.sin(t * (1.1 + rnd(j, 5) * 0.6) + rnd(j, 6) * 6.28)), y: A * (0.6 * Math.cos(t * (0.5 + rnd(j, 7) * 0.5) + rnd(j, 8) * 6.28) + 0.4 * Math.sin(t * (1 + rnd(j, 9) * 0.7) + rnd(j, 10) * 6.28)) }; };

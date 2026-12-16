@@ -954,7 +954,7 @@
      },
      {
       "b": 8,
-      "mv": "8:82,22",
+      "mv": "8:82,22 9:82,32",
       "rest": [
        2,
        3,
@@ -964,10 +964,10 @@
        8
       ],
       "beat": "Into the winger, inside",
-      "cap": "Into the left winger, who has come inside. The left-back holds the width."
+      "cap": "Into the left winger, who has come inside. The left-back holds the width, and the 9 starts to come short."
      },
      {
-      "b": 8,
+      "b": 9,
       "mv": "9:76,30 6:90,31",
       "vac": [
        9
@@ -982,21 +982,20 @@
        6
       ],
       "beat": "9 drops → an 8 fills the 9 zone",
-      "cap": "The 9 drops out to the space in front of the defence, and an 8 runs into the 9 zone he left. The 9 job is still done, by someone else."
+      "cap": "The 9 drops out to the space in front of the defence to take it, and an 8 runs into the 9 zone he left. The 9 job is still done, by someone else."
      },
      {
-      "b": 9,
-      "mv": "9:75,31",
+      "b": 7,
       "rest": [
        2,
        3,
        5
       ],
       "float": [
-       9
+       7
       ],
       "beat": "Cluster near the ball draws pressure",
-      "cap": "The three players around the ball draw their midfield across."
+      "cap": "Short passes between the three players around the ball draw their midfield across."
      },
      {
       "b": 10,
