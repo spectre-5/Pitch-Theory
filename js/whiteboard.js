@@ -15,6 +15,7 @@ const INK = { run: '#1f2328', pass: '#2456c9' };
 const CSS = `
 .screen svg.wb{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:none;cursor:crosshair}
 .screen svg.wb[hidden]{display:none}
+.screen.wb-on svg.drag{display:none}
 .wbbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .wbbar[hidden],.wbbar .wbtools[hidden]{display:none}
 .wbbar .wbtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -57,7 +58,10 @@ export function readStrokes(strokes, start) {
   const flush = (b, beat, cap, meta = {}) => { steps.push({ b, mv: mvs(pending), ctl: Object.keys(ctl).length ? ctl : undefined, beat, cap: [cap, ...pendingTxt].filter(Boolean).join(' '), meta: { ...meta, k: pendingK } }); pending = {}; ctl = {}; pendingTxt = []; pendingK = []; };
   const nearest = (p, skip) => { let bi = -1, bd = Infinity; pos.forEach((q, i) => { if (i === skip) return; const d = dist(p, q); if (d < bd) { bd = d; bi = i; } }); return { i: bi, d: bd }; };
   const run = (i, s, z) => { const a = pos[i]; if (dist(a, z) > 3) ctl[i] = ctlFor(a, z, midOf(s.pts)); pending[i] = z; pos[i] = z; };
+  let curM = 0;
   strokes.forEach((s, k) => {
+    /* a new move: whatever was still moving in the last one is over before this one starts */
+    if ((s.m || 0) !== curM) { if (Object.keys(pending).length && !done) flush(holder ?? [ball.x, ball.y], 'Off the ball', ''); curM = s.m || 0; }
     const a = s.pts[0], z = R(s.pts[s.pts.length - 1]);
     if (done) { notes.push({ ok: false, t: 'The move already ended with a shot. Undo it to keep drawing.' }); return; }
     if (s.kind === 'run') {
@@ -149,7 +153,7 @@ export function mountWhiteboard(o) {
   const bar = document.createElement('div'); bar.className = 'wbbar';
   bar.innerHTML = `<button class="btn" data-wb="toggle" aria-pressed="false">Draw a move</button>
     <span class="wbtools" hidden><span class="seg" role="group" aria-label="Pen"><button data-pen="run" aria-pressed="true">Run</button><button data-pen="pass" aria-pressed="false">Pass</button></span>
-    <button class="btn" data-wb="undo">Undo</button><button class="btn" data-wb="clear">Clear</button><button class="btn solid" data-wb="play">Play my move</button></span>
+    <button class="btn solid" data-wb="next">Next move</button><button class="btn" data-wb="undo">Undo</button><button class="btn" data-wb="clear">Clear</button><button class="btn solid" data-wb="play">Play it all</button></span>
     <p class="small wbhint" aria-live="polite"></p>`;
   o.after.insertAdjacentElement('afterend', bar);
   const $b = s => bar.querySelector(s), hint = $b('.wbhint');
@@ -159,6 +163,14 @@ export function mountWhiteboard(o) {
   let on = false, pen = 'run', cur = null, start = null, verdict = null;
   const key = () => o.key();
   const strokes = () => (store[key()] ||= []);
+  const mk = () => 'm:' + key(), moves = () => store[mk()] || 0, setMoves = n => { store[mk()] = n; save(); };
+  const inMove = () => strokes().filter(s => (s.m || 0) === moves());
+  const seqOf = (read, st) => ({ ...st.seq, base: st.team.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '), steps: read.steps, fix: undefined });
+  /* the board as the last move left it: your players and theirs, frozen, ready for the next move */
+  function frozen() {
+    const list = strokes().filter(s => (s.m || 0) < moves()); if (!list.length || !start) return null;
+    const read = readStrokes(list, start); return judge(o.simulate(seqOf(read, start)), read, start).last;
+  }
   const say = (t, warn) => { hint.textContent = t; hint.classList.toggle('warn', !!warn); };
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || ov).appendChild(e); return e; };
 
@@ -170,59 +182,73 @@ export function mountWhiteboard(o) {
     const read = readStrokes(strokes(), start);
     strokes().forEach((s, k) => {
       const bad = read.notes[k] && !read.notes[k].ok;
-      el('path', { d: pathD(s.pts), fill: 'none', stroke: INK[s.kind], 'stroke-width': s.kind === 'run' ? .42 : .38, 'stroke-dasharray': s.kind === 'pass' ? '1.1 .8' : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: bad ? .3 : .9, 'marker-end': `url(#wbh-${s.kind})` });
+      const old = (s.m || 0) < moves();
+      el('path', { d: pathD(s.pts), fill: 'none', stroke: INK[s.kind], 'stroke-width': s.kind === 'run' ? .42 : .38, 'stroke-dasharray': s.kind === 'pass' ? '1.1 .8' : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: bad ? .3 : old ? .22 : .9, 'marker-end': `url(#wbh-${s.kind})` });
       const m = s.pts[Math.floor(s.pts.length / 2)];
-      const g = el('g', { transform: `translate(${m.x.toFixed(2)} ${(m.y - 1.6).toFixed(2)})`, opacity: bad ? .35 : 1 });
+      const g = el('g', { transform: `translate(${m.x.toFixed(2)} ${(m.y - 1.6).toFixed(2)})`, opacity: bad ? .35 : old ? .3 : 1 });
       el('circle', { r: 1.15, fill: '#fdfdfb', stroke: INK[s.kind], 'stroke-width': .16 }, g);
       const t = el('text', { y: .48, 'text-anchor': 'middle', 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 1.4, fill: INK[s.kind] }, g); t.textContent = k + 1;
     });
     /* who has the ball now: the next pass starts here */
-    if (read.ball && !strokes().some((_, k) => read.notes[k]?.t === 'Shot')) el('circle', { cx: read.ball.x.toFixed(2), cy: read.ball.y.toFixed(2), r: 2.9, fill: 'none', stroke: INK.pass, 'stroke-width': .26, 'stroke-dasharray': '.7 .55' });
+    const rb = !inMove().length && fb ? fb : read.ball;
+    if (rb && !strokes().some((_, k) => read.notes[k]?.t === 'Shot')) el('circle', { cx: rb.x.toFixed(2), cy: rb.y.toFixed(2), r: 2.9, fill: 'none', stroke: INK.pass, 'stroke-width': .26, 'stroke-dasharray': '.7 .55' });
     if (cur) el('path', { d: pathD(cur.pts), fill: 'none', stroke: INK[cur.kind], 'stroke-width': .4, 'stroke-dasharray': cur.kind === 'pass' ? '1.1 .8' : 'none', 'stroke-linecap': 'round', opacity: .7 });
     return read;
   }
   function status() {
-    const n = strokes().length, read = start ? readStrokes(strokes(), start) : null, last = read?.notes[n - 1];
+    const n = strokes().length, mine = inMove().length, mv = `Move ${moves() + 1}: `, read = start ? readStrokes(strokes(), start) : null, last = read?.notes[n - 1];
     if (verdict) return say(verdict.map(v => (v.ok ? '✓ ' : '✗ ') + v.t).join('  '), verdict.some(v => !v.ok));
     if (last && !last.ok) return say(last.t, true);
+    if (!mine && n) return say(`${mv}the board shows where everyone ended up. Draw the next runs and passes from here, then press Next move.`);
     if (!n) return say(pen === 'run' ? 'Run pen: drag from a player to where he should run. Switch to Pass to move the ball from the circled player.' : 'Pass pen: drag from the circled player to a team-mate, into space, or into the goal to shoot.');
-    const passes = strokes().filter(s => s.kind === 'pass').length, runs = n - passes;
-    say(`${runs} run${runs === 1 ? '' : 's'}, ${passes} pass${passes === 1 ? '' : 'es'}. Last: ${last.t}. Press Play my move to see it against their defence.`);
+    const mineS = inMove(), passes = mineS.filter(s => s.kind === 'pass').length, runs = mine - passes;
+    say(`${mv}${runs} run${runs === 1 ? '' : 's'}, ${passes} pass${passes === 1 ? '' : 'es'}. Last: ${last.t}. Press Next move to play it and draw what happens next, or Play it all.`);
   }
-  let lastKey = null;
+  let lastKey = null, fb = null;
   function refresh() {
     if (key() !== lastKey) { lastKey = key(); verdict = null; }
     const ok = o.drawable();
     bar.hidden = !ok; if (!ok) setOn(false);
     start = ok ? o.start() : null;
-    ov.toggleAttribute('hidden', !on); paint(); if (on) status();
+    fb = null; if (on && moves()) { const f = frozen(); if (f) { o.freeze(f); fb = f.ball; } }
+    screen.classList.toggle('wb-on', on); ov.toggleAttribute('hidden', !on); paint(); if (on) status();
   }
   function setOn(v) {
     on = v; $b('[data-wb="toggle"]').setAttribute('aria-pressed', String(on)); $b('[data-wb="toggle"]').textContent = on ? 'Stop drawing' : 'Draw a move';
-    $b('.wbtools').hidden = !on; ov.toggleAttribute('hidden', !on); if (!on) say('');
+    $b('.wbtools').hidden = !on; screen.classList.toggle('wb-on', on); ov.toggleAttribute('hidden', !on); if (!on) say('');
     if (on) { o.edit(); start = o.start(); status(); }
     paint();
   }
   const ptOf = e => { const pt = ov.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(ov.getScreenCTM().inverse()); return { x: clamp(q.x, 0, 105), y: clamp(q.y, 0, 68) }; };
   ov.addEventListener('pointerdown', e => { if (!on) return; e.preventDefault(); ov.setPointerCapture(e.pointerId); cur = { kind: pen, pts: [ptOf(e)] }; paint(); });
   ov.addEventListener('pointermove', e => { if (!cur) return; const p = ptOf(e); if (dist(p, cur.pts[cur.pts.length - 1]) > .35) { cur.pts.push(p); paint(); } });
-  const end = () => { if (!cur) return; const s = { kind: cur.kind, pts: simplify(cur.pts) }; cur = null; if (s.pts.length > 1 && dist(s.pts[0], s.pts[s.pts.length - 1]) > 2.5) { strokes().push(s); save(); verdict = null; } else say('Draw a longer line: a tap does nothing.', true); paint(); if (strokes().length) status(); };
+  const end = () => { if (!cur) return; const s = { kind: cur.kind, pts: simplify(cur.pts), m: moves() }; cur = null; if (s.pts.length > 1 && dist(s.pts[0], s.pts[s.pts.length - 1]) > 2.5) { strokes().push(s); save(); verdict = null; } else say('Draw a longer line: a tap does nothing.', true); paint(); if (strokes().length) status(); };
   ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pen) { pen = b.dataset.pen; bar.querySelectorAll('[data-pen]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (!strokes().length) status(); return; }
     const w = b.dataset.wb;
     if (w === 'toggle') setOn(!on);
-    else if (w === 'undo') { strokes().pop(); save(); verdict = null; paint(); status(); }
-    else if (w === 'clear') { strokes().length = 0; save(); verdict = null; paint(); status(); }
-    else if (w === 'play') {
+    else if (w === 'undo') {
+      const sx = strokes().pop(); save(); verdict = null;
+      if (sx && (sx.m || 0) < moves()) { setMoves(sx.m || 0); if (moves()) { const f = frozen(); f && o.freeze(f); } else o.edit(); }
+      paint(); status();
+    }
+    else if (w === 'clear') { strokes().length = 0; setMoves(0); save(); verdict = null; o.edit(); paint(); status(); }
+    else if (w === 'play' || w === 'next') {
       if (!start) return;
+      if (w === 'next' && !inMove().length) return say('Draw at least one run or pass in this move first.', true);
       const read = readStrokes(strokes(), start);
       if (read.steps.length < 2) return say('Draw at least one run or pass first.', true);
-      const seq = { ...start.seq, base: start.team.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '), steps: read.steps, fix: undefined };
-      const res = judge(o.simulate(seq), read, start); verdict = res.verdicts; ov.toggleAttribute('hidden', true);
-      o.play(res.states); status();
+      const res = judge(o.simulate(seqOf(read, start)), read, start); verdict = res.verdicts;
+      const failed = verdict.some(v => !v.ok), shot = read.steps[read.steps.length - 1].meta?.shot;
+      if (w === 'next' && !failed && !shot) { setMoves(moves() + 1); verdict = null; }
+      ov.toggleAttribute('hidden', true); o.play(res.states);
+      if (w === 'next' && shot && !failed) say('It ends in a shot, so there is nothing more to draw. Undo to change it.');
+      else if (w === 'next' && failed) say(verdict.map(v => '✗ ' + v.t).join('  ') + ' Undo the last stroke and try something else.', true);
+      else if (w === 'next') say(`Move ${moves()} played. The board shows where everyone ended up: draw move ${moves() + 1} from here.`);
+      else status();
     }
   });
-  return { refresh, get on() { return on; } };
+  return { refresh, get on() { return on; }, keep: () => on && moves() > 0 };
 }

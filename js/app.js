@@ -374,7 +374,7 @@ function boot(D) {
     const s = st.list[st.i]; $('tBeat').textContent = s.beat || ''; $('tCapT').textContent = s.cap || '';
     $('tStep').textContent = `Step ${st.i + 1} of ${st.list.length}`; $('tPlay').textContent = st.playing ? 'Pause' : 'Replay';
     $('tSPrev').disabled = st.i === 0; $('tSNext').disabled = st.i >= st.list.length - 1;
-  }, () => { clearTimeout(tAuto); tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
+  }, () => { clearTimeout(tAuto); tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, wb && wb.keep() ? 300 : 2200); });
   function moveList() {
     if (tPh === 'build') return simulate(buildSeq(T));
     if (tPh === 'attack') return simulate(attackSeq(T));
@@ -495,7 +495,8 @@ function boot(D) {
       screen: $('stT').querySelector('.screen'), after: $('stT').closest('.tb-view').querySelector('.tctl'),
       drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${T.f}:${tPh}`, edit: () => { if (!tEdit) showEdit(true); },
       start: () => { const s = editState(); return { seq: tPh === 'build' ? buildSeq(T) : attackSeq(T), team: s.team, holder: tPh === 'build' ? 0 : attackShape(T).holder, labels: labs() }; },
-      simulate, play: L => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) tpl.play(); else tpl.show(0, true); }
+      simulate, freeze: s => { mT.go(s, { snap: true }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 1 }); },
+      play: L => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) tpl.play(); else tpl.show(0, true); }
     });
   }
   function renderBuilder() { if (!tBuilt) { buildBuilder(); mountWb(); } paintIns(); showEdit(true); }
