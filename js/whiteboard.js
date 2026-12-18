@@ -36,49 +36,107 @@ function runWords(a, z) {
   return inside ? 'moves inside' : wide ? 'moves out wide' : 'shifts across';
 }
 
-/* turn the strokes into the engine's step list, and say what each stroke did */
+/* a point half way along a stroke, by length, so the engine's curve can pass through it */
+function midOf(pts) {
+  let L = 0; for (let k = 1; k < pts.length; k++) L += dist(pts[k - 1], pts[k]);
+  let d = L / 2; for (let k = 1; k < pts.length; k++) { const l = dist(pts[k - 1], pts[k]); if (d <= l) { const u = l ? d / l : 0; return { x: pts[k - 1].x + (pts[k].x - pts[k - 1].x) * u, y: pts[k - 1].y + (pts[k].y - pts[k - 1].y) * u }; } d -= l; }
+  return pts[pts.length - 1];
+}
+/* the engine draws a run as a curve with one control point: choose it so the curve passes through the drawn middle */
+const ctlFor = (a, z, m) => ({ x: clamp(2 * m.x - (a.x + z.x) / 2, -2, 107), y: clamp(2 * m.y - (a.y + z.y) / 2, -2, 70) });
+const MEET = 8, MAX_RUN = 22;
+
+/* turn the strokes into the engine's step list, and say what each stroke did.
+   steps[n].meta says which strokes made the step, for the checks that run after the engine has played it */
 export function readStrokes(strokes, start) {
   const pos = start.team.map(p => ({ ...p })), L = start.labels;
   const nm = i => i === 0 ? 'keeper' : (L[i] || 'player');
-  let holder = start.holder, ball = { ...pos[holder] }, pending = {}, pendingTxt = [], done = false;
-  const steps = [{ b: holder, beat: 'Your move', cap: `The ${nm(holder)} has the ball.` }], notes = [];
+  let holder = start.holder, ball = { ...pos[holder] }, pending = {}, ctl = {}, pendingTxt = [], pendingK = [], done = false;
+  const steps = [{ b: holder, beat: 'Your move', cap: `The ${nm(holder)} has the ball.`, meta: { k: [] } }], notes = [], warns = [];
   const mvs = o => Object.entries(o).map(([i, p]) => `${i}:${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const flush = (b, beat, cap) => { steps.push({ b, mv: mvs(pending), beat, cap: [cap, ...pendingTxt].filter(Boolean).join(' ') }); pending = {}; pendingTxt = []; };
+  const flush = (b, beat, cap, meta = {}) => { steps.push({ b, mv: mvs(pending), ctl: Object.keys(ctl).length ? ctl : undefined, beat, cap: [cap, ...pendingTxt].filter(Boolean).join(' '), meta: { ...meta, k: pendingK } }); pending = {}; ctl = {}; pendingTxt = []; pendingK = []; };
   const nearest = (p, skip) => { let bi = -1, bd = Infinity; pos.forEach((q, i) => { if (i === skip) return; const d = dist(p, q); if (d < bd) { bd = d; bi = i; } }); return { i: bi, d: bd }; };
-  for (const s of strokes) {
+  const run = (i, s, z) => { const a = pos[i]; if (dist(a, z) > 3) ctl[i] = ctlFor(a, z, midOf(s.pts)); pending[i] = z; pos[i] = z; };
+  strokes.forEach((s, k) => {
     const a = s.pts[0], z = R(s.pts[s.pts.length - 1]);
-    if (done) { notes.push({ ok: false, t: 'The move already ended with a shot. Undo it to keep drawing.' }); continue; }
+    if (done) { notes.push({ ok: false, t: 'The move already ended with a shot. Undo it to keep drawing.' }); return; }
     if (s.kind === 'run') {
       const { i, d } = nearest(a, 0);
-      if (i < 1 || d > NEAR_RUN) { notes.push({ ok: false, t: 'Start a run on one of your players.' }); continue; }
+      if (i < 1 || d > NEAR_RUN) { notes.push({ ok: false, t: 'Start a run on one of your players.' }); return; }
+      if (dist(pos[i], z) > MAX_RUN) warns.push({ k, t: `The ${nm(i)}'s run is ${Math.round(dist(pos[i], z))} m: further than a player can sprint in one move.` });
+      pendingK.push(k);
       if (holder === i) { /* the man on the ball carries it: his run is a step of its own */
-        if (Object.keys(pending).length) flush(holder, 'Off the ball', '');
-        pending[i] = z; pos[i] = z; ball = { ...z };
+        if (Object.keys(pending).length) { const k0 = pendingK.pop(); flush(holder, 'Off the ball', ''); pendingK.push(k0); }
+        run(i, s, z); ball = { ...z };
         flush(i, 'Carry', `The ${nm(i)} carries it ${runWords(a, z).replace(/^runs |^moves /, '')}.`);
         notes.push({ ok: true, t: `${nm(i)} carries the ball` });
+      } else if (holder == null && dist(z, ball) <= MEET) { /* the ball is loose and this run ends beside it: he gets there */
+        const zz = { ...ball };
+        if (Object.keys(pending).length) { const k0 = pendingK.pop(); flush(null, 'Off the ball', ''); pendingK.push(k0); }
+        run(i, s, zz);
+        flush(i, `The ${nm(i)} gets there`, `The ${nm(i)} runs onto the loose ball.`, { meets: i });
+        holder = i; notes.push({ ok: true, t: `${nm(i)} runs onto the ball` });
       } else {
-        pending[i] = z; pos[i] = z; pendingTxt.push(`The ${nm(i)} ${runWords(a, z)}.`);
+        run(i, s, z); pendingTxt.push(`The ${nm(i)} ${runWords(a, z)}.`);
         notes.push({ ok: true, t: `${nm(i)} ${runWords(a, z)}` });
       }
     } else {
-      if (dist(a, ball) > NEAR_PASS) { notes.push({ ok: false, t: 'Start a pass from the player on the ball (circled).' }); continue; }
-      const from = holder;
+      if (dist(a, ball) > NEAR_PASS) { notes.push({ ok: false, t: 'Start a pass from the player on the ball (circled).' }); return; }
+      const from = holder; pendingK.push(k);
       if (z.x > 101 && z.y > 27 && z.y < 41) {
-        flush([105, clamp(z.y, 30.5, 37.5)], 'Shot', `${from != null ? `The ${nm(from)}` : 'He'} shoots.`);
-        done = true; holder = null; notes.push({ ok: true, t: 'Shot' }); continue;
+        flush([105, clamp(z.y, 30.5, 37.5)], 'Shot', `${from != null ? `The ${nm(from)}` : 'He'} shoots.`, { shot: true });
+        done = true; holder = null; notes.push({ ok: true, t: 'Shot' }); return;
       }
-      const { i, d } = nearest(z, from);
+      /* a runner whose run (drawn before this pass) ends near where it lands is the receiver: he arrives onto it */
+      let recv = -1; { let bd = Infinity; for (const i in pending) { const n = +i; if (n === from || n === 0) continue; const d = dist(pending[i], z); if (d <= MEET && d < bd) { bd = d; recv = n; } } }
+      if (recv > 0) { const pz = pending[recv]; if (dist(pz, z) > 0.1) { run(recv, { pts: [pos[recv], midOf([pos[recv], z]), z] }, z); } }
+      const { i, d } = recv > 0 ? { i: recv, d: 0 } : nearest(z, from);
       if (i >= 0 && d <= CATCH) {
-        flush(i, `To the ${nm(i)}`, `${from != null ? `The ${nm(from)}` : 'It'} finds the ${nm(i)}.`);
+        flush(i, `To the ${nm(i)}`, `${from != null ? `The ${nm(from)}` : 'It'} finds the ${nm(i)}.`, { pass: { from, to: i } });
         holder = i; ball = { ...pos[i] }; notes.push({ ok: true, t: `pass to the ${nm(i)}` });
       } else {
-        flush([z.x, z.y], 'Into space', `${from != null ? `The ${nm(from)} plays` : 'It goes'} it into space.`);
+        flush([z.x, z.y], 'Into space', `${from != null ? `The ${nm(from)} plays` : 'It goes'} it into space.`, { pass: { from, to: null } });
         holder = null; ball = { ...z }; notes.push({ ok: true, t: 'pass into space' });
       }
     }
-  }
+  });
   if (Object.keys(pending).length) flush(holder ?? [ball.x, ball.y], 'Off the ball', '');
-  return { steps, notes, holder, ball };
+  return { steps, notes, warns, holder, ball };
+}
+
+/* after the engine has played the move against their defence: was it a move that could happen?
+   The move stops at the first pass that fails, as a real one would. */
+export function judge(states, read, start) {
+  const L = start.labels, nm = i => i === 0 ? 'keeper' : (L[i] || 'player'), out = [], verdicts = [];
+  read.warns.forEach(w => verdicts.push({ ok: false, k: w.k, t: w.t }));
+  let cut = states.length;
+  for (let j = 1; j < states.length && cut === states.length; j++) {
+    const st = read.steps[j], meta = st.meta || {}, prev = states[j - 1], cur = states[j];
+    if (meta.pass) {
+      const a = prev.ball, z = cur.ball, len = dist(a, z), k = meta.k[meta.k.length - 1];
+      /* offside: past the second-last defender and the ball when it is played */
+      if (typeof st.b === 'number' && st.b !== meta.pass.from) {
+        const xs = prev.opp.map(p => p.x).sort((p, q) => q - p), line = xs[1], r = prev.team[st.b];
+        if (r.x > 52.5 && r.x > line + 0.3 && r.x > a.x + 1) { cur.beat = 'Offside'; cur.cap = `Offside: the ${nm(st.b)} is past their last defender when the pass is played. The flag goes up and the move ends.`; verdicts.push({ ok: false, k, t: `Offside: the ${nm(st.b)} was ${(r.x - line).toFixed(1)} m past their line.` }); cut = j + 1; break; }
+      }
+      /* a ground pass is cut out by a defender standing in the lane (the lane check Manager vs Manager uses) */
+      if (len > 6 && len <= 30) {
+        const vx = (z.x - a.x) / len, vy = (z.y - a.y) / len; let best = null;
+        prev.opp.forEach((o, i) => { if (!i) return; const t = (o.x - a.x) * vx + (o.y - a.y) * vy; if (t < 2.5 || t > len - 2) return; const off = Math.abs((o.x - a.x) * vy - (o.y - a.y) * vx); if (off < 1.6 && (!best || t < best.t)) best = { i, t, at: { x: a.x + vx * t, y: a.y + vy * t } }; });
+        if (best) { cur.ball = { ...best.at }; cur.beat = 'Cut out'; cur.cap = `Cut out. Their defender steps into the passing lane and the move ends.`; verdicts.push({ ok: false, k, t: 'The pass is cut out: a defender stands in the lane.' }); cut = j + 1; break; }
+      }
+      /* a pass into space: can your runner get there before their nearest defender? */
+      if (!meta.pass.to && read.steps[j + 1]?.meta?.meets) {
+        const rn = read.steps[j + 1].meta.meets, da = dist(prev.team[rn], cur.ball);
+        let dd = Infinity, who = 0; prev.opp.forEach((o, i) => { if (!i) return; const d = dist(o, cur.ball); if (d < dd) { dd = d; who = i; } });
+        if (dd < da * 0.8) { const nx = states[j + 1]; if (nx) { nx.beat = 'Beaten to it'; nx.cap = `Their defender gets there first: the ball is ${dd.toFixed(0)} m from him and ${da.toFixed(0)} m from the ${nm(rn)}. The move ends.`; nx.ball = { ...cur.ball }; } verdicts.push({ ok: false, k, t: `Their nearest defender reaches the pass first (${dd.toFixed(0)} m against ${da.toFixed(0)} m).` }); cut = j + 2; break; }
+      }
+    }
+  }
+  const last = states[Math.min(cut, states.length) - 1];
+  if (cut === states.length && read.steps[read.steps.length - 1].meta?.shot) verdicts.push({ ok: true, k: -1, t: 'It ends in a shot.' });
+  else if (!verdicts.some(v => !v.ok)) verdicts.push({ ok: true, k: -1, t: 'Clean: no pass cut out, nobody offside.' });
+  return { states: states.slice(0, cut), verdicts, last };
 }
 
 export function mountWhiteboard(o) {
@@ -95,8 +153,10 @@ export function mountWhiteboard(o) {
     <p class="small wbhint" aria-live="polite"></p>`;
   o.after.insertAdjacentElement('afterend', bar);
   const $b = s => bar.querySelector(s), hint = $b('.wbhint');
-  const store = {}; /* strokes per formation and phase, kept while the page is open */
-  let on = false, pen = 'run', cur = null, start = null;
+  /* strokes per formation and phase, kept in this browser so a reload does not lose them */
+  let store = {}; try { store = JSON.parse(localStorage.getItem('pitchtheory.whiteboard')) || {}; } catch (_) {}
+  const save = () => { try { localStorage.setItem('pitchtheory.whiteboard', JSON.stringify(store)); } catch (_) {} };
+  let on = false, pen = 'run', cur = null, start = null, verdict = null;
   const key = () => o.key();
   const strokes = () => (store[key()] ||= []);
   const say = (t, warn) => { hint.textContent = t; hint.classList.toggle('warn', !!warn); };
@@ -123,12 +183,15 @@ export function mountWhiteboard(o) {
   }
   function status() {
     const n = strokes().length, read = start ? readStrokes(strokes(), start) : null, last = read?.notes[n - 1];
+    if (verdict) return say(verdict.map(v => (v.ok ? '✓ ' : '✗ ') + v.t).join('  '), verdict.some(v => !v.ok));
     if (last && !last.ok) return say(last.t, true);
     if (!n) return say(pen === 'run' ? 'Run pen: drag from a player to where he should run. Switch to Pass to move the ball from the circled player.' : 'Pass pen: drag from the circled player to a team-mate, into space, or into the goal to shoot.');
     const passes = strokes().filter(s => s.kind === 'pass').length, runs = n - passes;
     say(`${runs} run${runs === 1 ? '' : 's'}, ${passes} pass${passes === 1 ? '' : 'es'}. Last: ${last.t}. Press Play my move to see it against their defence.`);
   }
+  let lastKey = null;
   function refresh() {
+    if (key() !== lastKey) { lastKey = key(); verdict = null; }
     const ok = o.drawable();
     bar.hidden = !ok; if (!ok) setOn(false);
     start = ok ? o.start() : null;
@@ -143,21 +206,22 @@ export function mountWhiteboard(o) {
   const ptOf = e => { const pt = ov.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(ov.getScreenCTM().inverse()); return { x: clamp(q.x, 0, 105), y: clamp(q.y, 0, 68) }; };
   ov.addEventListener('pointerdown', e => { if (!on) return; e.preventDefault(); ov.setPointerCapture(e.pointerId); cur = { kind: pen, pts: [ptOf(e)] }; paint(); });
   ov.addEventListener('pointermove', e => { if (!cur) return; const p = ptOf(e); if (dist(p, cur.pts[cur.pts.length - 1]) > .35) { cur.pts.push(p); paint(); } });
-  const end = () => { if (!cur) return; const s = { kind: cur.kind, pts: simplify(cur.pts) }; cur = null; if (s.pts.length > 1 && dist(s.pts[0], s.pts[s.pts.length - 1]) > 2.5) strokes().push(s); else say('Draw a longer line: a tap does nothing.', true); paint(); if (strokes().length) status(); };
+  const end = () => { if (!cur) return; const s = { kind: cur.kind, pts: simplify(cur.pts) }; cur = null; if (s.pts.length > 1 && dist(s.pts[0], s.pts[s.pts.length - 1]) > 2.5) { strokes().push(s); save(); verdict = null; } else say('Draw a longer line: a tap does nothing.', true); paint(); if (strokes().length) status(); };
   ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pen) { pen = b.dataset.pen; bar.querySelectorAll('[data-pen]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (!strokes().length) status(); return; }
     const w = b.dataset.wb;
     if (w === 'toggle') setOn(!on);
-    else if (w === 'undo') { strokes().pop(); paint(); status(); }
-    else if (w === 'clear') { strokes().length = 0; paint(); status(); }
+    else if (w === 'undo') { strokes().pop(); save(); verdict = null; paint(); status(); }
+    else if (w === 'clear') { strokes().length = 0; save(); verdict = null; paint(); status(); }
     else if (w === 'play') {
       if (!start) return;
       const read = readStrokes(strokes(), start);
       if (read.steps.length < 2) return say('Draw at least one run or pass first.', true);
-      ov.toggleAttribute('hidden', true);
-      o.play({ ...start.seq, base: start.team.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '), steps: read.steps, fix: undefined });
+      const seq = { ...start.seq, base: start.team.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '), steps: read.steps, fix: undefined };
+      const res = judge(o.simulate(seq), read, start); verdict = res.verdicts; ov.toggleAttribute('hidden', true);
+      o.play(res.states); status();
     }
   });
   return { refresh, get on() { return on; } };
