@@ -49,7 +49,7 @@ const MEET = 8, MAX_RUN = 22;
 
 /* turn the strokes into the engine's step list, and say what each stroke did.
    steps[n].meta says which strokes made the step, for the checks that run after the engine has played it */
-export function readStrokes(strokes, start) {
+export function readStrokes(strokes, start, snaps = {}) {
   const pos = start.team.map(p => ({ ...p })), L = start.labels;
   const nm = i => i === 0 ? 'keeper' : (L[i] || 'player');
   let holder = start.holder, ball = { ...pos[holder] }, pending = {}, ctl = {}, pendingTxt = [], pendingK = [], done = false;
@@ -61,7 +61,9 @@ export function readStrokes(strokes, start) {
   let curM = 0;
   strokes.forEach((s, k) => {
     /* a new move: whatever was still moving in the last one is over before this one starts */
-    if ((s.m || 0) !== curM) { if (Object.keys(pending).length && !done) flush(holder ?? [ball.x, ball.y], 'Off the ball', ''); curM = s.m || 0; }
+    if ((s.m || 0) !== curM) { if (Object.keys(pending).length && !done) flush(holder ?? [ball.x, ball.y], 'Off the ball', ''); curM = s.m || 0;
+      /* each move starts from the board as the last one left it (the engine moves everyone, not only the people you drew) */
+      const sn = snaps[curM]; if (sn) { sn.team.forEach((p, i) => { pos[i] = { ...p }; }); ball = holder != null ? { ...pos[holder] } : { ...sn.ball }; } }
     const a = s.pts[0], z = R(s.pts[s.pts.length - 1]);
     if (done) { notes.push({ ok: false, t: 'The move already ended with a shot. Undo it to keep drawing.' }); return; }
     if (s.kind === 'run') {
@@ -167,10 +169,13 @@ export function mountWhiteboard(o) {
   const inMove = () => strokes().filter(s => (s.m || 0) === moves());
   const seqOf = (read, st) => ({ ...st.seq, base: st.team.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '), steps: read.steps, fix: undefined });
   /* the board as the last move left it: your players and theirs, frozen, ready for the next move */
-  function frozen() {
-    const list = strokes().filter(s => (s.m || 0) < moves()); if (!list.length || !start) return null;
-    const read = readStrokes(list, start); return judge(o.simulate(seqOf(read, start)), read, start).last;
+  function snapsFor() {
+    const sn = {}; if (!start) return sn;
+    for (let M = 1; M <= moves(); M++) { const list = strokes().filter(s => (s.m || 0) < M); if (!list.length) break; const r = readStrokes(list, start, sn); sn[M] = judge(o.simulate(seqOf(r, start)), r, start).last; }
+    return sn;
   }
+  const frozen = () => snapsFor()[moves()] || null;
+  const readAll = () => readStrokes(strokes(), start, snapsFor());
   const say = (t, warn) => { hint.textContent = t; hint.classList.toggle('warn', !!warn); };
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || ov).appendChild(e); return e; };
 
@@ -179,7 +184,7 @@ export function mountWhiteboard(o) {
     if (!on || !start) return;
     const defs = el('defs', {});
     for (const k in INK) { const m = el('marker', { id: 'wbh-' + k, viewBox: '0 0 6 6', refX: 4.6, refY: 3, markerWidth: 4.2, markerHeight: 4.2, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M.6 .6 L5 3 L.6 5.4', fill: 'none', stroke: INK[k], 'stroke-width': 1.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m); }
-    const read = readStrokes(strokes(), start);
+    const read = readAll();
     strokes().forEach((s, k) => {
       const bad = read.notes[k] && !read.notes[k].ok;
       const old = (s.m || 0) < moves();
@@ -196,7 +201,7 @@ export function mountWhiteboard(o) {
     return read;
   }
   function status() {
-    const n = strokes().length, mine = inMove().length, mv = `Move ${moves() + 1}: `, read = start ? readStrokes(strokes(), start) : null, last = read?.notes[n - 1];
+    const n = strokes().length, mine = inMove().length, mv = `Move ${moves() + 1}: `, read = start ? readAll() : null, last = read?.notes[n - 1];
     if (verdict) return say(verdict.map(v => (v.ok ? '✓ ' : '✗ ') + v.t).join('  '), verdict.some(v => !v.ok));
     if (last && !last.ok) return say(last.t, true);
     if (!mine && n) return say(`${mv}the board shows where everyone ended up. Draw the next runs and passes from here, then press Next move.`);
@@ -205,12 +210,12 @@ export function mountWhiteboard(o) {
     say(`${mv}${runs} run${runs === 1 ? '' : 's'}, ${passes} pass${passes === 1 ? '' : 'es'}. Last: ${last.t}. Press Next move to play it and draw what happens next, or Play it all.`);
   }
   let lastKey = null, fb = null;
-  function refresh() {
+  function refresh(keepStage) {
     if (key() !== lastKey) { lastKey = key(); verdict = null; }
     const ok = o.drawable();
     bar.hidden = !ok; if (!ok) setOn(false);
     start = ok ? o.start() : null;
-    fb = null; if (on && moves()) { const f = frozen(); if (f) { o.freeze(f); fb = f.ball; } }
+    fb = null; if (on && moves()) { const f = frozen(); if (f) { if (!keepStage) o.freeze(f); fb = f.ball; } }
     screen.classList.toggle('wb-on', on); ov.toggleAttribute('hidden', !on); paint(); if (on) status();
   }
   function setOn(v) {
@@ -238,7 +243,7 @@ export function mountWhiteboard(o) {
     else if (w === 'play' || w === 'next') {
       if (!start) return;
       if (w === 'next' && !inMove().length) return say('Draw at least one run or pass in this move first.', true);
-      const read = readStrokes(strokes(), start);
+      const read = readAll();
       if (read.steps.length < 2) return say('Draw at least one run or pass first.', true);
       const res = judge(o.simulate(seqOf(read, start)), read, start); verdict = res.verdicts;
       const failed = verdict.some(v => !v.ok), shot = read.steps[read.steps.length - 1].meta?.shot;
@@ -250,5 +255,5 @@ export function mountWhiteboard(o) {
       else status();
     }
   });
-  return { refresh, get on() { return on; }, keep: () => on && moves() > 0 };
+  return { refresh, get on() { return on; }, keep: () => on && moves() > 0, sync: atEnd => { if (on) ov.toggleAttribute('hidden', !atEnd); } };
 }

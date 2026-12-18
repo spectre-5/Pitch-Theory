@@ -374,7 +374,8 @@ function boot(D) {
     const s = st.list[st.i]; $('tBeat').textContent = s.beat || ''; $('tCapT').textContent = s.cap || '';
     $('tStep').textContent = `Step ${st.i + 1} of ${st.list.length}`; $('tPlay').textContent = st.playing ? 'Pause' : 'Replay';
     $('tSPrev').disabled = st.i === 0; $('tSNext').disabled = st.i >= st.list.length - 1;
-  }, () => { clearTimeout(tAuto); tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, wb && wb.keep() ? 300 : 2200); });
+    wb && wb.sync(!st.playing && st.i >= st.list.length - 1);
+  }, () => { clearTimeout(tAuto); if (wb && wb.keep()) { wb.refresh(true); return; } tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
   function moveList() {
     if (tPh === 'build') return simulate(buildSeq(T));
     if (tPh === 'attack') return simulate(attackSeq(T));
