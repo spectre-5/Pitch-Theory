@@ -399,6 +399,7 @@ function boot(D) {
     $('tBeat').textContent = tEdit ? 'Your shape' : (s.beat || ''); $('tCapT').textContent = tEdit ? 'Tap a player to choose his role, or drag him to fine-tune where he stands. Press Play to watch the move.' : (s.cap || '');
     $('tStep').textContent = ''; $('tPlay').textContent = 'Play the move'; $('tSPrev').disabled = $('tSNext').disabled = true;
     handles(); wb && wb.refresh();
+    if (wb && wb.on) { $('tBeat').textContent = 'Your drawing board'; $('tCapT').textContent = 'Draw runs and passes with the pens below, then press Next move.'; }
   }
   function playMove() { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(moveList()); if (!reduce) tpl.play(); else tpl.show(0, true); }
   function handles() {
@@ -453,7 +454,7 @@ function boot(D) {
   function tChanged(replay) {
     tstore.set({ code: encode(T) });
     $('tStale').hidden = !tFinished || encode(T) === tFinished; $('tOut').classList.toggle('stale', !!tFinished && encode(T) !== tFinished);
-    paintIns(); if (replay) { showEdit(); if (!reduce) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
+    paintIns(); if (replay) { showEdit(); if (!reduce && !(wb && wb.on)) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
   }
   function tSetPhase(k) { tPh = k; tSel = null; paintRole(); paintIns(); showEdit(); }
   function buildBuilder() {
@@ -494,10 +495,10 @@ function boot(D) {
   function mountWb() {
     wb = mountWhiteboard({
       screen: $('stT').querySelector('.screen'), after: $('stT').closest('.tb-view').querySelector('.tctl'),
-      drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${T.f}:${tPh}`, edit: () => { if (!tEdit) showEdit(true); },
+      drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${T.f}:${tPh}`, edit: () => showEdit(true),
       start: () => { const s = editState(); return { seq: tPh === 'build' ? buildSeq(T) : attackSeq(T), team: s.team, holder: tPh === 'build' ? 0 : attackShape(T).holder, labels: labs() }; },
       simulate, freeze: s => { mT.go(s, { snap: true }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 1 }); },
-      play: L => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) tpl.play(); else tpl.show(0, true); }
+      play: (L, from = 0) => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) { if (from) tpl.show(from, true); tpl.play(); } else { tpl.show(L.length - 1, true); wb.refresh(true); } }
     });
   }
   function renderBuilder() { if (!tBuilt) { buildBuilder(); mountWb(); } paintIns(); showEdit(true); }
