@@ -618,8 +618,6 @@ html.has-full .tabbar{display:none}
 .hstrip{margin-top:clamp(36px,5vw,72px)}
 .hstrip .more{font-weight:600}
 @media(max-width:600px){#hgrid{grid-auto-flow:column;grid-auto-columns:82%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}#hgrid .card{scroll-snap-align:start}}
-html:not([data-view="home"]) 
-
 /* ======================= TYPE SYSTEM (from the typography research) =======================
    Big Shoulders: short caps headings and big numbers, 20px and up.  Barlow: everything people read or press.
    JetBrains Mono: labels, codes and data, never under 12px.  Kalam: inside the whiteboard only.
@@ -757,6 +755,102 @@ body{font-size:var(--fs-body);line-height:1.6;font-variant-numeric:lining-nums}
 .rank:not(.all) li.x{display:none}
 .rank li.cut b{color:var(--bad);font-weight:600}
 #vsAll{margin-top:12px}
+
+/* ======================= POLISH =======================
+   One pass over every page: the chalk details that tie the pages together, touch that feels right on a phone,
+   and page changes that settle instead of jumping. Nothing here changes a colour. */
+
+/* chalk rules: the section breaks are drawn with the same shaky hairline as the homepage rows, not a ruler-straight border */
+:is(.dossier,.deep,.cmore,.pnav,footer){position:relative;border-top-color:transparent}
+:is(.dossier,.deep,.cmore,.pnav,footer)::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--line-strong);opacity:.6;filter:url(#roughl);pointer-events:none}
+
+/* the page you are on is underlined in marker, drawn on from the left when you arrive */
+nav.main a::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:2px;background:var(--accent);filter:url(#roughl);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+nav.main a[aria-current=page]::after{left:12px;right:12px;bottom:5px;transform:scaleX(1)}
+nav.main a:hover{background:transparent}
+nav.main a:hover:not([aria-current=page])::after{transform:scaleX(.35);opacity:.45}
+
+/* page titles get the coach's quick underline: a short stroke of the pen, not a decoration */
+.page-head h1,.phead h1,.chead h1{position:relative;padding-bottom:.2em}
+.page-head h1::after,.phead h1::after,.chead h1::after{content:"";position:absolute;left:.04em;bottom:0;width:min(2.4em,120px);height:4px;border-radius:3px;background:var(--accent);opacity:.85;filter:url(#roughl)}
+
+/* cards read as sheets on the board: quieter edges, a pen-coloured edge only when you point at one */
+.card{border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 60%,transparent)}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* the homepage strip shows exactly four managers, so give it four columns instead of leaving a gap */
+@media(min-width:981px){#hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* touch: no grey flash on tap, no double-tap zoom delay, and a small press you can feel on everything you can press */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:is(a,button,select,input,label,summary){touch-action:manipulation}
+@media(prefers-reduced-motion:no-preference){
+  :is(.btn,.chip,.seg button,.opt,.theme-btn,.info-btn,.tabbar a){transition:background-color .25s ease,border-color .25s ease,color .25s ease,transform .12s ease}
+  :is(.btn,.chip,.seg button,.opt,.theme-btn,.info-btn):active{transform:scale(.97)}
+  .tabbar a:active svg{transform:scale(.9)}
+  .tabbar a svg{transition:transform .12s ease}
+}
+/* on a touch screen a hover state sticks after the tap, so it only applies where a pointer really hovers */
+@media(hover:none){
+  .card:hover{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+  .card:hover h3{color:inherit}
+  .card:active{border-color:var(--accent)}
+  .doors ul a:hover .dt b{color:inherit}.doors ul a:hover .go{color:var(--muted);transform:none}
+  .doors ul a:active .dt b,.doors ul a:active .go{color:var(--accent)}
+  .chips a:hover{background:var(--panel2);color:var(--ink)}
+}
+
+/* text: no lonely last words, and long words never push a phone sideways */
+p,li,dd,figcaption{text-wrap:pretty}
+:is(h1,h2,h3){overflow-wrap:break-word}
+
+/* sections settle in quickly and only a little: the page should never look empty while you scroll */
+@media(prefers-reduced-motion:no-preference){
+  .rv{opacity:.001;transform:translateY(10px);transition:opacity .55s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+}
+
+/* page changes: the header and the tab bar stay put, the page underneath fades across */
+header.top{view-transition-name:site-head}
+.tabbar{view-transition-name:site-tabs}
+::view-transition-group(root){animation-duration:.24s}
+::view-transition-old(root){animation:.16s ease-out both pt-out}
+::view-transition-new(root){animation:.26s cubic-bezier(.2,.7,.2,1) both pt-in}
+@keyframes pt-out{to{opacity:0}}
+@keyframes pt-in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* phones: the managers page shows two to a row, so the 36 fit in a few swipes instead of a very long scroll */
+@media(max-width:600px){
+  :is(#grid,#lgrid){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  :is(#grid,#lgrid) .card{padding:6px 6px 10px;gap:6px;border-radius:10px}
+  :is(#grid,#lgrid) .card svg{border-radius:5px}
+  :is(#grid,#lgrid) .card h3{font-size:1.0625rem;line-height:1.15}
+  :is(#grid,#lgrid) .card .v{font-size:.8125rem;line-height:1.35}
+  :is(#grid,#lgrid) .card .fpc{display:none}
+  :is(#grid,#lgrid) .card .r{gap:4px}
+  :is(#grid,#lgrid) .card .school{font-size:10.5px;letter-spacing:.04em;gap:5px}
+  :is(#grid,#lgrid) .card .badge{font-size:10.5px;padding:3px 5px}
+  :is(#grid,#lgrid) .card .now{font-size:.8125rem;line-height:1.35;padding-top:6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .page-head{padding-block:18px 10px}
+  .hero .row{flex-wrap:nowrap}
+  .hero .row .btn{flex:1 1 auto;justify-content:center;padding:0 12px;font-size:1rem;white-space:nowrap}
+  /* the filter chips sit on one swipeable row instead of stacking three deep above the grid */
+  .filters input{max-width:none;flex-basis:100%}
+  #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(16px,3.5vw));padding-inline:max(16px,3.5vw);scroll-padding-inline:max(16px,3.5vw);width:calc(100% + 2 * max(16px,3.5vw))}
+  #chips::-webkit-scrollbar{display:none}
+  #chips .chip{flex:none;white-space:nowrap}
+}
+
+/* How it works and the lost page: sub-heads in Barlow, sentence case, like the articles, and the same reading rhythm */
+.prose{max-width:68ch}
+.prose h2{font:700 clamp(1.5rem,1.3rem + .9vw,2.125rem)/1.12 var(--body);text-transform:none;letter-spacing:-.01em;margin:clamp(32px,4vw,48px) 0 12px}
+.prose > h2:first-child{margin-top:8px}
+.prose p,.prose li{line-height:1.62}
+.prose p + p{margin-top:1em}
+.prose li + li{margin-top:6px}
+.prose li::marker{color:var(--accent)}
+/* a short page still keeps the footer near the bottom of the window */
+#v-lost:not([hidden]){min-height:calc(100vh - 280px)}
 
 /* shot cam: skip button, chalk-board style */
 .screen .skipcam{position:absolute;left:10px;bottom:10px;z-index:4;padding:.45em .8em;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(6,14,10,.6);color:#e9f3ec;font:700 .95rem/1 Kalam,cursive;cursor:pointer;min-height:40px}

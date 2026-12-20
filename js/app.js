@@ -656,7 +656,13 @@ function boot(D) {
     if (!hasData(h)) { Promise.all(needs(h)).then(route); return; }
     if (h !== 'lost' && !valid(h)) h = LOST;
     if (h === lastKey) return;
+    const first = lastKey === null;
     lastKey = h;
+    /* a page change fades across (the header stays put); the first page of a visit just appears */
+    if (!first && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => show(h));
+    else show(h);
+  }
+  function show(h) {
     let v = h.startsWith('m-') ? 'profile' : h.startsWith('c-') ? 'concept' : h;
     setMeta(h);
     if (v === 'learn') renderLearn();
