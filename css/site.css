@@ -536,6 +536,10 @@ html.has-full .tabbar{display:none}
 .dnac .v{font-size:14px;color:var(--muted)}
 .dnac .w{font-size:15px;line-height:1.45;color:var(--soft)}
 .share h3{font:700 17px var(--body);margin:0}
+/* the picture of your tactics: a small copy of the card beside the button that saves it */
+.cardout{display:flex;gap:14px;align-items:center;margin-top:6px}
+.cardout img{width:96px;height:auto;border-radius:3px;box-shadow:0 6px 14px -6px rgba(0,0,0,.45);flex:none}
+.cardout>div{display:grid;gap:8px}
 .report{list-style:none;padding:0;margin:4px 0 16px;display:grid;gap:8px}
 .report li{font-size:15px;line-height:1.5;padding:10px 14px;border-radius:10px;border:1px solid var(--line);border-left:4px solid var(--line-strong);background:var(--bg)}
 .report .b-w{border-left-color:var(--accent)}
