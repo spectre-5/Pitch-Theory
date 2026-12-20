@@ -201,7 +201,7 @@ export function mountWhiteboard(o) {
   let store = {}; try { store = JSON.parse(localStorage.getItem('pitchtheory.whiteboard')) || {}; } catch (_) {}
   if (!store || typeof store !== 'object') store = {};
   const save = () => { try { localStorage.setItem('pitchtheory.whiteboard', JSON.stringify(store)); } catch (_) {} };
-  let lingering = false, notice = '', on = false, pen = 'run', cur = null, start = null, verdict = null, stay = false, rev = 0, memo = null, lastKey = null, fb = null, mark = null, live = null, hov = null, lastRead = null;
+  let raf = 0, lingering = false, notice = '', on = false, pen = 'run', cur = null, start = null, verdict = null, stay = false, rev = 0, memo = null, lastKey = null, fb = null, mark = null, live = null, hov = null, lastRead = null;
   const key = () => o.key();
   const strokes = () => { const a = store[key()]; return Array.isArray(a) ? a : (store[key()] = []); };
   const mk = () => 'm:' + key(), moves = () => store[mk()] | 0, setMoves = n => { store[mk()] = n; save(); };
@@ -340,10 +340,11 @@ export function mountWhiteboard(o) {
       if (i !== hov) { hov = i; ov.querySelector('.wb-hv')?.remove(); if (i >= 0) { const q = pen === 'pass' ? lastRead.ball : lastRead.pos[i]; el('circle', { class: 'wb-hv', cx: q.x.toFixed(2), cy: q.y.toFixed(2), r: 2.5, fill: 'none', stroke: INK[pen], 'stroke-width': .35 }); } }
       return;
     }
-    if (e.pointerId !== cur.id) return; const p = ptOf(e); if (dist(p, cur.pts[cur.pts.length - 1]) > .35) { cur.pts.push(p); live = liveOdds(); paint(); }
+    if (e.pointerId !== cur.id) return; const p = ptOf(e); if (dist(p, cur.pts[cur.pts.length - 1]) > .35) { cur.pts.push(p); if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (cur) { live = liveOdds(); paint(); } }); }
   });
   const end = e => {
     if (!cur || (e && e.pointerId !== cur.id)) return;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
     const s = { kind: cur.kind, pts: simplify(cur.pts), m: moves() }; cur = null; live = null;
     if (s.pts.length < 2 || dist(s.pts[0], s.pts[s.pts.length - 1]) < 2.5) { paint(); return say('Draw a longer line: a tap does nothing.', 'warn'); }
     /* snap the line to the players it joins, so it starts and ends exactly on them */
@@ -360,12 +361,12 @@ export function mountWhiteboard(o) {
     if (note && !note.ok) { strokes().pop(); changed(); paint(); return say(note.t, 'warn'); }
     paint(); status();
   };
-  ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', () => { cur = null; live = null; paint(); });
+  ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } cur = null; live = null; paint(); });
   ov.addEventListener('pointerleave', () => { hov = null; ov.querySelector('.wb-hv')?.remove(); });
   const setPen = n => { pen = n; bar.querySelectorAll('[data-pen]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.pen === n))); if (!strokes().length) status(); };
   document.addEventListener('keydown', e => {
     if (!on || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { if (on && (e.metaKey || e.ctrlKey) && e.key === 'z' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); $b('[data-wb="undo"]').click(); } return; }
-    if (e.key === 'Escape' && cur) { cur = null; live = null; paint(); }
+    if (e.key === 'Escape' && cur) { if (raf) { cancelAnimationFrame(raf); raf = 0; } cur = null; live = null; paint(); }
     else if (e.ctrlKey) { if (e.key === 'z') { e.preventDefault(); $b('[data-wb="undo"]').click(); } }
     else if (e.key === 'r' || e.key === 'R') setPen('run'); else if (e.key === 'p' || e.key === 'P') setPen('pass');
   });
