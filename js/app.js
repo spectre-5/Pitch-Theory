@@ -117,7 +117,7 @@ function boot(D) {
   $('hgrid').innerHTML = ['guardiola', 'klopp', 'luis-enrique', 'simeone'].filter(id => MG[id]).map(id => card(MG[id])).join('');
 
   /* ---------- profile ---------- */
-  const stP = Stage($('stP'), { shotcam: true }), mP = Motion();
+  const stP = Stage($('stP'), { shotcam: true, speed: true }), mP = Motion();
   let cur = null, ph = 'build', vi = 0, onP = false, rep = { on: false, t: 0, playing: false, last: 0 };
   const pP = bind(stP, mP, (i, n) => ({ bug: `${sname(cur)} · ${NAMES[ph]}${n > 1 ? ` · ${i + 1}/${n}` : ''}`, title: `${cur.name} — ${NAMES[ph]}${n > 1 ? `  ${i + 1}/${n}` : ''}` }), p => {
     $('pPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 && p.list.length > 1 ? 'Replay' : 'Play');
@@ -364,7 +364,7 @@ function boot(D) {
   const PHN = Object.fromEntries(PHASES.map(p => [p.k, p.t]));
   const tstore = { get() { try { return JSON.parse(localStorage.getItem('pitchtheory.tactics')) || {}; } catch (_) { return {}; } }, set(v) { try { localStorage.setItem('pitchtheory.tactics', JSON.stringify({ ...this.get(), ...v })); } catch (_) {} } };
   let T = newTactics(), tPh = 'build', tTr = 'lose', tOn = false, tBuilt = false, tEdit = null, tFinished = null, tRes = null, tOpp = null, tMv = 0, tQ = null, tAuto = 0, CTX = null;
-  const stT = Stage($('stT'), { noCaption: true, shotcam: true }), mT = Motion(); stT.setMode('2d');
+  const stT = Stage($('stT'), { noCaption: true, shotcam: true, speed: true }), mT = Motion(); stT.setMode('2d');
   const stM2 = Stage($('stM'), { noCaption: true }), mM2 = Motion(); stM2.setMode('2d');
   loops.push(now => { if (!tOn) return; [[mT, stT], [mM2, stM2]].forEach(([m, s]) => { if (m.team) { m.update(now); s.draw(m.frame(now), now); } }); });
   const labs = () => D.FAM[FORMS[T.f].k].lab;

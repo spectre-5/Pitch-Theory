@@ -448,7 +448,7 @@ export function Motion() {
       const rd = R ? (R.opp ? pO : pT)[R.i].d1 : 0.92;
       let tt = Math.min(0.7, (260 + dist(S.ball, B) * 15) / T) * (shot ? 0.55 : 1);
       /* nobody has it (a step skipped mid-pass): it carries straight on to the next player instead of waiting */
-      const e = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
+      const e0 = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), e = shot && H ? Math.min(e0, 0.7) : e0, s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
       ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot, shot: !!(shot || st.shot) && !!H && !H.opp, out: (st.shot && st.shot.out) || 'goal' };
     }

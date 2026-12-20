@@ -888,3 +888,10 @@ body{font-size:var(--fs-body);line-height:1.6;font-variant-numeric:lining-nums}
 .screen .skipcam:hover{background:rgba(6,14,10,.85)}
 .screen .skipcam[hidden]{display:none}
 .screen.full .skipcam{left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px))}
+
+/* playback speed control on the pitch screen: top right, under the camera tag, clear of the caption */
+.screen .spd{position:absolute;right:2.2%;top:calc(4% + 2.4em);z-index:4;display:flex;align-items:center;gap:.5em;padding:.25em .6em;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(6,14,10,.6);color:#e9f3ec;font:700 .9rem/1 Kalam,cursive;min-height:36px}
+.screen .spd[hidden]{display:none}
+.screen .spd input{width:clamp(64px,11vw,120px);accent-color:#8ff0b4;margin:0}
+.screen .spd b{min-width:2.3em;font-weight:700}
+.screen.full .spd{right:max(12px,env(safe-area-inset-right,0px))}

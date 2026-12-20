@@ -4,11 +4,17 @@ import { curvePts, hull, GC, GR, control, contour, circlePts, rect, PITCH_LINES,
 
 /* ======================= STAGE: 3D camera + whiteboard ======================= */
 export let stageN = 0;
+/* playback speed, shared by every stage that shows the control and remembered in this browser */
+export const speed = { v: 1, subs: [] };
+try { const q = parseFloat(localStorage.getItem('pt-speed')); if (q >= .5 && q <= 3) speed.v = q; } catch (_) {}
+export const setSpeed = v => { speed.v = clamp(v, .5, 3); try { localStorage.setItem('pt-speed', String(speed.v)); } catch (_) {} speed.subs.forEach(f => f()); };
 export function Stage(host, opts = {}) {
   const id = 'st' + (++stageN);
   host.innerHTML = `<div class="screen"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Whiteboard view of the move" hidden></svg>
-    <div class="bug"><b></b><span></span></div><div class="tag"><span class="shp" hidden></span><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div><button class="skipcam" type="button" hidden>Skip shot cam ›</button><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><p class="rot">Turn your phone sideways for a bigger pitch</p></div><div class="cap2"><b></b><p></p></div>`;
+    <div class="bug"><b></b><span></span></div><div class="tag"><span class="shp" hidden></span><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div><label class="spd" hidden><span>Speed</span><input type="range" min="0.5" max="3" step="0.25" aria-label="Playback speed"><b></b></label><button class="skipcam" type="button" hidden>Skip shot cam ›</button><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><p class="rot">Turn your phone sideways for a bigger pitch</p></div><div class="cap2"><b></b><p></p></div>`;
   if (opts.noCaption) host.classList.add('nocap');
+  { const lab = host.querySelector('.spd'), rg = lab.querySelector('input'), out = lab.querySelector('b');
+    if (opts.speed) { lab.hidden = false; const sync = () => { rg.value = speed.v; out.textContent = speed.v + '×'; }; sync(); speed.subs.push(sync); rg.oninput = () => setSpeed(+rg.value); } }
   const scr = host.querySelector('.screen'), cv3 = scr.querySelector('canvas'), svg = scr.querySelector('svg'), c3 = cv3.getContext('2d');
   const X = { mode: '3d', shadow: true, space: false, labels: true, team: teamOf('klopp'), lab: [], decor: { arrows: [], spot: [], zones: [], rest: [], float: [], vac: [] }, info: { T: 1 }, t0: 0, cam: { x: 60, y: 34, zoom: 1 }, n: 0 };
   /* On a phone the whole pitch is about 360 px wide, so a marker drawn to scale is 9 px across and its label 4 px tall.
@@ -104,7 +110,7 @@ export function Stage(host, opts = {}) {
   const pref = (() => { try { return new URLSearchParams(location.search).get('shotcam') || localStorage.getItem('pt-shotcam') || ''; } catch (_) { return ''; } })();
   const weak = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
   const cineOK = () => !!opts.shotcam && pref !== '0' && !reduce && (pref === '1' || (!weak && !lag));
-  const TS = 700, THOLD = 450, TF = 1100;   /* swing, hold, flight (ms) */
+  const TS = 480, THOLD = 180, TF = 1000;   /* swing, hold, flight (ms) */
   const endCine = () => {
     if (!X.cine) return; X.cine = null; skipBtn.hidden = true; if (tagCam) tagCam.textContent = 'Tactical cam';
     cv3.toggleAttribute('hidden', X.mode !== '3d'); svg.toggleAttribute('hidden', X.mode !== '2d'); sizes();
@@ -142,7 +148,7 @@ export function Stage(host, opts = {}) {
     return p;
   };
   function cineFrame(now) {
-    const c = X.cine, t = now - c.t0, W = cv3.width, H = cv3.height, tf = t - TS - THOLD, tHit = TS + THOLD + c.uHit * TF, tEnd = TS + THOLD + TF + 1500;
+    const c = X.cine, t = (now - c.t0) * Math.min(2, Math.max(1, speed.v)), W = cv3.width, H = cv3.height, tf = t - TS - THOLD, tHit = TS + THOLD + c.uHit * TF, tEnd = TS + THOLD + TF + 1100;
     if (t > tEnd || W < 2) { endCine(); return false; }
     const swing = eIO(clamp(t / TS, 0, 1)), pf = W / H < 1.5 ? 1.3 : 1, v = c.v, a = c.a;
     const C1 = { x: a.x - v.x * 5.5 - v.y * c.side * 1.7, y: a.y - v.y * 5.5 + v.x * c.side * 1.7, z: 1.8 };
@@ -319,7 +325,7 @@ export function Player(o) {
   const st = { list: [], i: 0, playing: false, timer: 0 };
   st.load = list => { st.list = list; st.i = 0; st.stop(); st.show(0, true); };
   st.show = (i, snap) => { st.i = clamp(i, 0, st.list.length - 1); o.show(st.list[st.i], st.i, snap, () => { if (st.playing) st.next(); }); o.ui && o.ui(st); };
-  st.next = () => { clearTimeout(st.timer); const s = st.list[st.i]; st.timer = setTimeout(() => { if (!st.playing) return; if (st.i >= st.list.length - 1) { st.stop(); o.ui && o.ui(st); o.end && o.end(); return; } st.show(st.i + 1); }, clamp(900 + (s.cap || '').length * 15, 1400, 3400)); };
+  st.next = () => { clearTimeout(st.timer); const s = st.list[st.i]; st.timer = setTimeout(() => { if (!st.playing) return; if (st.i >= st.list.length - 1) { st.stop(); o.ui && o.ui(st); o.end && o.end(); return; } st.show(st.i + 1); }, clamp(900 + (s.cap || '').length * 15, 1400, 3400) / speed.v); };
   st.play = () => { if (st.playing) { st.stop(); o.ui && o.ui(st); return; } st.playing = true; if (st.i >= st.list.length - 1) st.show(0, true); else st.show(st.i + 1); };
   st.stop = () => { st.playing = false; clearTimeout(st.timer); };
   return st;
@@ -328,7 +334,7 @@ export const stepDur = (list, i) => { const s = list[i]; if (!i) return 1500; le
 export function bind(stage, motion, getInfo, ui, end) {
   const pl = Player({
     show: (s, i, snap, done) => {
-      const list = pl.list, slow = stage.mode === '3d' && s.spot.length > 0 && i > 0 && !snap, dur = stepDur(list, i);
+      const list = pl.list, slow = stage.mode === '3d' && s.spot.length > 0 && i > 0 && !snap, dur = stepDur(list, i) / speed.v;
       motion.go(s, { movers: s.movers, omovers: s.omovers, dur, slow: slow ? 1.8 : 1, snap, done });
       /* the pass arrow follows the ball's real line: from where the passer lets it go to where the receiver takes it */
       const pa = !snap && motion.passArrow, arrows = pa ? s.arrows.map(a => a.kind === 'pass' ? { ...a, ...pa } : a) : s.arrows;
