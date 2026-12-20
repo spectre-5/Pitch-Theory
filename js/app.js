@@ -1,6 +1,6 @@
 import { reduce, $, dist, clamp, f2, P, toward, esc, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
-import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense } from './engine.js';
+import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense, shapeOf, shapeOk } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
 import { initPuzzles } from './puzzles.js';
 import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
@@ -68,6 +68,7 @@ function boot(D) {
     if (ph === 'attack' || ph === 'setp') { r.k = 'Behind the ball'; r.v = o.filter(p => p.x < ball.x - 6).length; r.u = 'players'; }
     else if (ph === 'press' || ph === 'block') { r.k = 'Near the ball'; r.v = o.filter(p => dist(p, ball) < 10).length; r.u = 'in 10 m'; }
     else { r.k = 'Past halfway'; r.v = o.filter(p => p.x > 52.5).length; r.u = 'players'; }
+    if (r.u === 'players' && r.v === 1) r.u = 'player';
     return r;
   }
   const loops = [];
@@ -135,7 +136,7 @@ function boot(D) {
   wireMode($('v-profile'), stP, () => { if (!rep.on) { pP.stop(); pP.show(pP.i, true); } });
   function setStats(r) {
     $('sLine').innerHTML = r ? `${Math.round(r.line)}<small>m</small>` : '–'; $('sLen').innerHTML = r ? `${Math.round(r.length)}<small>m</small>` : '–'; $('sWid').innerHTML = r ? `${Math.round(r.width)}<small>m</small>` : '–';
-    $('s4l').textContent = r ? r.k : 'From the data'; $('s4').innerHTML = r ? `${r.v}<small>${r.u}</small>` : '–';
+    $('s4l').textContent = r ? r.k : 'From the data'; $('s4').innerHTML = r ? `${r.v} <small>${r.u}</small>` : '–';
   }
   function phases(m) { return ['sheet', ...PH_ORDER.filter(k => m.moves[k]), ...(m.real ? ['real'] : [])]; }
   function setPhase(k, auto) {
@@ -376,22 +377,27 @@ function boot(D) {
     $('tSPrev').disabled = st.i === 0; $('tSNext').disabled = st.i >= st.list.length - 1;
     wb && wb.sync(st.i >= st.list.length - 1);
   }, () => { clearTimeout(tAuto); if (wb && wb.keep()) { wb.refresh(true); return; } tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
+  /* your press and block are played as the other side of a stock move and turned round, so the shape named in the
+     corner has to be read again from your team: the one the move carried was the attacking side's */
+  const turned = list => { let good = ''; return list.map(turn).map(s => { const sh = shapeOf(s.team); if (shapeOk(sh, false)) good = sh; return { ...s, shape: s.won ? '' : good }; }); };
   function moveList() {
     if (tPh === 'build') return simulate(buildSeq(T));
     if (tPh === 'attack') return simulate(attackSeq(T));
-    if (tPh === 'press') return simulate(stockBuild(), myPress(T)).map(turn);
-    if (tPh === 'block') return simulate(stockAttack(), myBlock(T)).map(turn);
+    if (tPh === 'press') return turned(simulate(stockBuild(), myPress(T)));
+    if (tPh === 'block') return turned(simulate(stockAttack(), myBlock(T)));
     return simulate(tTr === 'lose' ? loseSeq(T) : winSeq(T));
   }
   function editState() {
     if (tPh === 'build') return simulate({ ...buildSeq(T), base: fmt(buildShape(T).t), steps: [{ b: 0 }] })[0];
     if (tPh === 'attack') return simulate({ ...attackSeq(T), steps: [{ b: attackShape(T).holder }] })[0];
-    if (tPh === 'press') return turn(simulate(stockBuild(), myPress(T))[0]);
-    if (tPh === 'block') return turn(simulate(stockAttack(), myBlock(T))[0]);
+    if (tPh === 'press') return turned(simulate(stockBuild(), myPress(T)).slice(0, 1))[0];
+    if (tPh === 'block') return turned(simulate(stockAttack(), myBlock(T)).slice(0, 1))[0];
     return null;
   }
   const ov = document.createElementNS(SVGNS, 'svg'); ov.setAttribute('viewBox', '-16.5 -6.8 138 77.6'); ov.setAttribute('class', 'drag');
   $('stT').querySelector('.screen').appendChild(ov);
+  /* the drag handles grow with the markers on a phone */
+  stT.onScale = ms => ov.querySelectorAll('circle').forEach(c => c.setAttribute('r', f2(2.6 * ms)));
   function showEdit(snap) {
     clearTimeout(tAuto); tpl.stop(); tEdit = editState();
     const s = tEdit || moveList()[0];
@@ -405,7 +411,7 @@ function boot(D) {
   function handles() {
     ov.innerHTML = ''; ov.toggleAttribute('hidden', !tEdit); if (!tEdit) return;
     const L = labs();
-    tEdit.team.forEach((p, i) => { if (!i) return; const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', p.x.toFixed(2)); c.setAttribute('cy', p.y.toFixed(2)); c.setAttribute('r', '2.6'); c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `${L[i]}, ${roleOf(T, i).t}: press Enter to change his role, drag or use the arrow keys to move him`); c.dataset.i = i; if (i === tSel) c.classList.add('sel'); const tt = document.createElementNS(SVGNS, 'title'); tt.textContent = `${L[i]} · ${roleOf(T, i).t}`; c.appendChild(tt); ov.appendChild(c); });
+    tEdit.team.forEach((p, i) => { if (!i) return; const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', p.x.toFixed(2)); c.setAttribute('cy', p.y.toFixed(2)); c.setAttribute('r', f2(2.6 * stT.ms)); c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `${L[i]}, ${roleOf(T, i).t}: press Enter to change his role, drag or use the arrow keys to move him`); c.dataset.i = i; if (i === tSel) c.classList.add('sel'); const tt = document.createElementNS(SVGNS, 'title'); tt.textContent = `${L[i]} · ${roleOf(T, i).t}`; c.appendChild(tt); ov.appendChild(c); });
   }
   const ptOf = e => { const pt = ov.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(ov.getScreenCTM().inverse()); };
   let dragI = null, dragFrom = null;
@@ -433,7 +439,7 @@ function boot(D) {
     $('tForm').innerHTML = FORMS.map((f, i) => `<button class="btn" data-f="${i}" aria-pressed="${i === T.f}">${f.name}</button>`).join('');
     $('tPh').innerHTML = PHASES.map((p, n) => `<li><button data-ph="${p.k}"${p.k === tPh ? ' aria-current="step"' : ''}${PHASES.findIndex(q => q.k === tPh) > n ? ' class="past"' : ''}><span>${String(n + 1).padStart(2, '0')}</span><em>${p.t}</em></button></li>`).join('');
     const Y = myProfile(T), half = v => v % 1 ? `${Math.floor(v)}½` : v;
-    const rd = { build: `From your roles: ${half(Y.back)} in your first line, counting the keeper.`, attack: `From your roles: about ${Math.round(Y.arrive)} arrive in the box and ${Math.round(Y.rest)} stay behind the ball.`, press: '', block: '', trans: `From your roles: ${Math.round(Y.rest)} stay behind the ball when you attack, and ${Y.outlets} ${Y.outlets === 1 ? 'is' : 'are'} left up for counters.` }[tPh];
+    const rd = { build: Y.back % 1 ? `From your roles: ${half(Y.back)} in your first line. The keeper counts as half a player: with the team pushed up he stands further from the centre-backs, so he is a passing option less often.` : `From your roles: ${Y.back} in your first line, counting the keeper.`, attack: `From your roles: about ${Math.round(Y.arrive)} arrive in the box and ${Math.round(Y.rest)} stay behind the ball.`, press: '', block: '', trans: `From your roles: ${Math.round(Y.rest)} stay behind the ball when you attack, and ${half(Y.outlets)} ${Y.outlets === 1 ? 'is' : 'are'} left up for counters${Y.outlets % 1 ? ': the forwards left up, plus half for each fast runner' : ''}.` }[tPh];
     $('tPhD').innerHTML = esc(PHASES.find(p => p.k === tPh).d) + (rd ? `<span class="rd">${esc(rd)}</span>` : '');
     const list = INSTR.filter(i => i.ph === tPh);
     $('tIns').innerHTML = list.map((i, n) => {
@@ -590,7 +596,7 @@ function boot(D) {
   const PZ = initPuzzles($, { href, MG });
 
   /* ---------- router ---------- */
-  const VIEWS = ['home', 'managers', 'profile', 'versus', 'puzzle', 'builder', 'learn', 'concept', 'method'];
+  const VIEWS = ['home', 'managers', 'profile', 'versus', 'puzzle', 'builder', 'learn', 'concept', 'method', 'lost'];
   const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
   const FIXED_META = {
     home: [HOME_TITLE, 'Watch how 26 of today’s best football managers and 10 legends really play, phase by phase, put them against each other, build your own tactics and learn the ideas behind them.'],
@@ -599,7 +605,8 @@ function boot(D) {
     builder: ['Build your tactics · Pitch Theory', 'Build your own football tactics phase by phase, watch your team play the moves, find your coaching DNA and play your team against 36 of the best managers.'],
     puzzle: ['Stop the goal · Pitch Theory', 'Watch a goal go in, rewind to just before the pass, and move one defender to stop it. A football puzzle about shape and positioning.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
-    method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.']
+    method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.'],
+    lost: ['Page not found · Pitch Theory', 'There is no page at this address on Pitch Theory.']
   };
   const clip = (t, n = 158) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)) + '…'; };
   function metaFor(k) {
@@ -609,7 +616,7 @@ function boot(D) {
   }
   const ogImg = k => `${SITE}/img/og/${k.startsWith('m-') || k.startsWith('c-') ? k : 'home'}.jpg`;
   function setMeta(k) {
-    const [t, d] = metaFor(k), url = SITE + pathOf(k);
+    const [t, d] = metaFor(k), url = SITE + (k === 'lost' ? location.pathname : pathOf(k));
     document.title = t;
     const tag = (sel, attr, val, make) => { let e = document.head.querySelector(sel); if (!e) { e = document.createElement(make[0]); Object.entries(make[1]).forEach(([a, v]) => e.setAttribute(a, v)); document.head.appendChild(e); } e.setAttribute(attr, val); };
     tag('meta[name="description"]', 'content', d, ['meta', { name: 'description' }]);
@@ -623,8 +630,11 @@ function boot(D) {
   function currentKey() {
     const h = location.hash.slice(1);
     if (HASHMODE) return KEY_RE.test(h) ? h : (lastKey || 'home');
-    return keyOf(location.pathname) || 'home';
+    return keyOf(location.pathname) || 'lost';
   }
+  /* an address that names no page (/managers/nope/, /anything) gets the "Off the pitch" page; the server answers it
+     with 404.html, which is that same page baked */
+  const LOST = HASHMODE ? 'home' : 'lost';
   const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || !A.C || A.C[k.slice(2)]);
   function go(k) {
     if (!valid(k)) k = 'home';
@@ -645,10 +655,10 @@ function boot(D) {
   function route() {
     /* old #links (#m-guardiola) keep working: swap them for the real address */
     if (!HASHMODE && KEY_RE.test(location.hash.slice(1))) history.replaceState(null, '', pathOf(location.hash.slice(1)));
-    let h = currentKey(); if (!valid(h)) h = 'home';
+    let h = currentKey(); if (h !== 'lost' && !valid(h)) h = LOST;
     if (h === lastKey) return;
     if (!hasData(h)) { Promise.all(needs(h)).then(route); return; }
-    if (!valid(h)) h = 'home';
+    if (h !== 'lost' && !valid(h)) h = LOST;
     if (h === lastKey) return;
     lastKey = h;
     let v = h.startsWith('m-') ? 'profile' : h.startsWith('c-') ? 'concept' : h;

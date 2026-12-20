@@ -12,7 +12,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const server = createServer(async (req, res) => {
   let path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^([/\\])+/, ''); if (!path || path.endsWith('/') || path.endsWith('\\')) path += 'index.html';
   try { const body = await readFile(join(root, path)); res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }); res.end(body); }
-  catch { res.writeHead(404); res.end(); }
+  /* like Cloudflare's not_found_handling: an address with no file gets 404.html */
+  catch { res.writeHead(404, { 'content-type': TYPES['.html'] }); res.end(await readFile(join(root, '404.html')).catch(() => '')); }
 }).listen(0);
 const base = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/?$/, '') : `http://localhost:${server.address().port}`;
 
@@ -21,7 +22,8 @@ const br = await chromium.launch();
 for (const [w, h] of [[1280, 800], [390, 844]]) {
   const pg = await br.newPage({ viewport: { width: w, height: h } });
   pg.on('pageerror', e => errs.push(`${w}px: ${e.message}`));
-  pg.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errs.push(`${w}px console: ${m.text()}`); });
+  let probing = false; /* the 404 checks expect their own 404s */
+  pg.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text()) && !(probing && /status of 404/.test(m.text()))) errs.push(`${w}px console: ${m.text()}`); });
   const go = async (path, wait = 600) => { await pg.goto(base + path); await pg.waitForTimeout(wait); };
   await go('/', 1500);
   const home = await pg.evaluate(() => ({ view: document.documentElement.dataset.view, doors: document.querySelectorAll('.doors[data-var=rows] a').length, strip: document.querySelectorAll('#hgrid .card').length, pz: !!document.querySelector('#hpzArt svg'), grid: !document.getElementById('v-managers').hidden }));
@@ -55,6 +57,14 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > w) errs.push(`${v} scrolls sideways at ${w}px (${sw}px wide)`);
   }
+  /* an address with no page: a 404 status and the "Off the pitch" page with the site's navigation */
+  probing = true;
+  for (const p of ['/managers/nope/', '/no-such-page']) {
+    const res = await pg.goto(base + p); await pg.waitForTimeout(800);
+    const lost = await pg.evaluate(() => ({ view: document.documentElement.dataset.view, h1: document.querySelector('main:not([hidden]) h1')?.textContent, nav: document.querySelectorAll('nav.main a').length }));
+    if (res.status() !== 404 || lost.view !== 'lost' || lost.h1 !== 'Off the pitch' || !lost.nav) errs.push(`${w}px ${p}: not a 404 page (${res.status()} ${JSON.stringify(lost)})`);
+  }
+  probing = false;
   /* build your tactics: a shared link sets the tactics; finishing plays every manager */
   await go('/build-your-tactics/?t=442-100101020001000-0002102020-k3.2.n4', 1500);
   const bt = await pg.evaluate(() => ({ f: document.querySelector('#tForm [aria-pressed="true"]')?.textContent, handles: document.querySelectorAll('#stT .drag circle').length }));

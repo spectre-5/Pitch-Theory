@@ -1,6 +1,6 @@
 import { NS, clamp, dist, f2, rnd, hex, lum } from './util.js';
 import { teamOf } from './teams.js';
-import { curvePts, hull, GC, GR, control, contour, circlePts, rect, PITCH_LINES, dense, wobble, shapeOf } from './engine.js';
+import { curvePts, hull, GC, GR, control, contour, circlePts, rect, PITCH_LINES, dense, wobble, shapeOf, shapeOk } from './engine.js';
 
 /* ======================= STAGE: 3D camera + whiteboard ======================= */
 export let stageN = 0;
@@ -11,7 +11,10 @@ export function Stage(host, opts = {}) {
   if (opts.noCaption) host.classList.add('nocap');
   const scr = host.querySelector('.screen'), cv3 = scr.querySelector('canvas'), svg = scr.querySelector('svg'), c3 = cv3.getContext('2d');
   const X = { mode: '3d', shadow: true, space: false, labels: true, team: teamOf('klopp'), lab: [], decor: { arrows: [], spot: [], zones: [], rest: [], float: [], vac: [] }, info: { T: 1 }, t0: 0, cam: { x: 60, y: 34, zoom: 1 }, n: 0 };
-  const sizes = () => { const r = cv3.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (r.width) { cv3.width = Math.round(r.width * dpr); cv3.height = Math.round(r.height * dpr); } };
+  /* On a phone the whole pitch is about 360 px wide, so a marker drawn to scale is 9 px across and its label 4 px tall.
+     X.ms grows the 2D markers (and their rings and drag handles) until a marker is at least 17 px across, up to 1.8×. */
+  X.ms = 1;
+  const sizes = () => { const r = cv3.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (r.width) { cv3.width = Math.round(r.width * dpr); cv3.height = Math.round(r.height * dpr); } const w = scr.clientWidth; if (w) { X.ms = clamp(17 / (3.5 * w / 138), 1, 1.8); X.onScale && X.onScale(X.ms); } };
   new ResizeObserver(sizes).observe(scr);
   /* full screen: a fixed overlay works everywhere (iPhone has no element full screen); where the browser allows it,
      real full screen and a landscape lock are added on top */
@@ -82,7 +85,8 @@ export function Stage(host, opts = {}) {
     scr.querySelector('.bug span').textContent = info.bug || '';
     scr.querySelector('.slow').hidden = !info.slow;
     /* the shape the team is really in at this step, as text only: no lines added to the pitch */
-    const lab = (s.side === 'att' || s.side === 'def') && s.team && !s.nolab && (s.shape ?? shapeOf(s.team)) ? (s.shape ?? shapeOf(s.team)) + (s.side === 'att' ? ' with the ball' : ' without the ball') : '';
+    const sh = (s.side === 'att' || s.side === 'def') && s.team && !s.nolab ? s.shape ?? (shapeOk(shapeOf(s.team), s.side === 'att') ? shapeOf(s.team) : '') : '';
+    const lab = sh ? sh + (s.side === 'att' ? ' with the ball' : ' without the ball') : '';
     const shp = scr.querySelector('.shp'); shp.hidden = !lab; shp.textContent = lab; shapeT.textContent = lab;
     scr.querySelector('.lower b').textContent = s.beat || ''; scr.querySelector('.lower p').textContent = s.cap || '';
     scr.querySelector('.lower').hidden = !(s.beat || s.cap);
@@ -91,11 +95,12 @@ export function Stage(host, opts = {}) {
   };
   X.draw = (F, now) => { X.n++; if (X.mode === '2d') draw2d(F); else draw3d(F, now); };
   function draw2d(F) {
-    F.T.forEach((p, i) => tN[i].m.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})`));
-    gOpp.style.display = F.O ? '' : 'none'; if (F.O) F.O.forEach((p, i) => oN[i].m.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})`));
+    const sc = X.ms === 1 ? '' : ` scale(${f2(X.ms)})`;
+    F.T.forEach((p, i) => tN[i].m.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})${sc}`));
+    gOpp.style.display = F.O ? '' : 'none'; if (F.O) F.O.forEach((p, i) => oN[i].m.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})${sc}`));
     gBall.setAttribute('transform', `translate(${f2(F.B.x)} ${f2(F.B.y - F.lift * 1.3)}) scale(${f2(1 + F.lift * .45)})`);
-    rings.forEach((r, n) => { const p = F.T[X.decor.spot[n]]; if (p) r.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})`); });
-    floats.forEach((r, n) => { const p = F.T[X.decor.float[n]]; if (p) { r.setAttribute('cx', f2(p.x)); r.setAttribute('cy', f2(p.y)); } });
+    rings.forEach((r, n) => { const p = F.T[X.decor.spot[n]]; if (p) r.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})${sc}`); });
+    floats.forEach((r, n) => { const p = F.T[X.decor.float[n]]; if (p) { r.setAttribute('cx', f2(p.x)); r.setAttribute('cy', f2(p.y)); r.setAttribute('r', f2(2.5 * X.ms)); } });
     trailP.setAttribute('d', X.trail && X.trail.length > 1 ? 'M' + X.trail.map(p => f2(p.x) + ' ' + f2(p.y)).join('L') : '');
     const rest = X.decor.rest || [];
     if (rest.length >= 3) { const h = hull(rest.map(i => F.T[i])); restP.setAttribute('d', 'M' + h.map(p => f2(p.x) + ' ' + f2(p.y)).join('L') + 'Z'); restP.style.display = ''; } else restP.style.display = 'none';
@@ -174,7 +179,7 @@ export function Stage(host, opts = {}) {
       c3.strokeStyle = col; c3.lineCap = 'round'; c3.lineWidth = r * 1.5; c3.beginPath(); c3.moveTo(g.x, g.y - r * .4); c3.lineTo(hd.x, hd.y + r * .9); c3.stroke();
       if (lum(col) > 0.85) { c3.strokeStyle = 'rgba(0,0,0,.18)'; c3.lineWidth = Math.max(1, r * .18); c3.beginPath(); c3.moveTo(g.x + r * .75, g.y - r * .4); c3.lineTo(hd.x + r * .75, hd.y + r * .9); c3.stroke(); }
       c3.fillStyle = mine ? '#f0c8a8' : '#d9b08c'; c3.beginPath(); c3.arc(hd.x, hd.y, r * .62, 0, Math.PI * 2); c3.fill();
-      if (mine && X.labels && r > 4) { c3.font = `700 ${Math.round(r * 1.2)}px "Big Shoulders",sans-serif`; c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', hd.x, hd.y - r * 1.1); }
+      if (mine && X.labels && r > 4) { c3.font = `700 ${Math.round(Math.max(r * 1.2, 10 * (cv3.width / cv3.clientWidth || 1)))}px "Big Shoulders",sans-serif`; /* never under 10 px on screen */ c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', hd.x, hd.y - r * 1.1); }
     });
     const bh = pr(F.B.x, F.B.y, .11 + F.lift * 5), bg = pr(F.B.x, F.B.y), br = Math.max(2, bg.s * .22);
     c3.fillStyle = 'rgba(0,0,0,.4)'; c3.beginPath(); c3.ellipse(bg.x, bg.y, br, br * .4, 0, 0, Math.PI * 2); c3.fill();
