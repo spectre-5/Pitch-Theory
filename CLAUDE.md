@@ -1,6 +1,6 @@
 # Pitch Theory
 
-A website for football fans to study how managers really play: animated tactics for 26 current managers and 10 legends, Manager vs Manager, a tactics builder, the Stop the goal puzzle and the Tactics explained articles.
+A website for football fans to study how managers really play: animated tactics for 26 current managers and 10 legends, Manager vs Manager, a tactics builder, and the Tactics explained articles.
 
 Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, deployed automatically from `main`).
 
@@ -15,7 +15,7 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 
 ## How the code is laid out
 
-- A static site of ES modules with no bundler: `js/app.js` (views and routing), `engine.js` (movement, pressing, pitch control, Manager vs Manager defence), `stage.js` (3D camera and whiteboard), `tactics.js` (builder), `style.js`, `read.js` (articles and diagrams), `teams.js`, `replay.js`, `games.js` and `puzzles.js` (Stop the goal), `util.js`.
+- A static site of ES modules with no bundler: `js/app.js` (views and routing), `engine.js` (movement, pressing, pitch control, Manager vs Manager defence), `stage.js` (3D camera and whiteboard), `tactics.js` (builder), `style.js`, `read.js` (articles and diagrams), `teams.js`, `replay.js`, `util.js`.
 - `template.html` is the single page template; `tools/build_pages.mjs` bakes one static page per route from it.
 - `css/site.css` holds all styles. Keep the brace count balanced: a broken rule silently disables everything after it.
 - `data/site.json` (managers, phases, moves), `data/articles.json` (the article source, built from `content/`), `data/concepts.json` and `data/m/*.json` (split from it), `data/real.json` (real goal moves).

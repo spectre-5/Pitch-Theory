@@ -29,8 +29,8 @@ const local = `http://localhost:${server.address().port}`;
 
 const D = JSON.parse(await readFile(join(root, 'data/site.json'), 'utf8'));
 const A = JSON.parse(await readFile(join(root, 'data/articles.json'), 'utf8'));
-const KEYS = ['home', 'managers', 'learn', 'method', 'versus', 'puzzle', 'builder', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id)];
-/* views whose content is the same for everyone get their text baked in; the others (the puzzle, live pickers) only get their head tags */
+const KEYS = ['home', 'managers', 'learn', 'method', 'versus', 'builder', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id)];
+/* views whose content is the same for everyone get their text baked in; the others (live pickers) only get their head tags */
 const BAKE = k => /^(home|managers|learn|method)$|^[mc]-/.test(k);
 const VIEW = k => k.startsWith('m-') ? 'profile' : k.startsWith('c-') ? 'concept' : k;
 const NAV = k => k.startsWith('m-') ? 'managers' : k.startsWith('c-') ? 'learn' : k;
@@ -117,7 +117,7 @@ const shot = async (name, html) => {
 await mkdir(join(root, 'img/og'), { recursive: true });
 const pitchBox = svg => `<div style="width:100%;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px #000">${svg.replace('<svg ', '<svg style="display:block;width:100%;height:auto" ')}</div>`;
 const four = ['guardiola', 'klopp', 'simeone', 'arteta'].filter(id => thumbs[id]);
-await shot('home', card('26 managers · 10 legends', 'How the best coaches really play', 'Watch elite managers’ teams move on a 3D match camera or a coach’s whiteboard, then read how each one plays.', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%">${four.map(id => pitchBox(thumbs[id])).join('')}</div>`, 'Managers · Tactics explained · Daily puzzle'));
+await shot('home', card('26 managers · 10 legends', 'How the best coaches really play', 'Watch elite managers’ teams move on a 3D match camera or a coach’s whiteboard, then read how each one plays.', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%">${four.map(id => pitchBox(thumbs[id])).join('')}</div>`, 'Managers · Tactics explained'));
 const SCH = D.SCHOOLS;
 for (const m of D.M) {
   await shot('m-' + m.id, card(SCH[m.school].name, m.name, m.ver + ' · ' + (m.form || D.FAM[m.fam].name), pitchBox(thumbs[m.id]), 'Playing style, phase by phase'));
