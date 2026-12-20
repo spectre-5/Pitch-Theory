@@ -151,10 +151,10 @@ export function adjudicate(states, read, start) {
       /* the same drawing always gets the same roll, so a result can be shown to someone else and repeated */
       let h = 2166136261; for (const c of JSON.stringify(steps.map(x => [x.b, x.mv]))) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
       const roll = ((h >>> 0) % 10000) / 10000; shot.scored = roll < sc.xg;
-      if (shot.scored) { cur.ball = { x: 105.8, y: clamp(st.b[1], 30.8, 37.2) }; cur.beat = 'Goal'; cur.cap = `Goal! ${sc.xg >= 0.3 ? 'A big chance, taken.' : `A chance that goes in only ${pct(sc.xg)} of the time, and this one does.`}`; }
-      else if (sc.pBlock >= 0.5 && sc.blocker) { const bl = opp[sc.blocker]; cur.opp[sc.blocker] = { ...bl }; cur.ball = toward(bl, a, 0.7); cur.beat = 'Blocked'; cur.cap = `Blocked: their ${who(sc.blocker)} is in the way.`; }
-      else if (roll > 0.72 && sc.pBlock < 0.5) { const side = st.b[1] < 34 ? -1 : 1; cur.ball = { x: 106.5, y: 34 + side * (4.6 + roll * 2) }; cur.beat = 'Wide'; cur.cap = `Wide of the post. It was a chance that goes in ${pct(sc.xg)} of the time.`; }
-      else { cur.ball = toward(opp[0], a, 0.8); cur.beat = sc.base < 0.04 ? 'Easy save' : 'Saved'; cur.cap = sc.xg < 0.06 ? `A hopeful effort the keeper gathers. From there it goes in ${pct(sc.xg)} of the time.` : `Saved. A real chance, though: it goes in ${pct(sc.xg)} of the time.`; }
+      if (shot.scored) { cur.shot = { out: 'goal' }; cur.ball = { x: 105.8, y: clamp(st.b[1], 30.8, 37.2) }; cur.beat = 'Goal'; cur.cap = `Goal! ${sc.xg >= 0.3 ? 'A big chance, taken.' : `A chance that goes in only ${pct(sc.xg)} of the time, and this one does.`}`; }
+      else if (sc.pBlock >= 0.5 && sc.blocker) { const bl = opp[sc.blocker]; cur.opp[sc.blocker] = { ...bl }; cur.shot = { out: 'blocked' }; cur.ball = toward(bl, a, 0.7); cur.beat = 'Blocked'; cur.cap = `Blocked: their ${who(sc.blocker)} is in the way.`; }
+      else if (roll > 0.72 && sc.pBlock < 0.5) { const side = st.b[1] < 34 ? -1 : 1; cur.shot = { out: 'wide' }; cur.ball = { x: 106.5, y: 34 + side * (4.6 + roll * 2) }; cur.beat = 'Wide'; cur.cap = `Wide of the post. It was a chance that goes in ${pct(sc.xg)} of the time.`; }
+      else { cur.shot = { out: 'saved' }; cur.ball = toward(opp[0], a, 0.8); cur.beat = sc.base < 0.04 ? 'Easy save' : 'Saved'; cur.cap = sc.xg < 0.06 ? `A hopeful effort the keeper gathers. From there it goes in ${pct(sc.xg)} of the time.` : `Saved. A real chance, though: it goes in ${pct(sc.xg)} of the time.`; }
     }
   }
 

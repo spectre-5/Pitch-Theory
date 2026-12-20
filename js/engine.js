@@ -450,7 +450,7 @@ export function Motion() {
       /* nobody has it (a step skipped mid-pass): it carries straight on to the next player instead of waiting */
       const e = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
-      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot };
+      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot, shot: !!(shot || st.shot) && !!H && !H.opp, out: (st.shot && st.shot.out) || 'goal' };
     }
     /* Taking a man on: the dribbler bends his run around the defender instead of through him, and the defender holds his
        ground, jockeying back half a step, until the dribbler is on him; only then does he turn and chase, a stride behind. */
@@ -512,7 +512,9 @@ export function Motion() {
     const T = S.team.map((p, i) => { const d = drift(i, false, t); return { x: p.x + d.x, y: p.y + d.y }; });
     const O = S.opp ? S.opp.map((p, i) => { const d = drift(i, true, t); return { x: p.x + d.x, y: p.y + d.y }; }) : null;
     let B = { ...S.ball }; if (S.holder && !S.inFlight) { const d = drift(S.holder.i, S.holder.opp, t); B.x += d.x; B.y += d.y; }
-    return { T, O, B, lift: S.loft, p: S.p };
+    /* a shot has been released this step: the stage may play its shot cam (stage.js) */
+    const tw = S.tw, sb = tw && tw.ball, sh = sb && sb.shot && !S.still && S.p >= sb.s && tw.H ? { a: sb.a, z: sb.z, who: tw.H.i, out: sb.out } : null;
+    return { T, O, B, lift: S.loft, p: S.p, shot: sh };
   };
   return S;
 }
