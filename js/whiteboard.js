@@ -1,11 +1,12 @@
 import { dist, clamp } from './util.js';
+import { adjudicate, pct } from './wbmatch.js';
 
 /* ===================== WHITEBOARD: draw a move on the builder pitch =====================
    A coach's pen for the on-the-ball phases. With the run pen, a stroke that starts on one of your players is his run;
    with the pass pen, a stroke from the player on the ball is a pass, to whoever is nearest where it ends (or into
    space, or a shot if it ends in the goal). The strokes are read in the order they were drawn and turned into the
-   same step list the engine plays for every other move, so the opponents defend it as they would any move.
-   Prototype: the engine still draws its own curves for runs, not the exact line you drew. */
+   same step list the engine plays for every other move, so the opponents defend it as they would any move, and the
+   match model (wbmatch.js) decides what they can stop and how good the chance at the end is. */
 
 const NS = 'http://www.w3.org/2000/svg';
 const VB = '-16.5 -6.8 138 77.6';
@@ -22,6 +23,18 @@ const CSS = `
 .wbbar .seg button{min-height:40px}
 .wbhint{flex-basis:100%;margin:2px 0 0;min-height:1.4em}
 .wbhint.warn{color:#c62a1f}
+.wbreport{flex-basis:100%;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel);border-radius:8px;padding:10px 14px}
+.wbreport[hidden]{display:none}
+.wbreport.bad{border-left-color:var(--bad)}
+.wbreport h4{margin:0;font-size:1.05rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.5em}
+.wbreport .stars{color:var(--accent);letter-spacing:.12em}
+.wbreport .stars i{font-style:normal;opacity:.25}
+.wbreport ol{margin:.5em 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:var(--fs-cap,.9rem)}
+.wbreport li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:.5em;align-items:baseline}
+.wbreport li b{font-family:var(--mono);font-weight:600}
+.wbreport li.no b{color:var(--bad)}
+.wbreport .n{color:var(--muted)}
+.wbreport p{margin:.45em 0 0;color:var(--muted);font-size:var(--fs-cap,.9rem)}
 `;
 
 const simplify = (pts, min = 0.9) => pts.reduce((out, p, k) => { if (!out.length || k === pts.length - 1 || dist(p, out[out.length - 1]) >= min) out.push(p); return out; }, []);
@@ -77,7 +90,7 @@ export function readStrokes(strokes, start, snaps = {}) {
       if (holder === i) { /* the man on the ball carries it: his run is a step of its own */
         if (Object.keys(pending).length) { const k0 = pendingK.pop(); flush(holder, 'Off the ball', ''); pendingK.push(k0); }
         run(i, s, z); ball = { ...z };
-        flush(i, 'Carry', `The ${nm(i)} carries it ${runWords(a, z).replace(/^runs |^moves /, '')}.`);
+        flush(i, 'Carry', `The ${nm(i)} carries it ${runWords(a, z).replace(/^runs |^moves /, '')}.`, { carry: i });
         notes.push({ ok: true, t: `${nm(i)} carries the ball` });
       } else if (holder == null && dist(z, ball) <= MEET) { /* the ball is loose and this run ends beside it: he gets there */
         const zz = { ...ball };
@@ -117,41 +130,9 @@ export function readStrokes(strokes, start, snaps = {}) {
   return { steps, notes, warns, holder, ball };
 }
 
-/* after the engine has played the move against their defence: was it a move that could happen?
-   The move stops at the first pass that fails, as a real one would. */
-export function judge(states, read, start) {
-  const L = start.labels, nm = i => i === 0 ? 'keeper' : (L[i] || 'player'), out = [], verdicts = [];
-  read.warns.forEach(w => verdicts.push({ ok: false, stop: false, k: w.k, t: w.t }));
-  let cut = states.length;
-  for (let j = 1; j < states.length && cut === states.length; j++) {
-    const st = read.steps[j], meta = st.meta || {}, prev = states[j - 1], cur = states[j];
-    if (meta.pass) {
-      const a = prev.ball, z = cur.ball, len = dist(a, z), k = meta.k[meta.k.length - 1];
-      /* offside: past the second-last defender and the ball when it is played */
-      if (typeof st.b === 'number' && st.b !== meta.pass.from) {
-        const xs = prev.opp.map(p => p.x).sort((p, q) => q - p), line = xs[1], r = prev.team[st.b];
-        if (r.x > 52.5 && r.x > line + 0.3 && r.x > a.x + 1) { cur.beat = 'Offside'; cur.cap = `Offside: the ${nm(st.b)} is past their last defender when the pass is played. The flag goes up and the move ends.`; verdicts.push({ ok: false, stop: true, k, t: `Offside: the ${nm(st.b)} was ${(r.x - line).toFixed(1)} m past their line.` }); cut = j + 1; break; }
-      }
-      /* a ground pass is cut out by a defender standing in the lane (the lane check Manager vs Manager uses) */
-      if (len > 6 && len <= 30) {
-        const vx = (z.x - a.x) / len, vy = (z.y - a.y) / len; let best = null;
-        prev.opp.forEach((o, i) => { if (!i) return; const t = (o.x - a.x) * vx + (o.y - a.y) * vy; if (t < 2.5 || t > len - 2) return; const off = Math.abs((o.x - a.x) * vy - (o.y - a.y) * vx); if (off < 1.6 && (!best || t < best.t)) best = { i, t, at: { x: a.x + vx * t, y: a.y + vy * t } }; });
-        if (best) { cur.ball = { ...best.at }; cur.beat = 'Cut out'; cur.cap = `Cut out. Their defender steps into the passing lane and the move ends.`; verdicts.push({ ok: false, stop: true, k, t: 'The pass is cut out: a defender stands in the lane.' }); cut = j + 1; break; }
-      }
-      /* a pass into space: was the runner offside when it was played, and can he get there before their nearest defender? */
-      if (!meta.pass.to && read.steps[j + 1]?.meta?.meets) {
-        const rn = read.steps[j + 1].meta.meets, da = dist(prev.team[rn], cur.ball), line = prev.opp.map(p => p.x).sort((p, q) => q - p)[1], r = prev.team[rn];
-        if (rn !== meta.pass.from && r.x > 52.5 && r.x > line + 0.3 && r.x > a.x + 1) { cur.beat = 'Offside'; cur.cap = `Offside: the ${nm(rn)} is past their last defender when the ball is played through. The flag goes up and the move ends.`; verdicts.push({ ok: false, stop: true, k, t: `Offside: the ${nm(rn)} was ${(r.x - line).toFixed(1)} m past their line.` }); cut = j + 1; break; }
-        let dd = Infinity, who = 0; prev.opp.forEach((o, i) => { if (!i) return; const d = dist(o, cur.ball); if (d < dd) { dd = d; who = i; } });
-        if (dd < da * 0.8) { const nx = states[j + 1]; if (nx) { nx.beat = 'Beaten to it'; nx.cap = `Their defender gets there first: the ball is ${dd.toFixed(0)} m from him and ${da.toFixed(0)} m from the ${nm(rn)}. The move ends.`; nx.ball = { ...cur.ball }; } verdicts.push({ ok: false, stop: true, k, t: `Their nearest defender reaches the pass first (${dd.toFixed(0)} m against ${da.toFixed(0)} m).` }); cut = j + 2; break; }
-      }
-    }
-  }
-  const last = states[Math.min(cut, states.length) - 1];
-  if (cut === states.length && read.steps[read.steps.length - 1].meta?.shot) verdicts.push({ ok: true, k: -1, t: 'It ends in a shot.' });
-  else if (!verdicts.some(v => v.stop)) verdicts.push({ ok: true, k: -1, t: 'Clean: no pass cut out, nobody offside.' });
-  return { states: states.slice(0, cut), verdicts, last };
-}
+/* after the engine has played the move against their defence: the match model in wbmatch.js decides what the defence
+   can stop, and how good the chance at the end is */
+export function judge(states, read, start) { return adjudicate(states, read, start); }
 
 export function mountWhiteboard(o) {
   if (!document.getElementById('wb-css')) { const st = document.createElement('style'); st.id = 'wb-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -164,7 +145,7 @@ export function mountWhiteboard(o) {
   bar.innerHTML = `<button class="btn" data-wb="toggle" aria-pressed="false">Draw a move</button>
     <span class="wbtools" hidden><span class="seg" role="group" aria-label="Pen"><button data-pen="run" aria-pressed="true">Run</button><button data-pen="pass" aria-pressed="false">Pass</button></span>
     <button class="btn solid" data-wb="next">Next move</button><button class="btn" data-wb="undo">Undo</button><button class="btn" data-wb="clear">Clear</button><button class="btn" data-wb="play">Play it all</button></span>
-    <p class="small wbhint" aria-live="polite"></p>`;
+    <p class="small wbhint" aria-live="polite"></p><div class="wbreport" hidden aria-live="polite"></div>`;
   o.after.insertAdjacentElement('afterend', bar);
   const $b = q => bar.querySelector(q), hint = $b('.wbhint');
   /* strokes per formation and phase, kept in this browser so a reload does not lose them */
@@ -178,9 +159,28 @@ export function mountWhiteboard(o) {
   const inMove = () => strokes().filter(s => (s.m || 0) === moves());
   const sigOf = st => st.team.map(p => Math.round(p.x) + ',' + Math.round(p.y)).join(' ') + '|' + st.holder;
   const seqOf = (read, st) => ({ ...st.seq, base: st.team.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '), steps: read.steps, fix: undefined });
+  const repEl = $b('.wbreport'), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  /* the match report under the board: each action and its chance of coming off, then how good the move is */
+  function report(r, record) {
+    if (!r) { repEl.hidden = true; repEl.innerHTML = ''; return; }
+    const L = start.labels, nm = i => i === 0 ? 'keeper' : (L[i] || 'player');
+    const rows = r.actions.map(x => {
+      const n = x.k >= 0 ? x.k + 1 : '', ok = x.kind === 'shot' ? true : x.p >= 0.5;
+      const what = x.kind === 'shot' ? 'Shot' : x.kind === 'carry' ? 'Carry' : x.what === 'offside' ? 'Pass: offside' : `${x.cross ? 'Cross' : x.loft ? 'Long ball' : 'Pass'}${x.rr != null ? ' to the ' + nm(x.rr) : ' into space'}${x.broke ? `, past ${x.broke} defender${x.broke > 1 ? 's' : ''}` : ''}`;
+      const val = x.kind === 'shot' ? `xG ${x.p.toFixed(2)}` : pct(x.p);
+      return `<li class="${ok ? '' : 'no'}"><span class="n">${n}</span><span>${esc(what)}</span><b>${val}</b></li>`;
+    }).join('');
+    const best = store['best:' + key()] || 0;
+    let head, foot = '';
+    if (r.failed) { head = `<h4>Defended: ${esc((r.actions.find(x => x.p < 0.5) || {}).what === 'offside' ? 'offside' : 'the defence wins the ball')}</h4>`; foot = 'The defence stops it where the chance drops below even. Try a different pass, a run to drag a defender away, or play it earlier.'; }
+    else if (r.shot) { head = `<h4>${r.shot.scored ? 'Goal! ' : ''}<span class="stars" aria-label="${r.grade.stars} of 3">${'★'.repeat(r.grade.stars)}<i>${'★'.repeat(3 - r.grade.stars)}</i></span>${esc(r.grade.t)} created: xG ${r.shot.xg.toFixed(2)}</h4>`; foot = `The shot goes in ${pct(r.shot.xg)} of the time${r.shot.pBlock > 0.25 ? ` (${pct(r.shot.pBlock)} chance of a block)` : ''}. Getting there comes off ${pct(r.reach)} of the time, so the whole move scores about ${pct(r.pGoal)} of the time.${r.bypassed ? ` Your passes took ${r.bypassed} defender${r.bypassed > 1 ? 's' : ''} out of the game.` : ''}`; }
+    else { head = `<h4>No shot yet</h4>`; foot = `It comes off ${pct(r.reach)} of the time. A shot from where it ends would go in ${pct(r.threat)} of the time. Draw a pass into the goal to shoot.`; }
+    if (record) foot += ' Your best move in this phase so far.'; else if (best) foot += ` Your best move in this phase scores ${pct(best)} of the time.`;
+    repEl.classList.toggle('bad', !!r.failed); repEl.innerHTML = head + `<ol>${rows}</ol><p>${esc(foot)}</p>`; repEl.hidden = false;
+  }
   const say = (t, warn) => { hint.textContent = t; hint.classList.toggle('warn', !!warn); };
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || ov).appendChild(e); return e; };
-  const changed = () => { rev++; memo = null; save(); verdict = null; notice = ''; };
+  const changed = () => { rev++; memo = null; save(); verdict = null; notice = ''; report(null); };
 
   /* the board as each move left it: your players and theirs, so the next move is drawn from where they really are.
      Worked out once per change to the drawing, not on every pen movement. */
@@ -216,7 +216,7 @@ export function mountWhiteboard(o) {
   function status() {
     if (!start) return;
     if (notice) return say(notice, true);
-    if (verdict) return say(verdict.map(v => (v.ok ? '✓ ' : v.stop ? '✗ ' : '⚠ ') + v.t).join('  '), verdict.some(v => !v.ok));
+    if (verdict) { const bad = verdict.filter(v => !v.ok); return say(bad.length ? bad.map(v => (v.stop ? '✗ ' : '⚠ ') + v.t).join('  ') : 'Played. The match report is below.', bad.length > 0); }
     const n = strokes().length, mine = inMove().length, mv = `Move ${moves() + 1}: `;
     if (!n) return say(pen === 'run' ? 'Run pen: drag from one of your players to where he should run. Switch to Pass to move the ball from the circled player.' : 'Pass pen: drag from the circled player to a team-mate, into space, or into the goal to shoot.');
     if (!mine) return say(`${mv}the board shows where everyone ended up. Draw the next runs and passes from here, then press Next move.`);
@@ -277,6 +277,8 @@ export function mountWhiteboard(o) {
       const read = readAll();
       if (read.steps.length < 2) return say('Draw at least one run or pass first.', true);
       const res = judge(o.simulate(seqOf(read, start)), read, start); verdict = res.verdicts;
+      const bestKey = 'best:' + key(), pg = res.report.pGoal, prevBest = store[bestKey] || 0; if (pg > prevBest) { store[bestKey] = pg; save(); }
+      report(res.report, pg > prevBest && pg >= 0.04);
       const before = moves(), failed = verdict.some(v => v.stop), shot = !!read.steps[read.steps.length - 1].meta?.shot, uncommitted = inMove().length > 0;
       if (w === 'next' && !failed && !shot) { setMoves(moves() + 1); rev++; memo = null; verdict = verdict.filter(v => !v.ok); if (!verdict.length) verdict = null; }
       /* the board stays on the last frame only when it matches where the next move starts from */
