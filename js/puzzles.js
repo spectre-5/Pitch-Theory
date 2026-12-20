@@ -176,14 +176,22 @@ export function initPuzzles($) {
   }
 
   /* ---------- the homepage teaser: the first goal, frozen before the pass ---------- */
+  /* framed on the attacking half the goal is scored in: every player near the box, the goal in view, at a 7:5 board shape */
+  function teaserBox(F) {
+    const near = [...F.T, ...F.O, F.B].filter(p => p.x > 55), ys = [...near.map(p => p.y), 28, 40];
+    let y0 = Math.min(...ys) - 5, h = Math.max(...ys) + 5 - y0;
+    const x1 = 108, w = Math.max(x1 - Math.min(...near.map(p => p.x)) + 5, h * 1.4);
+    if (w > h * 1.4) { const nh = w / 1.4; y0 -= (nh - h) / 2; h = nh; }
+    return [x1 - w, y0, w, h].map(n => n.toFixed(1)).join(' ');
+  }
   function paintHome() {
     const host = $('hpzArt'); if (!host || host.dataset.done) return; host.dataset.done = 1; host.innerHTML = '';
     $('hpzEye').textContent = 'Puzzle'; $('hpzH').textContent = 'Stop the goal';
     $('hpzSub').textContent = 'Watch a goal, rewind, then move one defender before the pass. Can you stop it?';
     $('hpzBtn').textContent = 'Try it';
-    const G = STOP[0], F = G.sc.at(G.freeze), svg = rmEl('svg', { viewBox: '62 18 46 31.7', class: 'rm-svg', role: 'img', 'aria-label': 'A goal about to be scored, frozen just before the pass' }, host); rmPitch(svg);
-    F.T.forEach(p => { const g = rmEl('g', { class: 'rm-p us', transform: `translate(${rmR(p.x)} ${rmR(p.y)})` }, svg); rmEl('circle', { r: 1.55 }, g); });
-    F.O.forEach(p => { const g = rmEl('g', { class: 'rm-p them', transform: `translate(${rmR(p.x)} ${rmR(p.y)})` }, svg); rmEl('circle', { r: 1.55 }, g); });
+    const G = STOP[0], F = G.sc.at(G.freeze), svg = rmEl('svg', { viewBox: teaserBox(F), class: 'rm-svg', role: 'img', 'aria-label': 'A goal about to be scored, frozen just before the pass' }, host); rmPitch(svg);
+    F.T.forEach(p => { const g = rmEl('g', { class: 'rm-p us', transform: `translate(${rmR(p.x)} ${rmR(p.y)})` }, svg); rmEl('circle', { r: 1.2 }, g); });
+    F.O.forEach(p => { const g = rmEl('g', { class: 'rm-p them', transform: `translate(${rmR(p.x)} ${rmR(p.y)})` }, svg); rmEl('circle', { r: 1.2 }, g); });
     rmEl('circle', { cx: rmR(F.B.x), cy: rmR(F.B.y), r: .75, class: 'rm-bal' }, svg);
   }
 

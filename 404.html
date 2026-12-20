@@ -19,10 +19,23 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/big-shoulders-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
 <script>try { const t = localStorage.getItem('pt-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}</script>
 <link rel="stylesheet" href="/css/site.css">
 <script type="module" src="/js/app.js"></script>
+<!-- fetch the whole module tree and the manager data at once, instead of one level at a time after app.js runs -->
+<link rel="modulepreload" href="/js/util.js">
+<link rel="modulepreload" href="/js/teams.js">
+<link rel="modulepreload" href="/js/engine.js">
+<link rel="modulepreload" href="/js/style.js">
+<link rel="modulepreload" href="/js/games.js">
+<link rel="modulepreload" href="/js/puzzles.js">
+<link rel="modulepreload" href="/js/tactics.js">
+<link rel="modulepreload" href="/js/replay.js">
+<link rel="modulepreload" href="/js/stage.js">
+<link rel="modulepreload" href="/js/read.js">
+<link rel="preload" href="/data/site.json" as="fetch" crossorigin>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -101,7 +114,7 @@
   </div>
   <div class="under">
     <div class="stats"><div class="stat"><span>Back line</span><b id="sLine">–</b></div><div class="stat"><span>Team length</span><b id="sLen">–</b></div><div class="stat"><span>Team width</span><b id="sWid">–</b></div><div class="stat"><span id="s4l">–</span><b id="s4">–</b></div></div>
-    <div class="phtext"><h2 id="phName"></h2><p id="phText"></p><ul class="nar" id="rNar" hidden></ul><p class="small" id="phNote" style="margin-top:8px"></p><a class="sb" id="sbRep" hidden href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p class="small lr" id="lrRep" hidden>Tracking data: <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> by Ricardo Tavares, shared through Friends of Tracking.</p></div>
+    <div class="phtext"><h2 id="phName"></h2><p id="phText"></p><ul class="nar" id="rNar" hidden></ul><p class="small" id="phNote" style="margin-top:8px"></p><a class="sb" id="sbRep" hidden href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img loading="lazy" decoding="async" src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p class="small lr" id="lrRep" hidden>Tracking data: <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> by Ricardo Tavares, shared through Friends of Tracking.</p></div>
   </div>
   <section class="deep" id="deep" hidden></section>
   <div class="dossier" id="dossier"></div>
@@ -220,7 +233,7 @@
     <h2>Real moves from match data</h2>
     <p>Twenty-three managers and legends have Real moves, 40 goals in all, rebuilt from <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a>, from the 1970 World Cup final to the 2024 WSL title race. Every touch is real: who had the ball, where and when, and the ball stays with whoever has it. For goals with StatsBomb 360 data (from recent internationals and the 2023–24 Bundesliga), every player the camera could see is placed from freeze-frames taken at each event. Event data alone does not record anyone else, so players the data doesn’t place hold their team’s shape around the ball (the side with the ball spread and onside, the other side a compact block between ball and goal) and run to the next place the data puts them, at realistic speeds. Every Real move links to a YouTube search for the goal itself, since the site cannot embed or host match footage. StatsBomb shares this data free for non-commercial use, and asks for credit and their logo on anything built from it.</p>
     <p>Two of Klopp’s goals come from tracking data instead: <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a>, a set of 19 Liverpool goals from 2019 tracked from video by Ricardo Tavares and shared through Friends of Tracking. There, every player near the ball is placed 20 times a second, so the runs off the ball are real too; the few players out of the picture hold their team’s shape.</p>
-    <a class="sb sb-lg" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="160" height="26" alt="StatsBomb"></a>
+    <a class="sb sb-lg" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img loading="lazy" decoding="async" src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="160" height="26" alt="StatsBomb"></a>
     <h2>Ideas from analysts</h2>
     <p>The moves borrow ideas from <a href="https://x.com/saundzo" target="_blank" rel="noopener">@saundzo</a> (anchors and floaters), <a href="https://x.com/htomufc" target="_blank" rel="noopener">@htomufc</a> (moves as chains of beats, and showing when plans fail), <a href="https://x.com/ftblnatt" target="_blank" rel="noopener">@ftblnatt</a> (the run informs the pass), <a href="https://x.com/cirotexts" target="_blank" rel="noopener">@cirotexts</a> (fluid teams depend on timing and fitness) and <a href="https://x.com/ThePurist_" target="_blank" rel="noopener">The Purist</a> (one clear argument per manager). Their views are summarised in our own words and linked on each profile.</p>
     <h2>Data the site can use</h2>
@@ -250,6 +263,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><p class="footnote">Made with care, for people who like to watch the game closely.</p><p>Pitch Theory 0.5. Diagrams and text are original. Real moves use <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a> and <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> tracking data.</p><a class="sb" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p>Jobs checked December 2026</p></div></footer>
+<footer><div class="wrap"><p class="footnote">Made with care, for people who like to watch the game closely.</p><p>Pitch Theory 0.5. Diagrams and text are original. Real moves use <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a> and <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> tracking data.</p><a class="sb" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img loading="lazy" decoding="async" src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p>Jobs checked December 2026</p></div></footer>
 </body>
 </html>
