@@ -2,7 +2,6 @@ import { reduce, $, dist, clamp, f2, P, toward, esc, SITE, HASHMODE, BASE, KEY_R
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense, shapeOf, shapeOk } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
-import { initPuzzles } from './puzzles.js';
 import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
@@ -117,7 +116,7 @@ function boot(D) {
   $('hgrid').innerHTML = ['guardiola', 'klopp', 'luis-enrique', 'simeone'].filter(id => MG[id]).map(id => card(MG[id])).join('');
 
   /* ---------- profile ---------- */
-  const stP = Stage($('stP')), mP = Motion();
+  const stP = Stage($('stP'), { shotcam: true, speed: true }), mP = Motion();
   let cur = null, ph = 'build', vi = 0, onP = false, rep = { on: false, t: 0, playing: false, last: 0 };
   const pP = bind(stP, mP, (i, n) => ({ bug: `${sname(cur)} · ${NAMES[ph]}${n > 1 ? ` · ${i + 1}/${n}` : ''}`, title: `${cur.name} — ${NAMES[ph]}${n > 1 ? `  ${i + 1}/${n}` : ''}` }), p => {
     $('pPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 && p.list.length > 1 ? 'Replay' : 'Play');
@@ -364,7 +363,7 @@ function boot(D) {
   const PHN = Object.fromEntries(PHASES.map(p => [p.k, p.t]));
   const tstore = { get() { try { return JSON.parse(localStorage.getItem('pitchtheory.tactics')) || {}; } catch (_) { return {}; } }, set(v) { try { localStorage.setItem('pitchtheory.tactics', JSON.stringify({ ...this.get(), ...v })); } catch (_) {} } };
   let T = newTactics(), tPh = 'build', tTr = 'lose', tOn = false, tBuilt = false, tEdit = null, tFinished = null, tRes = null, tOpp = null, tMv = 0, tQ = null, tAuto = 0, CTX = null;
-  const stT = Stage($('stT'), { noCaption: true }), mT = Motion(); stT.setMode('2d');
+  const stT = Stage($('stT'), { noCaption: true, shotcam: true, speed: true }), mT = Motion(); stT.setMode('2d');
   const stM2 = Stage($('stM'), { noCaption: true }), mM2 = Motion(); stM2.setMode('2d');
   loops.push(now => { if (!tOn) return; [[mT, stT], [mM2, stM2]].forEach(([m, s]) => { if (m.team) { m.update(now); s.draw(m.frame(now), now); } }); });
   const labs = () => D.FAM[FORMS[T.f].k].lab;
@@ -593,17 +592,14 @@ function boot(D) {
   }
 
 
-  const PZ = initPuzzles($, { href, MG });
-
   /* ---------- router ---------- */
-  const VIEWS = ['home', 'managers', 'profile', 'versus', 'puzzle', 'builder', 'learn', 'concept', 'method', 'lost'];
+  const VIEWS = ['home', 'managers', 'profile', 'versus', 'builder', 'learn', 'concept', 'method', 'lost'];
   const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
   const FIXED_META = {
     home: [HOME_TITLE, 'Watch how 26 of today’s best football managers and 10 legends really play, phase by phase, put them against each other, build your own tactics and learn the ideas behind them.'],
     managers: ['Football managers’ playing styles · Pitch Theory', 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
     versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
     builder: ['Build your tactics · Pitch Theory', 'Build your own football tactics phase by phase, watch your team play the moves, find your coaching DNA and play your team against 36 of the best managers.'],
-    puzzle: ['Stop the goal · Pitch Theory', 'Watch a goal go in, rewind to just before the pass, and move one defender to stop it. A football puzzle about shape and positioning.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
     method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.'],
     lost: ['Page not found · Pitch Theory', 'There is no page at this address on Pitch Theory.']
@@ -667,7 +663,7 @@ function boot(D) {
     if (v === 'concept') renderConcept(h.slice(2));
     VIEWS.forEach(k => { $('v-' + k).hidden = k !== v; });
     document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === (v === 'profile' ? 'managers' : v === 'concept' ? 'learn' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    onHome = v === 'home'; onP = v === 'profile'; onV = v === 'versus'; PZ.view(v);
+    onHome = v === 'home'; onP = v === 'profile'; onV = v === 'versus';
     if (!onHome) pH.stop(); if (!onP) { pP.stop(); repStop(); } if (!onV) pV.stop();
     if (onHome && !pH.playing) loadFeat();
     if (onP) renderProfile(MG[h.slice(2)]);
@@ -682,7 +678,7 @@ function boot(D) {
   /* homepage sections settle into place as they scroll in */
   if (window.IntersectionObserver) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('#v-home .doors, #v-home .hpz, #v-home .hstrip, #learnIdx').forEach(el => { el.classList.add('rv'); io.observe(el); });
+    document.querySelectorAll('#v-home .doors, #v-home .hstrip, #learnIdx').forEach(el => { el.classList.add('rv'); io.observe(el); });
   }
   window.addEventListener(HASHMODE ? 'hashchange' : 'popstate', route);
   if (!HASHMODE) window.addEventListener('hashchange', route);
