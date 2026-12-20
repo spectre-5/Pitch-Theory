@@ -20,6 +20,8 @@ import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read
   }
 }
 
+import { shelf, cardHTML, cleanName } from './shelf.js';
+
 /* ======================= SITE ======================= */
 /* long-form text is fetched when a page needs it: concepts (56 KB) for the tactics and manager pages, one manager's article (~6 KB) for that manager */
 const A = { M: {}, C: null };
@@ -363,6 +365,7 @@ function boot(D) {
   const PHN = Object.fromEntries(PHASES.map(p => [p.k, p.t]));
   const tstore = { get() { try { return JSON.parse(localStorage.getItem('pitchtheory.tactics')) || {}; } catch (_) { return {}; } }, set(v) { try { localStorage.setItem('pitchtheory.tactics', JSON.stringify({ ...this.get(), ...v })); } catch (_) {} } };
   let T = newTactics(), tPh = 'build', tTr = 'lose', tOn = false, tBuilt = false, tEdit = null, tFinished = null, tRes = null, tOpp = null, tMv = 0, tQ = null, tAuto = 0, CTX = null;
+  let tCur = null, tDirty = false, tNaming = false, tRen = null, tGone = null; /* My tactics: the shelf entry on the board, and the shelf's own state */
   const stT = Stage($('stT'), { noCaption: true, shotcam: true, speed: true }), mT = Motion(); stT.setMode('2d');
   const stM2 = Stage($('stM'), { noCaption: true }), mM2 = Motion(); stM2.setMode('2d');
   loops.push(now => { if (!tOn) return; [[mT, stT], [mM2, stM2]].forEach(([m, s]) => { if (m.team) { m.update(now); s.draw(m.frame(now), now); } }); });
@@ -422,6 +425,7 @@ function boot(D) {
   });
   const nudge = (i, dx, dy, key) => { const v = T.d[tPh][i] || [0, 0]; T.d[tPh][i] = [clamp(Math.round(v[0] + dx), -30, 30), clamp(Math.round(v[1] + dy), -30, 30)]; tChanged(false); showEdit(true); const c = key && ov.querySelector(`[data-i="${i}"]`); if (c) c.focus(); };
   const endDrag = () => { if (dragI == null) return; const i = dragI, to = tEdit.team[i]; dragI = null; if (dist(to, dragFrom) < 1.2) { tEdit.team[i] = dragFrom; openRole(i); return; } nudge(i, to.x - dragFrom.x, to.y - dragFrom.y); };
+  ov.addEventListener('touchstart', e => { if (e.target.closest('circle')) e.preventDefault(); }, { passive: false });
   ov.addEventListener('pointerup', endDrag); ov.addEventListener('pointercancel', endDrag);
   ov.addEventListener('keydown', e => { const c = e.target.closest('circle'); if (!c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRole(+c.dataset.i, true); return; } const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault(); nudge(+c.dataset.i, ...k, true); });
 
@@ -457,15 +461,93 @@ function boot(D) {
     $('tStaff').innerHTML = `<h3>Staff room</h3>` + (fl.length ? `<p class="small">${n ? `${n === 1 ? 'One choice contradicts' : `${n} choices contradict`} the rest of your tactics. In a match, each conflict costs you chances in that part of the game.` : 'Nothing contradicts, but one thing to watch.'}</p><ul>${fl.map(f => `<li class="${f.level}"><b>${esc(f.t)}</b> ${esc(f.x)} <span class="sr-go">${f.ph !== tPh ? `<button class="linkbtn" data-ph="${f.ph}">Change it in ${esc(PHN[f.ph])}</button> · ` : ''}<a href="${href('c-' + f.c)}">Tactics explained: ${esc(f.cn)}</a></span></li>`).join('')}</ul>` : '<p class="small">Nothing in your tactics contradicts anything else.</p>');
   }
   function tChanged(replay) {
-    tstore.set({ code: encode(T) });
+    tstore.set({ code: encode(T) }); shelfChanged();
     $('tStale').hidden = !tFinished || encode(T) === tFinished; $('tOut').classList.toggle('stale', !!tFinished && encode(T) !== tFinished);
     paintIns(); if (replay) { showEdit(); if (!reduce && !(wb && wb.on)) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
   }
-  function tSetPhase(k) { tPh = k; tSel = null; paintRole(); paintIns(); showEdit(); }
+  function tSetPhase(k) { tPh = k; tSel = null; paintRole(); paintIns(); showEdit(); if (tCur) shelf.update(tCur, { ph: k }); }
+
+  /* ---------- my tactics: save, reopen, rename and delete, all in this browser ---------- */
+  const thumbs = {};
+  function thumbOf(code) {
+    if (thumbs[code]) return thumbs[code];
+    const t = decode(code); if (!t) return '';
+    let pts = []; try { pts = buildShape(t).t; } catch (_) {}
+    const ln = PITCH_LINES.map(p => `<polyline points="${p.map(q => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ')}"/>`).join('');
+    return (thumbs[code] = `<rect x="-3" y="-3" width="111" height="74" class="tc-bg"/><g class="tc-l">${ln}</g>${pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i ? 2.6 : 2.2}" class="${i ? 'tc-d' : 'tc-k'}"/>`).join('')}`);
+  }
+  const formOf = code => { const t = decode(code); return t ? FORMS[t.f].name : ''; };
+  const recNow = () => T.rec && tFinished === encode(T) ? { rec: { w: T.rec.w.length, d: T.rec.d.length, l: T.rec.l.length }, fin: tFinished } : {};
+  function paintShelf() {
+    const e = tCur && shelf.get(tCur); if (tCur && !e) tCur = null;
+    const all = shelf.all(), st = $('tShelfSt');
+    if (tGone) st.innerHTML = `Deleted “${esc(tGone.e.name)}”. <button class="linkbtn" data-undo>Undo</button>`;
+    else if (shelf.full) st.textContent = 'Your browser’s storage is full, so your last change was not saved here.';
+    else if (e) st.innerHTML = `On the board: <b>${esc(e.name)}</b>. Every change is saved as you make it.`;
+    else st.textContent = tDirty ? 'The tactics on the board are not saved yet.' : all.length ? 'Open one to carry on where you left off.' : 'Save your tactics to come back to them later, or keep a few ideas side by side.';
+    $('tShelfActs').innerHTML = tNaming
+      ? `<form class="shelf-name" id="tNameF"><input id="tNameIn" maxlength="40" value="${esc(shelf.fresh('My ' + FORMS[T.f].name))}" aria-label="Name your tactics" enterkeyhint="done" autocomplete="off"><button class="btn solid" type="submit">Save</button><button class="btn" type="button" data-cancel>Cancel</button></form>`
+      : (e ? '<button class="btn" data-copy>Save a copy</button>' : '<button class="btn solid" data-save>Save to my tactics</button>') + '<button class="btn" data-new>New tactics</button>';
+    $('tShelfList').innerHTML = all.map(x => cardHTML(x, { cur: x.id === tCur, form: formOf(x.code), thumb: thumbOf(x.code), editing: x.id === tRen })).join('');
+    $('tShelfList').hidden = !all.length;
+  }
+  function shelfChanged() {
+    if (tCur) shelf.update(tCur, { code: encode(T), at: Date.now() }); else tDirty = true;
+    if (!tNaming && !tRen) paintShelf();
+  }
+  /* put the board's tactics on the shelf; the unsaved drawings go with them */
+  function shelve(name) {
+    const e = shelf.add({ name, code: encode(T), ph: tPh, ...recNow() });
+    if (wb) wb.drawings.give(e.id, wb.drawings.take('')); tCur = e.id; tDirty = false; tstore.set({ cur: e.id }); return e;
+  }
+  /* before the board changes to other tactics, unsaved work goes on the shelf, so nothing is ever lost by a tap */
+  const keepUnsaved = () => { if (!tCur && (tDirty || (wb && wb.drawings.has('')))) shelve(shelf.fresh('Untitled ' + FORMS[T.f].name)); };
+  function load(t, e) {
+    T = t; tCur = e ? e.id : null; tDirty = false; tPh = (e && e.ph) || 'build'; tSel = null; tFinished = null; tQ = null;
+    tstore.set({ code: encode(T), cur: tCur, finished: e && e.fin === e.code ? e.fin : null });
+    $('tQuiz').hidden = true; $('tBuild').hidden = false; $('tOut').hidden = true; $('tStale').hidden = true; $('tOut').classList.remove('stale');
+    document.querySelectorAll('#v-builder .shared').forEach(n => n.remove());
+    paintRole(); paintIns(); showEdit(); if (e && e.fin === e.code) finish(false);
+  }
+  function wireShelf() {
+    const box = $('tShelf');
+    const endRen = ok => { const id = tRen, inp = id && box.querySelector(`[data-ren-in="${id}"]`); if (!id) return; tRen = null; if (ok && inp && cleanName(inp.value)) shelf.update(id, { name: inp.value }); paintShelf(); box.querySelector(`[data-ren="${id}"]`)?.focus(); };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.save != null) { tNaming = true; paintShelf(); const i = $('tNameIn'); i.focus(); i.select(); }
+      else if (d.cancel != null) { tNaming = false; paintShelf(); box.querySelector('[data-save]')?.focus(); }
+      else if (d.copy != null) { const c = shelf.get(tCur), was = tCur; if (!c) return; const n = shelf.add({ ...c, id: undefined, name: shelf.fresh(c.name + ' copy'), at: Date.now() }); if (wb) wb.drawings.give(n.id, wb.drawings.peek(was)); tCur = n.id; tstore.set({ cur: n.id }); paintShelf(); showEdit(true); }
+      else if (d.new != null) { keepUnsaved(); load(newTactics()); paintShelf(); }
+      else if (d.open) { if (d.open !== tCur) { const x = shelf.get(d.open), t = x && decode(x.code); if (!t) return; keepUnsaved(); load(t, x); paintShelf(); } $('stT').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+      else if (d.ren) { tRen = d.ren; paintShelf(); const i = box.querySelector(`[data-ren-in="${d.ren}"]`); i.focus(); i.select(); }
+      else if (d.renOk) endRen(true);
+      else if (d.del) {
+        const was = d.del === tCur, x = shelf.remove(d.del); if (!x) return;
+        const dr = wb ? wb.drawings.take(x.id) : {};
+        if (was) { tCur = null; tDirty = true; tstore.set({ cur: null }); if (wb) wb.drawings.give('', dr); }
+        clearTimeout(tGone && tGone.t); tGone = { e: x, dr, was, t: setTimeout(() => { tGone = null; paintShelf(); }, 10000) }; paintShelf(); box.querySelector('[data-undo]')?.focus();
+      }
+      else if (d.undo != null && tGone) {
+        const g = tGone; clearTimeout(g.t); tGone = null; shelf.restore(g.e);
+        if (g.was && !tCur) { if (wb) wb.drawings.give(g.e.id, wb.drawings.take('')); tCur = g.e.id; tDirty = false; tstore.set({ cur: g.e.id }); shelf.update(g.e.id, { code: encode(T) }); }
+        else if (wb) wb.drawings.give(g.e.id, g.dr);
+        paintShelf(); showEdit(true);
+      }
+    });
+    box.addEventListener('submit', e => { e.preventDefault(); const v = cleanName($('tNameIn').value); if (!v) { $('tNameIn').focus(); return; } tNaming = false; shelve(v); paintShelf(); showEdit(true); box.querySelector('[data-copy]')?.focus(); });
+    box.addEventListener('keydown', e => {
+      if (e.target.id === 'tNameIn' && e.key === 'Escape') { tNaming = false; paintShelf(); box.querySelector('[data-save]')?.focus(); }
+      if (e.target.dataset.renIn) { if (e.key === 'Enter') { e.preventDefault(); endRen(true); } else if (e.key === 'Escape') endRen(false); }
+    });
+    box.addEventListener('focusout', e => { if (e.target.dataset.renIn && !box.contains(e.relatedTarget && e.relatedTarget.closest('[data-ren-ok]'))) setTimeout(() => tRen === e.target.dataset.renIn && endRen(true), 0); });
+    shelf.onOutside = () => { if (!tNaming && !tRen) paintShelf(); };
+    paintShelf();
+  }
   function buildBuilder() {
     tBuilt = true;
     const q = !HASHMODE && new URLSearchParams(location.search).get('t'), sv = tstore.get();
     const got = (q && decode(q)) || (sv.code && decode(sv.code)); if (got) T = got;
+    const mine = !(q && decode(q)) && sv.cur && shelf.get(sv.cur); if (mine) { tCur = mine.id; tPh = mine.ph || tPh; } else if (sv.cur) tstore.set({ cur: null });
     if (q && got) $('tStale').insertAdjacentHTML('beforebegin', '<p class="small shared">You opened someone’s shared tactics. Change anything to make them your own, or press Finish to see how they do.</p>');
     $('tForm').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b || +b.dataset.f === T.f) return; setForm(T, +b.dataset.f); tSel = null; paintRole(); tChanged(true); });
     $('tPh').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) tSetPhase(b.dataset.ph); });
@@ -500,13 +582,13 @@ function boot(D) {
   function mountWb() {
     wb = mountWhiteboard({
       screen: $('stT').querySelector('.screen'), after: $('stT').closest('.tb-view').querySelector('.tctl'),
-      drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${T.f}:${tPh}`, edit: () => showEdit(true),
+      drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${tCur ? tCur + '/' : ''}${T.f}:${tPh}`, edit: () => showEdit(true),
       start: () => { const s = editState(); return { seq: tPh === 'build' ? buildSeq(T) : attackSeq(T), team: s.team, opp: s.opp, holder: tPh === 'build' ? 0 : attackShape(T).holder, labels: labs() }; },
       simulate, freeze: s => { mT.go(s, { snap: true }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 1 }); },
       play: (L, from = 0) => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) { if (from) tpl.show(from, true); tpl.play(); } else { tpl.show(L.length - 1, true); wb.refresh(true); } }
     });
   }
-  function renderBuilder() { if (!tBuilt) { buildBuilder(); mountWb(); } paintIns(); showEdit(true); }
+  function renderBuilder() { if (!tBuilt) { buildBuilder(); mountWb(); wireShelf(); } paintIns(); showEdit(true); }
   function paintQuiz() {
     const n = QUIZ.length, dots = QUIZ.map((_, i) => `<span class="${i < tQ.i ? 'done' : i === tQ.i ? 'now' : ''}"></span>`).join('');
     if (tQ.i >= n) { $('tQuiz').innerHTML = `<div class="qdots">${dots}</div><p class="qq">Your starting tactics are set.</p><p class="muted">Your answers have filled in eight of the instructions. Go through the phases to check the rest, drag players where you want them, then press Finish.</p><button class="btn solid" data-go="done">Review my tactics</button>`; return; }
@@ -521,6 +603,7 @@ function boot(D) {
     tRes = Object.fromEntries(D.M.map(m => [m.id, play(T, m, CTX[m.id])]));
     $('tOut').hidden = false; $('tStale').hidden = true; $('tOut').classList.remove('stale');
     paintDna(); paintRecord();
+    if (tCur) { shelf.update(tCur, recNow()); paintShelf(); }
     if (scroll) $('tDna').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }
   function paintDna() {

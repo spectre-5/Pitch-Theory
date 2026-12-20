@@ -15,7 +15,7 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 
 ## How the code is laid out
 
-- A static site of ES modules with no bundler: `js/app.js` (views and routing), `engine.js` (movement, pressing, pitch control, Manager vs Manager defence), `stage.js` (3D camera and whiteboard), `tactics.js` (builder), `style.js`, `read.js` (articles and diagrams), `teams.js`, `replay.js`, `util.js`.
+- A static site of ES modules with no bundler: `js/app.js` (views and routing), `engine.js` (movement, pressing, pitch control, Manager vs Manager defence), `stage.js` (3D camera and whiteboard), `tactics.js` (builder), `shelf.js` (My tactics: saved tactics in localStorage, no accounts), `style.js`, `read.js` (articles and diagrams), `teams.js`, `replay.js`, `util.js`.
 - `template.html` is the single page template; `tools/build_pages.mjs` bakes one static page per route from it.
 - `css/site.css` holds all styles. Keep the brace count balanced: a broken rule silently disables everything after it.
 - `data/site.json` (managers, phases, moves), `data/articles.json` (the article source, built from `content/`), `data/concepts.json` and `data/m/*.json` (split from it), `data/real.json` (real goal moves).

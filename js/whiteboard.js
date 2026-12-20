@@ -400,5 +400,14 @@ export function mountWhiteboard(o) {
       paintMoves();
     }
   });
-  return { refresh, get on() { return on; }, keep: () => on && (lingering || (stay && moves() > 0)), sync: atEnd => { if (on) { ov.toggleAttribute('hidden', !atEnd); if (atEnd) paint(); } } };
+  /* drawings belong to the tactics on the board: a saved tactic's keys start with its shelf id ("t1abc/0:build"), the
+     unsaved one's have none. The shelf moves, copies and removes them when tactics are saved, copied or deleted */
+  const own = k => (/^(?:[ms]:)?([^/:]+)\//.exec(k) || [])[1] || '', bare = k => k.replace(/^([ms]:)?[^/:]+\//, '$1');
+  const peek = id => Object.fromEntries(Object.keys(store).filter(k => own(k) === id).map(k => [bare(k), store[k]]));
+  const drawings = {
+    peek, has: id => Object.entries(peek(id)).some(([k, v]) => Array.isArray(v) && v.length && !/^[ms]:/.test(k)),
+    take(id) { const out = peek(id); Object.keys(store).forEach(k => { if (own(k) === id) delete store[k]; }); save(); lastKey = null; return out; },
+    give(id, obj) { for (const k in obj) store[id ? k.replace(/^([ms]:)?/, `$1${id}/`) : k] = obj[k]; save(); lastKey = null; }
+  };
+  return { refresh, drawings, get on() { return on; }, keep: () => on && (lingering || (stay && moves() > 0)), sync: atEnd => { if (on) { ov.toggleAttribute('hidden', !atEnd); if (atEnd) paint(); } } };
 }

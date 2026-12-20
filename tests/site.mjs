@@ -80,6 +80,31 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   await pg.click('#tFinish'); await pg.waitForTimeout(2500);
   const bres = await pg.evaluate(() => ({ chips: document.querySelectorAll('#tGroups .chip').length, dna: document.querySelectorAll('#tDnaCards .dnac').length, rep: document.querySelectorAll('#tReport li').length, share: document.querySelector('#tShare')?.value || '' }));
   if (bres.chips !== 36 || !bres.dna || bres.rep !== 5 || !bres.share.includes('?t=442-100101020001000-0002102020-k3.2.n4')) errs.push(`builder results missing: ${JSON.stringify(bres).slice(0, 160)}`);
+  /* my tactics: save what is on the board, keep changes, start a new one, reopen, rename, delete and undo, survive a reload */
+  {
+    const shelfNow = () => pg.evaluate(() => ({ cards: [...document.querySelectorAll('#tShelfList .tcard')].map(c => ({ cur: c.classList.contains('cur'), name: c.querySelector('.tc-n')?.textContent, meta: c.querySelector('.tc-m').textContent })), form: document.querySelector('#tForm [aria-pressed="true"]')?.textContent }));
+    await pg.click('#tShelf [data-save]'); await pg.fill('#tNameIn', 'Test 4-4-2'); await pg.press('#tNameIn', 'Enter'); await pg.waitForTimeout(200);
+    let sh = await shelfNow();
+    if (sh.cards.length !== 1 || !sh.cards[0].cur || sh.cards[0].name !== 'Test 4-4-2' || !/W\d+ D\d+ L\d+/.test(sh.cards[0].meta)) errs.push(`my tactics: save failed ${JSON.stringify(sh)}`);
+    await pg.click('#tForm [data-f="0"]'); await pg.waitForTimeout(300);
+    await pg.click('#tShelf [data-new]'); await pg.waitForTimeout(300);
+    sh = await shelfNow();
+    if (sh.cards.length !== 1 || sh.cards[0].cur || !sh.cards[0].meta.startsWith('4-3-3')) errs.push(`my tactics: changes not kept or New failed ${JSON.stringify(sh)}`);
+    await pg.click('#tForm [data-f="4"]'); await pg.waitForTimeout(300);
+    await pg.click('#tShelfList .tcard [data-open]'); await pg.waitForTimeout(400);
+    sh = await shelfNow();
+    if (sh.cards.length !== 2 || sh.form !== '4-3-3' || !sh.cards.some(c => c.cur && c.name === 'Test 4-4-2') || !sh.cards.some(c => /^Untitled 3-5-2/.test(c.name))) errs.push(`my tactics: reopen or keeping unsaved work failed ${JSON.stringify(sh)}`);
+    await pg.goto(base + '/build-your-tactics/'); await pg.waitForTimeout(1500);
+    sh = await shelfNow();
+    if (sh.form !== '4-3-3' || !sh.cards.some(c => c.cur && c.name === 'Test 4-4-2')) errs.push(`my tactics: lost on reload ${JSON.stringify(sh)}`);
+    const id = await pg.$eval('#tShelfList .tcard.cur [data-ren]', b => b.dataset.ren);
+    await pg.click(`[data-ren="${id}"]`); await pg.fill(`[data-ren-in="${id}"]`, 'Renamed'); await pg.press(`[data-ren-in="${id}"]`, 'Enter'); await pg.waitForTimeout(200);
+    await pg.click(`[data-del="${id}"]`); await pg.waitForTimeout(200);
+    if ((await shelfNow()).cards.length !== 1) errs.push('my tactics: delete failed');
+    await pg.click('#tShelf [data-undo]'); await pg.waitForTimeout(200);
+    sh = await shelfNow();
+    if (sh.cards.length !== 2 || !sh.cards.some(c => c.cur && c.name === 'Renamed')) errs.push(`my tactics: rename or undo failed ${JSON.stringify(sh)}`);
+  }
   /* every address has its own page, and old #links still land on the right one */
   if (w > 600) {
     await go('/#m-simeone', 800);
