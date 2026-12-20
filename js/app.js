@@ -3,8 +3,9 @@ import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense, shapeOf, shapeOk } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
 import { initPuzzles } from './puzzles.js';
-import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
+import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, blockShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
 import { buildReplay } from './replay.js';
+import { tacticCard, resultCard, saveCard, sharesFiles } from './card.js';
 import { Stage, bind, wireMode } from './stage.js';
 import { mountWhiteboard } from './whiteboard.js';
 import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read.js';
@@ -493,6 +494,19 @@ function boot(D) {
     $('tGroups').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; tOpp = b.dataset.id; paintGroups(); showMatch(); $('tMatch').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); });
     $('tMoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; tMv = +b.dataset.m; showMove(true); });
     $('tMPlay').onclick = () => mpl.play(); $('tMPrev').onclick = () => { mpl.stop(); mpl.show(mpl.i - 1); }; $('tMNext').onclick = () => { mpl.stop(); mpl.show(mpl.i + 1); };
+    /* picture cards: drawn when asked for, saved as a PNG (or handed to the share sheet on a phone) */
+    const cardBtn = (id, msg, make, name, say) => {
+      const b = $(id), idle = sharesFiles() ? b.textContent.replace('Save', 'Share') : b.textContent; b.textContent = idle;
+      b.onclick = async () => {
+        b.disabled = true; $(msg).textContent = 'Drawing…';
+        try { const r = await saveCard(await make(), name(), say()); $(msg).textContent = r === 'saved' ? 'Saved to your downloads' : r === 'shared' ? 'Shared' : r === 'failed' ? 'Your browser could not make the picture' : ''; }
+        catch (_) { $(msg).textContent = 'Your browser could not make the picture'; }
+        b.disabled = false; setTimeout(() => { $(msg).textContent = ''; }, 3000);
+      };
+    };
+    const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    cardBtn('tCard', 'tCardMsg', myCard, () => `pitch-theory-${slug(FORMS[T.f].name)}.png`, () => $('tShare').value);
+    cardBtn('tMCard', 'tMCardMsg', matchCard, () => `pitch-theory-v-${slug(sname(MG[tOpp]))}.png`, () => `My tactics v ${MG[tOpp].name} on Pitch Theory\n${SITE}/build-your-tactics/?t=${encode(T)}`);
     $('tCopy').onclick = () => { const t = $('tShare'); const ok = () => { $('tCopied').textContent = 'Copied'; setTimeout(() => { $('tCopied').textContent = ''; }, 2000); }; if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, () => t.select()); else t.select(); };
     if (!q && sv.finished && sv.finished === encode(T)) finish(false);
   }
@@ -550,8 +564,21 @@ function boot(D) {
     $('tRec').innerHTML = `<span class="w"><b>${R.w.length}</b> won</span><span class="d"><b>${R.d.length}</b> drawn</span><span class="l"><b>${R.l.length}</b> lost</span><span class="p"><b>${pts}</b> points of ${D.M.length * 3}</span>`;
     $('tRecNote').innerHTML = (R.l.length ? `Going unbeaten against all ${D.M.length} is the target. Open any match below to see why it went the way it did.` : `Unbeaten against all ${D.M.length} managers.`) + (best && best.pts > pts ? ` Your best in this browser: ${best.w} won, ${best.d} drawn, ${best.l} lost.` : '');
     tOpp = (R.l[0] || R.d[0] || R.w[0]).id;
-    paintGroups(); showMatch();
+    paintGroups(); showMatch(); paintCard();
     $('tShare').value = `My Pitch Theory tactics: ${T.mix.map(x => `${x.pc}% ${sname(x.m)}`).join(' · ')}\n${FORMS[T.f].name} · beat ${R.w.length} of ${D.M.length} managers (W${R.w.length} D${R.d.length} L${R.l.length})\n${SITE}/build-your-tactics/?t=${encode(T)}`;
+  }
+  function myCard() {
+    const att = attackShape(T).t, blk = blockShape(T);
+    return tacticCard({ form: FORMS[T.f].name, labels: labs(), withBall: { team: att, shape: shapeOf(att) }, without: { team: blk, shape: shapeOf(blk) }, mix: T.mix.map(x => ({ pc: x.pc, name: sname(x.m) })), rec: { w: T.rec.w.length, d: T.rec.d.length, l: T.rec.l.length }, n: D.M.length });
+  }
+  function matchCard() {
+    const m = MG[tOpp], g = tRes[m.id], P = g.part, L = [g.mine.build, g.theirs.build.map(turn), g.mine.attack, g.theirs.attack.map(turn)][tMv];
+    return resultCard({ opp: sname(m), r: g.r, you: g.you, them: g.them, parts: [['build', 'Build-up and press'], ['attack', 'Attack and block'], ['trans', 'Transitions']].map(([k, t]) => ({ t, you: P[k].you, them: P[k].them })), move: MOVES[tMv].replace('Your', 'My').replace('your', 'my'), list: L, labels: labs() });
+  }
+  /* a small copy of the tactic card next to its button, so you see what you are sharing */
+  async function paintCard() {
+    const code = encode(T);
+    try { const cv = await myCard(); if (code !== encode(T)) return; $('tCardImg').src = cv.toDataURL('image/jpeg', 0.7); $('tCardImg').hidden = false; } catch (_) {}
   }
   function paintGroups() {
     const g = (k, t) => T.rec[k].length ? `<div class="yg yg-${k}"><h3>${t} <span>${T.rec[k].length}</span></h3><div class="chips">${T.rec[k].map(m => `<button class="chip" data-id="${m.id}" aria-pressed="${m.id === tOpp}">${esc(m.name)}</button>`).join('')}</div></div>` : '';
