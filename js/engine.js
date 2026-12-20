@@ -390,10 +390,10 @@ export function simulate(seq, defend) {
     const arrows = [], mvT = MV(st.mv), mvO = defend ? {} : MV(st.om);
     if (prev) {
       if (dist(prev.ball, b) > 6) arrows.push({ kind: 'pass', a: { ...prev.ball }, z: { ...b }, c: dist(prev.ball, b) > 28 ? curveCtl(prev.ball, b, { x: 52, y: 34 }, false) : null });
-      for (const i in mvT) { const a = prev.team[i], z = team[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'run' : 'press', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, true) }); }
+      for (const i in mvT) { const a = prev.team[i], z = team[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'run' : 'press', a: { ...a }, z: toward(z, a, 2.4), c: (st.ctl && st.ctl[i]) || curveCtl(a, z, b, true) }); }
       for (const i in mvO) { const a = prev.opp[i], z = opp[i]; if (dist(a, z) > 4) arrows.push({ kind: att ? 'press' : 'orun', a: { ...a }, z: toward(z, a, 2.4), c: curveCtl(a, z, b, false) }); }
     }
-    out.push({ team, opp, ball: b, side: seq.side, arrows, beaten: def && def.beaten ? { i: def.beaten, opp: att } : null, vac: (st.vac || []).filter(() => prev).map(i => ({ ...prev.team[i] })), zones: st.zone || [], spot: st.spot || [], float: st.float || [], rest: st.rest || seq.rest || [], cap: st.cap || '', beat: st.beat || '', movers: new Set(Object.keys(mvT).map(Number)), omovers: new Set(Object.keys(mvO).map(Number)) });
+    out.push({ team, opp, ball: b, side: seq.side, arrows, beaten: def && def.beaten ? { i: def.beaten, opp: att } : null, vac: (st.vac || []).filter(() => prev).map(i => ({ ...prev.team[i] })), zones: st.zone || [], spot: st.spot || [], float: st.float || [], rest: st.rest || seq.rest || [], cap: st.cap || '', beat: st.beat || '', ctl: st.ctl || null, movers: new Set(Object.keys(mvT).map(Number)), omovers: new Set(Object.keys(mvO).map(Number)) });
     prev = out[out.length - 1]; prev.dFixed = won ? {} : Object.fromEntries(Object.keys(MV(att ? st.om : st.mv)).map(i => [i, true])); prev.won = !!won;
   });
   /* The shape named in the corner. Mid-press or mid-recovery the lines break up and a count of them reads as nonsense
@@ -428,7 +428,7 @@ export function Motion() {
     const rank = (from, set) => new Map([...set].sort((i, j) => dist(from[i], B) - dist(from[j], B)).map((i, k) => [i, k]));
     const mvRank = rank(S.team, mv), omRank = S.opp ? rank(S.opp, om) : new Map();
     const plan = (from, to, isT) => from.map((a, i) => {
-      const z = to[i], mover = isT ? mv.has(i) : om.has(i), c = curveCtl(a, z, B, mover);
+      const z = to[i], mover = isT ? mv.has(i) : om.has(i), c = (isT && st.ctl && st.ctl[i]) || curveCtl(a, z, B, mover);
       /* a run takes as long as a sprint would (about 8 m a second): a long one is still going when a short one has ended */
       if (mover) { const d0 = Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055); return { a: { ...a }, z, c, d0, d1: Math.min(1.8, Math.max(0.9, d0 + dist(a, z) / 8 / (T / 1000))), mover }; }
       const j = i + (isT ? 0 : 20), d0 = clamp(0.05 + dist(a, B) / 70 * 0.34 + rnd(j, 1) * 0.07, 0.04, 0.46);
@@ -448,9 +448,9 @@ export function Motion() {
       const rd = R ? (R.opp ? pO : pT)[R.i].d1 : 0.92;
       let tt = Math.min(0.7, (260 + dist(S.ball, B) * 15) / T) * (shot ? 0.55 : 1);
       /* nobody has it (a step skipped mid-pass): it carries straight on to the next player instead of waiting */
-      const e = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
+      const e0 = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), e = H ? Math.min(e0, Math.max(shot ? 0.6 : 0.72, tt + 0.06)) : e0, s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
-      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot };
+      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot, shot: !!(shot || st.shot) && !!H && !H.opp, out: (st.shot && st.shot.out) || 'goal' };
     }
     /* Taking a man on: the dribbler bends his run around the defender instead of through him, and the defender holds his
        ground, jockeying back half a step, until the dribbler is on him; only then does he turn and chase, a stride behind. */
@@ -512,7 +512,9 @@ export function Motion() {
     const T = S.team.map((p, i) => { const d = drift(i, false, t); return { x: p.x + d.x, y: p.y + d.y }; });
     const O = S.opp ? S.opp.map((p, i) => { const d = drift(i, true, t); return { x: p.x + d.x, y: p.y + d.y }; }) : null;
     let B = { ...S.ball }; if (S.holder && !S.inFlight) { const d = drift(S.holder.i, S.holder.opp, t); B.x += d.x; B.y += d.y; }
-    return { T, O, B, lift: S.loft, p: S.p };
+    /* a shot has been released this step: the stage may play its shot cam (stage.js) */
+    const tw = S.tw, sb = tw && tw.ball, sh = sb && sb.shot && !S.still && S.p >= sb.s && tw.H ? { a: sb.a, z: sb.z, who: tw.H.i, out: sb.out } : null;
+    return { T, O, B, lift: S.loft, p: S.p, shot: sh };
   };
   return S;
 }

@@ -17,9 +17,9 @@ Any static file server works. Opening `index.html` straight from disk does not, 
 ## Project layout
 
 ```
-template.html       page structure and all views (home, profile, versus, compare, puzzle, tactics, method): edit this,
+template.html       page structure and all views (home, profile, versus, compare, tactics, method): edit this,
                     not the generated index.html files
-index.html, managers/, tactics/, versus/, compare/, puzzle/, how-it-works/
+index.html, managers/, tactics/, versus/, compare/, how-it-works/
                     generated pages (npm run pages)
 sitemap.xml, robots.txt, img/og/   generated too
 tools/build_pages.mjs   the page generator
@@ -29,7 +29,7 @@ js/teams.js         phase names, team colours and abbreviations
 js/engine.js        movement engine: shapes, shifting blocks, defensive line, pressing, curved runs, pitch control
 js/replay.js        real moves: StatsBomb ball path and on-ball players, with off-ball players modelled
 js/stage.js         the stage: 3D broadcast camera (canvas) and 2D whiteboard (SVG), playback controls
-js/app.js           the site: routing, home, profiles, Manager vs Manager, compare, puzzle
+js/app.js           the site: routing, home, profiles, Manager vs Manager, compare
 data/site.json      managers, schools, move sequences, opponent shapes and real-move frames
 tests/              engine checks and browser checks
 ```

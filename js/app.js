@@ -2,10 +2,10 @@ import { reduce, $, dist, clamp, f2, P, toward, esc, SITE, HASHMODE, BASE, KEY_R
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense, shapeOf, shapeOk } from './engine.js';
 import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
-import { initPuzzles } from './puzzles.js';
 import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
+import { mountWhiteboard } from './whiteboard.js';
 import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read.js';
 
 /* light / dark: follows the device until the visitor picks one, then remembers it */
@@ -116,7 +116,7 @@ function boot(D) {
   $('hgrid').innerHTML = ['guardiola', 'klopp', 'luis-enrique', 'simeone'].filter(id => MG[id]).map(id => card(MG[id])).join('');
 
   /* ---------- profile ---------- */
-  const stP = Stage($('stP')), mP = Motion();
+  const stP = Stage($('stP'), { shotcam: true, speed: true }), mP = Motion();
   let cur = null, ph = 'build', vi = 0, onP = false, rep = { on: false, t: 0, playing: false, last: 0 };
   const pP = bind(stP, mP, (i, n) => ({ bug: `${sname(cur)} · ${NAMES[ph]}${n > 1 ? ` · ${i + 1}/${n}` : ''}`, title: `${cur.name} — ${NAMES[ph]}${n > 1 ? `  ${i + 1}/${n}` : ''}` }), p => {
     $('pPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 && p.list.length > 1 ? 'Replay' : 'Play');
@@ -363,7 +363,7 @@ function boot(D) {
   const PHN = Object.fromEntries(PHASES.map(p => [p.k, p.t]));
   const tstore = { get() { try { return JSON.parse(localStorage.getItem('pitchtheory.tactics')) || {}; } catch (_) { return {}; } }, set(v) { try { localStorage.setItem('pitchtheory.tactics', JSON.stringify({ ...this.get(), ...v })); } catch (_) {} } };
   let T = newTactics(), tPh = 'build', tTr = 'lose', tOn = false, tBuilt = false, tEdit = null, tFinished = null, tRes = null, tOpp = null, tMv = 0, tQ = null, tAuto = 0, CTX = null;
-  const stT = Stage($('stT'), { noCaption: true }), mT = Motion(); stT.setMode('2d');
+  const stT = Stage($('stT'), { noCaption: true, shotcam: true, speed: true }), mT = Motion(); stT.setMode('2d');
   const stM2 = Stage($('stM'), { noCaption: true }), mM2 = Motion(); stM2.setMode('2d');
   loops.push(now => { if (!tOn) return; [[mT, stT], [mM2, stM2]].forEach(([m, s]) => { if (m.team) { m.update(now); s.draw(m.frame(now), now); } }); });
   const labs = () => D.FAM[FORMS[T.f].k].lab;
@@ -374,7 +374,8 @@ function boot(D) {
     const s = st.list[st.i]; $('tBeat').textContent = s.beat || ''; $('tCapT').textContent = s.cap || '';
     $('tStep').textContent = `Step ${st.i + 1} of ${st.list.length}`; $('tPlay').textContent = st.playing ? 'Pause' : 'Replay';
     $('tSPrev').disabled = st.i === 0; $('tSNext').disabled = st.i >= st.list.length - 1;
-  }, () => { clearTimeout(tAuto); tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
+    wb && wb.sync(st.i >= st.list.length - 1);
+  }, () => { clearTimeout(tAuto); if (wb && wb.keep()) { wb.refresh(true); return; } tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
   /* your press and block are played as the other side of a stock move and turned round, so the shape named in the
      corner has to be read again from your team: the one the move carried was the attacking side's */
   const turned = list => { let good = ''; return list.map(turn).map(s => { const sh = shapeOf(s.team); if (shapeOk(sh, false)) good = sh; return { ...s, shape: s.won ? '' : good }; }); };
@@ -402,7 +403,8 @@ function boot(D) {
     stT.setTeam(YKIT, labs()); mT.go(s, snap ? { snap: true } : { dur: 700 }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 700 });
     $('tBeat').textContent = tEdit ? 'Your shape' : (s.beat || ''); $('tCapT').textContent = tEdit ? 'Tap a player to choose his role, or drag him to fine-tune where he stands. Press Play to watch the move.' : (s.cap || '');
     $('tStep').textContent = ''; $('tPlay').textContent = 'Play the move'; $('tSPrev').disabled = $('tSNext').disabled = true;
-    handles();
+    handles(); wb && wb.refresh();
+    if (wb && wb.on) { $('tBeat').textContent = 'Your drawing board'; $('tCapT').textContent = 'Draw runs and passes with the pens below, then press Next move.'; }
   }
   function playMove() { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(moveList()); if (!reduce) tpl.play(); else tpl.show(0, true); }
   function handles() {
@@ -457,7 +459,7 @@ function boot(D) {
   function tChanged(replay) {
     tstore.set({ code: encode(T) });
     $('tStale').hidden = !tFinished || encode(T) === tFinished; $('tOut').classList.toggle('stale', !!tFinished && encode(T) !== tFinished);
-    paintIns(); if (replay) { showEdit(); if (!reduce) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
+    paintIns(); if (replay) { showEdit(); if (!reduce && !(wb && wb.on)) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
   }
   function tSetPhase(k) { tPh = k; tSel = null; paintRole(); paintIns(); showEdit(); }
   function buildBuilder() {
@@ -493,7 +495,18 @@ function boot(D) {
     $('tCopy').onclick = () => { const t = $('tShare'); const ok = () => { $('tCopied').textContent = 'Copied'; setTimeout(() => { $('tCopied').textContent = ''; }, 2000); }; if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, () => t.select()); else t.select(); };
     if (!q && sv.finished && sv.finished === encode(T)) finish(false);
   }
-  function renderBuilder() { if (!tBuilt) buildBuilder(); paintIns(); showEdit(true); }
+  /* the whiteboard prototype: draw runs and passes on the board for the on-the-ball phases (js/whiteboard.js) */
+  let wb = null;
+  function mountWb() {
+    wb = mountWhiteboard({
+      screen: $('stT').querySelector('.screen'), after: $('stT').closest('.tb-view').querySelector('.tctl'),
+      drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${T.f}:${tPh}`, edit: () => showEdit(true),
+      start: () => { const s = editState(); return { seq: tPh === 'build' ? buildSeq(T) : attackSeq(T), team: s.team, opp: s.opp, holder: tPh === 'build' ? 0 : attackShape(T).holder, labels: labs() }; },
+      simulate, freeze: s => { mT.go(s, { snap: true }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 1 }); },
+      play: (L, from = 0) => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) { if (from) tpl.show(from, true); tpl.play(); } else { tpl.show(L.length - 1, true); wb.refresh(true); } }
+    });
+  }
+  function renderBuilder() { if (!tBuilt) { buildBuilder(); mountWb(); } paintIns(); showEdit(true); }
   function paintQuiz() {
     const n = QUIZ.length, dots = QUIZ.map((_, i) => `<span class="${i < tQ.i ? 'done' : i === tQ.i ? 'now' : ''}"></span>`).join('');
     if (tQ.i >= n) { $('tQuiz').innerHTML = `<div class="qdots">${dots}</div><p class="qq">Your starting tactics are set.</p><p class="muted">Your answers have filled in eight of the instructions. Go through the phases to check the rest, drag players where you want them, then press Finish.</p><button class="btn solid" data-go="done">Review my tactics</button>`; return; }
@@ -579,17 +592,14 @@ function boot(D) {
   }
 
 
-  const PZ = initPuzzles($, { href, MG });
-
   /* ---------- router ---------- */
-  const VIEWS = ['home', 'managers', 'profile', 'versus', 'puzzle', 'builder', 'learn', 'concept', 'method', 'lost'];
+  const VIEWS = ['home', 'managers', 'profile', 'versus', 'builder', 'learn', 'concept', 'method', 'lost'];
   const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
   const FIXED_META = {
     home: [HOME_TITLE, 'Watch how 26 of today’s best football managers and 10 legends really play, phase by phase, put them against each other, build your own tactics and learn the ideas behind them.'],
     managers: ['Football managers’ playing styles · Pitch Theory', 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
     versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
     builder: ['Build your tactics · Pitch Theory', 'Build your own football tactics phase by phase, watch your team play the moves, find your coaching DNA and play your team against 36 of the best managers.'],
-    puzzle: ['Stop the goal · Pitch Theory', 'Watch a goal go in, rewind to just before the pass, and move one defender to stop it. A football puzzle about shape and positioning.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
     method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.'],
     lost: ['Page not found · Pitch Theory', 'There is no page at this address on Pitch Theory.']
@@ -659,7 +669,7 @@ function boot(D) {
     if (v === 'concept') renderConcept(h.slice(2));
     VIEWS.forEach(k => { $('v-' + k).hidden = k !== v; });
     document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === (v === 'profile' ? 'managers' : v === 'concept' ? 'learn' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    onHome = v === 'home'; onP = v === 'profile'; onV = v === 'versus'; PZ.view(v);
+    onHome = v === 'home'; onP = v === 'profile'; onV = v === 'versus';
     if (!onHome) pH.stop(); if (!onP) { pP.stop(); repStop(); } if (!onV) pV.stop();
     if (onHome && !pH.playing) loadFeat();
     if (onP) renderProfile(MG[h.slice(2)]);
@@ -674,7 +684,7 @@ function boot(D) {
   /* homepage sections settle into place as they scroll in */
   if (window.IntersectionObserver) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('#v-home .doors, #v-home .hpz, #v-home .hstrip, #learnIdx').forEach(el => { el.classList.add('rv'); io.observe(el); });
+    document.querySelectorAll('#v-home .doors, #v-home .hstrip, #learnIdx').forEach(el => { el.classList.add('rv'); io.observe(el); });
   }
   window.addEventListener(HASHMODE ? 'hashchange' : 'popstate', route);
   if (!HASHMODE) window.addEventListener('hashchange', route);
