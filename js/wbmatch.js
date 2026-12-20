@@ -51,6 +51,45 @@ export function shotChance(p, opp) {
   return { xg: onTarget * through, base, pBlock, blocker, keeper: koff, press: near };
 }
 
+/* the chance a pass comes off, and what is most likely to stop it. a→z is where the ball goes, rr the man it is meant for
+   (null for a ball into space), from the passer; team and opp are everyone's positions when it is played. */
+export function passOdds(a, z, from, rr, team, opp) {
+  const Lp = dist(a, z), defs = opp.map((o, i) => ({ o, i })).filter(d => d.i);
+  const cross = a.x > 80 && Math.abs(a.y - 34) > 12 && inBox(z) && Lp > 10 && z.x > 93, loft = Lp > 28 || cross;
+  const tb = Lp / (loft ? V_LOFT : V_GROUND) + (loft ? 0.45 : 0.1);
+  /* 1. the pass itself: longer, lofted and hurried passes go astray more often */
+  const pNear = Math.min(...defs.map(d => dist(d.o, a)));
+  const pAcc = clamp(0.99 - (loft ? 0.0025 : 0.0035) * Lp - (loft ? 0.03 : 0) - (pNear < 1.5 ? 0.12 : pNear < 3 ? 0.05 : 0), 0.55, 0.99);
+  /* 2. a ground pass can be cut out by anyone who reaches its line before the ball goes past him */
+  let pThru = 1, cutBy = null, cutP = 0, cutAt = null;
+  if (!loft) defs.forEach(({ o, i }) => {
+    const g = along(a, z, o); if (g.s < 1.5 || g.s > g.L - 1.2) return;
+    const tBall = g.s / V_GROUND + 0.1, tDef = Math.max(0, g.off - 0.9) / V_DEF + REACT;
+    const pi = 0.95 * sig((tBall - tDef) * 5); if (pi < 0.02) return;
+    pThru *= 1 - pi; if (pi > cutP) { cutP = pi; cutBy = i; cutAt = { x: a.x + g.vx * g.s, y: a.y + g.vy * g.s }; }
+  });
+  /* 3. the race to the ball: the receiver against the quickest defender (the keeper too, for a ball into his box) */
+  let pWin = 1, racer = null, tackle = false;
+  const tR = rr != null ? dist(team[rr], z) / V_ATT : Infinity;
+  let tD = Infinity;
+  defs.forEach(({ o, i }) => { const t = Math.max(0, dist(o, z) - 1) / V_DEF + REACT; if (t < tD) { tD = t; racer = i; } });
+  if (loft && inBox(z)) { const t = Math.max(0, dist(opp[0], z) - 3) / 6 + REACT; if (t < tD) { tD = t; racer = 0; } }
+  if (rr == null) { /* nobody is going for it: whoever is nearest of either side gets it */
+    let tA = Infinity; team.forEach((p, i) => { if (i !== from) tA = Math.min(tA, dist(p, z) / V_ATT); });
+    pWin = sig((Math.max(tb, tD) - Math.max(tb, tA)) * 4);
+  } else {
+    const TR = Math.max(tb, tR), TD = Math.max(tb, tD);
+    /* who gets there first decides it; how much room the receiver has (if he is free, the defender cannot even
+       challenge) tips a close race */
+    const room = clamp(tD - tR, -1.5, 1.5);
+    pWin = sig((TD - TR + 0.35 * room + (loft ? 0.1 : 0.3)) * (loft ? 3 : 4));
+    tackle = tR <= tb + 0.15;
+  }
+  const broke = defs.filter(({ o }) => o.x > a.x + 0.5 && o.x < z.x - 0.5 && along(a, z, o).off < 12).length; /* taken out of the game: goal-side of the passer, behind the receiver, near the ball's path */
+  const p = pAcc * pThru * pWin;
+  return { p, pAcc, pThru, pWin, loft, cross, tb, cutBy, cutAt, racer, tackle, pNear, broke, Lp, risk: [[1 - pAcc, 'acc'], [1 - pThru, 'cut'], [1 - pWin, 'race']].sort((x, y) => y[0] - x[0])[0] };
+}
+
 export function adjudicate(states, read, start) {
   const L = start.labels, nm = i => i === 0 ? 'keeper' : (L[i] || 'player');
   const verdicts = [], actions = [];
@@ -64,10 +103,7 @@ export function adjudicate(states, read, start) {
     const opp = prev.opp, defs = opp.map((o, i) => ({ o, i })).filter(d => d.i);
 
     if (meta.pass) {
-      const a = prev.ball, z = cur.ball, Lp = dist(a, z), from = meta.pass.from;
-      /* lofted: any long ball, and a cross from out wide into the box that is not pulled back along the ground */
-      const cross = a.x > 80 && Math.abs(a.y - 34) > 12 && inBox(z) && Lp > 10 && z.x > 93;
-      const loft = Lp > 28 || cross;
+      const a = prev.ball, z = cur.ball, from = meta.pass.from;
       /* who is meant to get it: the man it is played to, or the runner who goes onto a ball into space */
       let rr = typeof st.b === 'number' ? st.b : null, rStep = j;
       if (rr == null) for (let q = j + 1; q < steps.length; q++) { const m = steps[q].meta || {}; if (m.meets != null) { rr = m.meets; rStep = q; break; } if (m.pass || m.shot) break; }
@@ -76,38 +112,8 @@ export function adjudicate(states, read, start) {
         const line = opp.map(p => p.x).sort((p, q) => q - p)[1], r = prev.team[rr];
         if (r.x > 52.5 && r.x > line + 0.3 && r.x > a.x + 1) { actions.push({ k, kind: 'pass', p: 0, what: 'offside' }); fail(j, 'Offside', `Offside: the ${nm(rr)} is past their last defender when the ball is played. The flag goes up.`, k, `Offside: the ${nm(rr)} was ${(r.x - line).toFixed(1)} m past their line when the ball was played.`); break; }
       }
-      const tb = Lp / (loft ? V_LOFT : V_GROUND) + (loft ? 0.45 : 0.1);
-      /* 1. the pass itself: longer, lofted and hurried passes go astray more often */
-      const pNear = Math.min(...defs.map(d => dist(d.o, a)));
-      const pAcc = clamp(0.99 - (loft ? 0.0025 : 0.0035) * Lp - (loft ? 0.03 : 0) - (pNear < 1.5 ? 0.12 : pNear < 3 ? 0.05 : 0), 0.55, 0.99);
-      /* 2. a ground pass can be cut out by anyone who reaches its line before the ball goes past him */
-      let pThru = 1, cutBy = null, cutP = 0, cutAt = null;
-      if (!loft) defs.forEach(({ o, i }) => {
-        const g = along(a, z, o); if (g.s < 1.5 || g.s > g.L - 1.2) return;
-        const tBall = g.s / V_GROUND + 0.1, tDef = Math.max(0, g.off - 0.9) / V_DEF + REACT;
-        const pi = 0.95 * sig((tBall - tDef) * 5); if (pi < 0.02) return;
-        pThru *= 1 - pi; if (pi > cutP) { cutP = pi; cutBy = i; cutAt = { x: a.x + g.vx * g.s, y: a.y + g.vy * g.s }; }
-      });
-      /* 3. the race to the ball: the receiver against the quickest defender (the keeper too, for a ball into his box) */
-      let pWin = 1, racer = null, tackle = false;
-      const tR = rr != null ? dist(prev.team[rr], z) / V_ATT : Infinity;
-      let tD = Infinity;
-      defs.forEach(({ o, i }) => { const t = Math.max(0, dist(o, z) - 1) / V_DEF + REACT; if (t < tD) { tD = t; racer = i; } });
-      if (loft && inBox(z)) { const t = Math.max(0, dist(opp[0], z) - 3) / 6 + REACT; if (t < tD) { tD = t; racer = 0; } }
-      if (rr == null) { /* nobody is going for it: whoever is nearest of either side gets it */
-        let tA = Infinity; prev.team.forEach((p, i) => { if (i !== from) tA = Math.min(tA, dist(p, z) / V_ATT); });
-        pWin = sig((Math.max(tb, tD) - Math.max(tb, tA)) * 4);
-      } else {
-        const TR = Math.max(tb, tR), TD = Math.max(tb, tD);
-        /* who gets there first decides it; how much room the receiver has (if he is free, the defender cannot even
-           challenge) tips a close race */
-        const room = clamp(tD - tR, -1.5, 1.5);
-        pWin = sig((TD - TR + 0.35 * room + (loft ? 0.1 : 0.3)) * (loft ? 3 : 4));
-        tackle = tR <= tb + 0.15;
-      }
-      const p = pAcc * pThru * pWin;
-      const broke = defs.filter(({ o }) => o.x > a.x + 0.5 && o.x < z.x - 0.5 && along(a, z, o).off < 12).length; /* taken out of the game: goal-side of the passer, behind the receiver, near the ball's path */
-      actions.push({ k, kind: 'pass', p, broke, loft, cross, risk: [[1 - pAcc, 'acc'], [1 - pThru, 'cut'], [1 - pWin, 'race']].sort((x, y) => y[0] - x[0])[0], cutBy, racer, rr });
+      const od = passOdds(a, z, from, rr, prev.team, opp), { p, loft, cross, cutBy, cutAt, racer, tackle, pNear, pAcc, pWin, pThru, Lp, broke } = od;
+      actions.push({ k, kind: 'pass', p, broke, loft, cross, risk: od.risk, cutBy, racer, rr });
       if (p < 0.5) {
         const mode = actions[actions.length - 1].risk[1];
         if (mode === 'cut') { cur.ball = { ...cutAt }; cur.opp[cutBy] = { ...cutAt }; fail(j, 'Cut out', `Cut out. Their ${who(cutBy)} reads it and steps into the passing lane.`, k, `Cut out: this pass comes off ${pct(p)} of the time, and the likeliest thing to go wrong is their ${who(cutBy)} getting across the line of the pass before the ball is past him.`); }

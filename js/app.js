@@ -374,7 +374,7 @@ function boot(D) {
     const s = st.list[st.i]; $('tBeat').textContent = s.beat || ''; $('tCapT').textContent = s.cap || '';
     $('tStep').textContent = `Step ${st.i + 1} of ${st.list.length}`; $('tPlay').textContent = st.playing ? 'Pause' : 'Replay';
     $('tSPrev').disabled = st.i === 0; $('tSNext').disabled = st.i >= st.list.length - 1;
-    wb && wb.sync(!st.playing && st.i >= st.list.length - 1);
+    wb && wb.sync(st.i >= st.list.length - 1);
   }, () => { clearTimeout(tAuto); if (wb && wb.keep()) { wb.refresh(true); return; } tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
   function moveList() {
     if (tPh === 'build') return simulate(buildSeq(T));
@@ -496,7 +496,7 @@ function boot(D) {
     wb = mountWhiteboard({
       screen: $('stT').querySelector('.screen'), after: $('stT').closest('.tb-view').querySelector('.tctl'),
       drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${T.f}:${tPh}`, edit: () => showEdit(true),
-      start: () => { const s = editState(); return { seq: tPh === 'build' ? buildSeq(T) : attackSeq(T), team: s.team, holder: tPh === 'build' ? 0 : attackShape(T).holder, labels: labs() }; },
+      start: () => { const s = editState(); return { seq: tPh === 'build' ? buildSeq(T) : attackSeq(T), team: s.team, opp: s.opp, holder: tPh === 'build' ? 0 : attackShape(T).holder, labels: labs() }; },
       simulate, freeze: s => { mT.go(s, { snap: true }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 1 }); },
       play: (L, from = 0) => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) { if (from) tpl.show(from, true); tpl.play(); } else { tpl.show(L.length - 1, true); wb.refresh(true); } }
     });
