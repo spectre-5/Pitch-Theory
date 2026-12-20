@@ -6,6 +6,7 @@ import { initPuzzles } from './puzzles.js';
 import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
+import { mountWhiteboard } from './whiteboard.js';
 import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read.js';
 
 /* light / dark: follows the device until the visitor picks one, then remembers it */
@@ -374,7 +375,8 @@ function boot(D) {
     const s = st.list[st.i]; $('tBeat').textContent = s.beat || ''; $('tCapT').textContent = s.cap || '';
     $('tStep').textContent = `Step ${st.i + 1} of ${st.list.length}`; $('tPlay').textContent = st.playing ? 'Pause' : 'Replay';
     $('tSPrev').disabled = st.i === 0; $('tSNext').disabled = st.i >= st.list.length - 1;
-  }, () => { clearTimeout(tAuto); tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
+    wb && wb.sync(st.i >= st.list.length - 1);
+  }, () => { clearTimeout(tAuto); if (wb && wb.keep()) { wb.refresh(true); return; } tAuto = setTimeout(() => { if (tOn && !tpl.playing) showEdit(); }, 2200); });
   /* your press and block are played as the other side of a stock move and turned round, so the shape named in the
      corner has to be read again from your team: the one the move carried was the attacking side's */
   const turned = list => { let good = ''; return list.map(turn).map(s => { const sh = shapeOf(s.team); if (shapeOk(sh, false)) good = sh; return { ...s, shape: s.won ? '' : good }; }); };
@@ -402,7 +404,8 @@ function boot(D) {
     stT.setTeam(YKIT, labs()); mT.go(s, snap ? { snap: true } : { dur: 700 }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 700 });
     $('tBeat').textContent = tEdit ? 'Your shape' : (s.beat || ''); $('tCapT').textContent = tEdit ? 'Tap a player to choose his role, or drag him to fine-tune where he stands. Press Play to watch the move.' : (s.cap || '');
     $('tStep').textContent = ''; $('tPlay').textContent = 'Play the move'; $('tSPrev').disabled = $('tSNext').disabled = true;
-    handles();
+    handles(); wb && wb.refresh();
+    if (wb && wb.on) { $('tBeat').textContent = 'Your drawing board'; $('tCapT').textContent = 'Draw runs and passes with the pens below, then press Next move.'; }
   }
   function playMove() { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(moveList()); if (!reduce) tpl.play(); else tpl.show(0, true); }
   function handles() {
@@ -457,7 +460,7 @@ function boot(D) {
   function tChanged(replay) {
     tstore.set({ code: encode(T) });
     $('tStale').hidden = !tFinished || encode(T) === tFinished; $('tOut').classList.toggle('stale', !!tFinished && encode(T) !== tFinished);
-    paintIns(); if (replay) { showEdit(); if (!reduce) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
+    paintIns(); if (replay) { showEdit(); if (!reduce && !(wb && wb.on)) { clearTimeout(tAuto); tAuto = setTimeout(playMove, 500); } }
   }
   function tSetPhase(k) { tPh = k; tSel = null; paintRole(); paintIns(); showEdit(); }
   function buildBuilder() {
@@ -493,7 +496,18 @@ function boot(D) {
     $('tCopy').onclick = () => { const t = $('tShare'); const ok = () => { $('tCopied').textContent = 'Copied'; setTimeout(() => { $('tCopied').textContent = ''; }, 2000); }; if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, () => t.select()); else t.select(); };
     if (!q && sv.finished && sv.finished === encode(T)) finish(false);
   }
-  function renderBuilder() { if (!tBuilt) buildBuilder(); paintIns(); showEdit(true); }
+  /* the whiteboard prototype: draw runs and passes on the board for the on-the-ball phases (js/whiteboard.js) */
+  let wb = null;
+  function mountWb() {
+    wb = mountWhiteboard({
+      screen: $('stT').querySelector('.screen'), after: $('stT').closest('.tb-view').querySelector('.tctl'),
+      drawable: () => tPh === 'build' || tPh === 'attack', key: () => `${T.f}:${tPh}`, edit: () => showEdit(true),
+      start: () => { const s = editState(); return { seq: tPh === 'build' ? buildSeq(T) : attackSeq(T), team: s.team, opp: s.opp, holder: tPh === 'build' ? 0 : attackShape(T).holder, labels: labs() }; },
+      simulate, freeze: s => { mT.go(s, { snap: true }); stT.show({ ...s, arrows: [] }, { title: `Your ${FORMS[T.f].name} — ${PHN[tPh]}`, T: 1 }); },
+      play: (L, from = 0) => { clearTimeout(tAuto); tEdit = null; handles(); stT.setTeam(YKIT, labs()); tpl.load(L); if (!reduce) { if (from) tpl.show(from, true); tpl.play(); } else { tpl.show(L.length - 1, true); wb.refresh(true); } }
+    });
+  }
+  function renderBuilder() { if (!tBuilt) { buildBuilder(); mountWb(); } paintIns(); showEdit(true); }
   function paintQuiz() {
     const n = QUIZ.length, dots = QUIZ.map((_, i) => `<span class="${i < tQ.i ? 'done' : i === tQ.i ? 'now' : ''}"></span>`).join('');
     if (tQ.i >= n) { $('tQuiz').innerHTML = `<div class="qdots">${dots}</div><p class="qq">Your starting tactics are set.</p><p class="muted">Your answers have filled in eight of the instructions. Go through the phases to check the rest, drag players where you want them, then press Finish.</p><button class="btn solid" data-go="done">Review my tactics</button>`; return; }
