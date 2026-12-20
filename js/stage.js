@@ -325,17 +325,17 @@ export function Player(o) {
   const st = { list: [], i: 0, playing: false, timer: 0 };
   st.load = list => { st.list = list; st.i = 0; st.stop(); st.show(0, true); };
   st.show = (i, snap) => { st.i = clamp(i, 0, st.list.length - 1); o.show(st.list[st.i], st.i, snap, () => { if (st.playing) st.next(); }); o.ui && o.ui(st); };
-  st.next = () => { clearTimeout(st.timer); const s = st.list[st.i]; st.timer = setTimeout(() => { if (!st.playing) return; if (st.i >= st.list.length - 1) { st.stop(); o.ui && o.ui(st); o.end && o.end(); return; } st.show(st.i + 1); }, clamp(900 + (s.cap || '').length * 15, 1400, 3400) / speed.v); };
+  st.next = () => { clearTimeout(st.timer); const s = st.list[st.i]; st.timer = setTimeout(() => { if (!st.playing) return; if (st.i >= st.list.length - 1) { st.stop(); o.ui && o.ui(st); o.end && o.end(); return; } st.show(st.i + 1); }, clamp(300 + (s.cap || '').length * 6, 450, 1300) / speed.v); };
   st.play = () => { if (st.playing) { st.stop(); o.ui && o.ui(st); return; } st.playing = true; if (st.i >= st.list.length - 1) st.show(0, true); else st.show(st.i + 1); };
   st.stop = () => { st.playing = false; clearTimeout(st.timer); };
   return st;
 }
-export const stepDur = (list, i) => { const s = list[i]; if (!i) return 1500; let m = 0; s.movers.forEach(j => { m = Math.max(m, dist(list[i - 1].team[j], s.team[j])); }); return clamp(1500 + m * 30, 1500, 2600); };
+export const stepDur = (list, i) => { const s = list[i]; if (!i) return 1100; let m = 0; s.movers.forEach(j => { m = Math.max(m, dist(list[i - 1].team[j], s.team[j])); }); return clamp(1000 + m * 24, 1000, 1900); };
 export function bind(stage, motion, getInfo, ui, end) {
   const pl = Player({
     show: (s, i, snap, done) => {
       const list = pl.list, slow = stage.mode === '3d' && s.spot.length > 0 && i > 0 && !snap, dur = stepDur(list, i) / speed.v;
-      motion.go(s, { movers: s.movers, omovers: s.omovers, dur, slow: slow ? 1.8 : 1, snap, done });
+      motion.go(s, { movers: s.movers, omovers: s.omovers, dur, slow: slow ? 1.35 : 1, snap, done });
       /* the pass arrow follows the ball's real line: from where the passer lets it go to where the receiver takes it */
       const pa = !snap && motion.passArrow, arrows = pa ? s.arrows.map(a => a.kind === 'pass' ? { ...a, ...pa } : a) : s.arrows;
       stage.show({ ...s, arrows }, { ...getInfo(i, list.length, s), slow, T: motion.T || dur, passFrac: snap ? 0 : motion.passAt, passDur: snap ? 0 : motion.passDur, passMs: snap ? 0 : motion.passAt * (motion.T || dur) });
