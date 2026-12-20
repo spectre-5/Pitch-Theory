@@ -37,29 +37,26 @@ const CSS = `
 .wb-status{display:flex;gap:.65em;align-items:flex-start;margin:0;color:var(--soft);font-size:.97rem;line-height:1.45;min-height:1.45em}
 .wb-status .dot{flex:none;width:.55em;height:.55em;border-radius:50%;background:var(--line-strong);margin-top:.55em}
 .wb-status.ok .dot{background:var(--good)}
-.wb-status.warn{color:var(--bad)}
 .wb-status.warn .dot{background:var(--bad)}
-.wbreport{border-top:1px solid var(--line);padding:14px 16px 16px;background:var(--panel2)}
+.wbreport{border-top:1px solid var(--line);padding:16px 16px 18px;background:var(--panel)}
 .wbreport[hidden]{display:none}
-.wbr-head{display:flex;align-items:flex-start;gap:14px}
-.wbr-head .stars{font-size:1.5rem;letter-spacing:.1em;color:var(--accent);line-height:1}
-.wbr-head .stars i{font-style:normal;opacity:.22}
-.wbr-head h4{flex:1 1 0;min-width:0;margin:0;font-family:var(--display);font-size:1.45rem;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
-.wbr-head .sub{display:block;font:400 .95rem var(--body);text-transform:none;letter-spacing:0;color:var(--muted);margin-top:2px}
-.wbr-head.bad h4{color:var(--bad)}
-.wbreport ol{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}
-.wbreport li{display:grid;grid-template-columns:1.5em minmax(0,1fr) minmax(70px,26%) 3.6em;gap:10px;align-items:center;font-size:.95rem}
-.wbreport li .n{color:var(--muted);font-family:var(--mono);font-size:.8rem}
-.wbreport li .bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden}
-.wbreport li .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
-.wbreport li.no .bar i{background:var(--bad)}
-.wbreport li.no b{color:var(--bad)}
-.wbreport li b{font-family:var(--mono);font-weight:600;text-align:right;font-size:.88rem}
+.wbr-head h4{margin:0;font:800 1.35rem/1.15 var(--body);letter-spacing:-.01em}
+.wbr-head .sub{display:block;font:500 .98rem/1.4 var(--body);color:var(--muted);margin-top:3px}
+.wbr-head .pips{display:inline-flex;gap:5px;margin-left:.6em;vertical-align:.12em}
+.wbr-head .pips i{width:.62em;height:.62em;border-radius:50%;border:1.5px solid var(--accent);display:block}
+.wbr-head .pips i.on{background:var(--accent)}
+.wbr-head.bad h4{color:var(--ink)}
+.wbreport ol{margin:12px 0 0;padding:0;list-style:none}
+.wbreport li{display:flex;align-items:baseline;gap:.6em;padding:5px 0;font-size:.97rem}
+.wbreport li .n{flex:none;width:1.3em;color:var(--muted);font:700 .95rem Kalam,cursive}
+.wbreport li .t{flex:0 1 auto}
+.wbreport li .dots{flex:1 1 12px;min-width:12px;border-bottom:1.5px dotted var(--line-strong);transform:translateY(-.25em)}
+.wbreport li b{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.wbreport li.no b,.wbreport li.no .t{color:var(--bad)}
 .wbreport p{margin:12px 0 0;color:var(--soft);font-size:.95rem;line-height:1.5}
 @keyframes wbp{0%,100%{opacity:.95}50%{opacity:.35}}
 .wb-pulse{animation:wbp 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.wb-pulse{animation:none}}
-@media (max-width:600px){.wbreport li{grid-template-columns:1.4em minmax(0,1fr) 3.4em}.wbreport li .bar{display:none}}
 `;
 
 const simplify = (pts, min = 0.9) => pts.reduce((out, p, k) => { if (!out.length || k === pts.length - 1 || dist(p, out[out.length - 1]) >= min) out.push(p); return out; }, []);
@@ -218,15 +215,14 @@ export function mountWhiteboard(o) {
     if (!r) { repEl.hidden = true; repEl.innerHTML = ''; return; }
     const L = start.labels, nm = i => i === 0 ? 'keeper' : (L[i] || 'player');
     const rows = r.actions.map(x => {
-      const n = x.k >= 0 ? x.k + 1 : '', ok = x.kind === 'shot' ? true : x.p >= 0.5;
+      const ok = x.kind === 'shot' ? true : x.p >= 0.5;
       const what = x.kind === 'shot' ? 'Shot' : x.kind === 'carry' ? 'Carry past the press' : x.what === 'offside' ? 'Pass: offside' : `${x.cross ? 'Cross' : x.loft ? 'Long ball' : 'Pass'}${x.rr != null ? ' to the ' + nm(x.rr) : ' into space'}${x.broke ? `, past ${x.broke}` : ''}`;
-      const w = x.kind === 'shot' ? clamp(x.p / 0.5, 0.04, 1) : x.p;
-      return `<li class="${ok ? '' : 'no'}"><span class="n">${n}</span><span>${esc(what)}</span><span class="bar"><i style="width:${Math.round(w * 100)}%"></i></span><b>${x.kind === 'shot' ? 'xG ' + x.p.toFixed(2) : pct(x.p)}</b></li>`;
+      return `<li class="${ok ? '' : 'no'}"><span class="t">${esc(what)}</span><span class="dots"></span><b>${x.kind === 'shot' ? 'xG ' + x.p.toFixed(2) : pct(x.p)}</b></li>`;
     }).join('');
     const best = store['best:' + key()] || 0;
     let head, foot = '';
     if (r.failed) { const f = r.actions.find(x => x.p < 0.5) || {}; head = `<div class="wbr-head bad"><h4>Defended<span class="sub">${f.what === 'offside' ? 'Flagged offside.' : 'The defence wins the ball.'}</span></h4></div>`; foot = 'The defence stops a move where the chance of an action coming off drops below even. Try a different pass, a run to drag a defender away, or play it earlier.'; }
-    else if (r.shot) { head = `<div class="wbr-head"><span class="stars" aria-label="${r.grade.stars} of 3">${'★'.repeat(r.grade.stars)}<i>${'★'.repeat(3 - r.grade.stars)}</i></span><h4>${r.shot.scored ? 'Goal! ' : ''}${esc(r.grade.t)}<span class="sub">xG ${r.shot.xg.toFixed(2)}: the shot goes in ${pct(r.shot.xg)} of the time. The whole move scores ${pct(r.pGoal)} of the time.</span></h4></div>`; foot = `Getting to that shot comes off ${pct(r.reach)} of the time${r.shot.pBlock > 0.25 ? `, and ${pct(r.shot.pBlock)} of shots from there are blocked` : ''}.${r.bypassed ? ` Your passes took ${r.bypassed} defender${r.bypassed > 1 ? 's' : ''} out of the game.` : ''}`; }
+    else if (r.shot) { head = `<div class="wbr-head"><h4>${r.shot.scored ? 'Goal! ' : ''}${esc(r.grade.t)}<span class="pips" role="img" aria-label="${r.grade.stars} out of 3">${[1, 2, 3].map(q => `<i class="${q <= r.grade.stars ? 'on' : ''}"></i>`).join('')}</span><span class="sub">xG ${r.shot.xg.toFixed(2)}: the shot goes in ${pct(r.shot.xg)} of the time. The whole move scores ${pct(r.pGoal)} of the time.</span></h4></div>`; foot = `Getting to that shot comes off ${pct(r.reach)} of the time${r.shot.pBlock > 0.25 ? `, and ${pct(r.shot.pBlock)} of shots from there are blocked` : ''}.${r.bypassed ? ` Your passes took ${r.bypassed} defender${r.bypassed > 1 ? 's' : ''} out of the game.` : ''}`; }
     else { head = `<div class="wbr-head"><h4>No shot yet<span class="sub">It comes off ${pct(r.reach)} of the time.</span></h4></div>`; foot = `A shot from where it ends would go in ${pct(r.threat)} of the time. Draw a pass into the goal to shoot.`; }
     if (record) foot += ' That is your best move in this phase so far.'; else if (best) foot += ` Your best move in this phase scores ${pct(best)} of the time.`;
     repEl.innerHTML = head + `<ol>${rows}</ol><p>${esc(foot)}</p>`; repEl.hidden = false;
@@ -261,13 +257,14 @@ export function mountWhiteboard(o) {
     for (const k in INK) { const m = el('marker', { id: 'wbh-' + k, viewBox: '0 0 6 6', refX: 4.4, refY: 3, markerWidth: 4.6, markerHeight: 4.6, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M.7 .7 L5 3 L.7 5.3', fill: 'none', stroke: INK[k], 'stroke-width': 1.15, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m); }
     const read = readAll();
     strokes().forEach((s, k) => {
-      const bad = read.notes[k] && !read.notes[k].ok, old = (s.m || 0) < moves(), g = el('g', { opacity: bad ? .3 : old ? .24 : 1 });
+      const bad = read.notes[k] && !read.notes[k].ok, age = moves() - (s.m || 0), old = age > 0, g = el('g', { opacity: bad ? .3 : age === 1 ? .2 : age > 1 ? .07 : 1 });
       const d = smoothD(s.pts), pass = s.kind === 'pass';
-      el('path', { d, fill: 'none', stroke: INK[s.kind], 'stroke-width': .16, opacity: .45, 'stroke-linecap': 'round', transform: 'translate(.1 .08)' }, g); /* a second, fainter pass of the chalk */
-      el('path', { d, fill: 'none', stroke: INK[s.kind], 'stroke-width': pass ? .46 : .54, 'stroke-dasharray': pass ? '1.5 1' : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'marker-end': `url(#wbh-${s.kind})` }, g);
+      if (!old) el('path', { d, fill: 'none', stroke: INK[s.kind], 'stroke-width': .16, opacity: .45, 'stroke-linecap': 'round', transform: 'translate(.1 .08)' }, g); /* a second, fainter pass of the chalk */
+      el('path', { d, fill: 'none', stroke: INK[s.kind], 'stroke-width': old ? .3 : pass ? .46 : .54, 'stroke-dasharray': pass ? '1.5 1' : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...(old ? {} : { 'marker-end': `url(#wbh-${s.kind})` }) }, g);
+      if (old) return; /* earlier moves stay as faint lines only: no numbers, so a long drawing stays readable */
       const m = midOf(s.pts), b = el('g', { transform: `translate(${m.x.toFixed(2)} ${(m.y - 1.7).toFixed(2)})` }, g);
       el('circle', { r: 1.05, fill: '#fdfdfb', stroke: INK[s.kind], 'stroke-width': .17 }, b);
-      const t = el('text', { y: .46, 'text-anchor': 'middle', 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 1.3, fill: INK[s.kind] }, b); t.textContent = k + 1;
+      const t = el('text', { y: .46, 'text-anchor': 'middle', 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 1.3, fill: INK[s.kind] }, b); t.textContent = strokes().slice(0, k).filter(q => (q.m || 0) === (s.m || 0)).length + 1;
     });
     /* who has the ball now: the next pass starts here */
     const rb = !inMove().length && fb ? fb : read.ball;
@@ -277,18 +274,15 @@ export function mountWhiteboard(o) {
       el('path', { d: smoothD(cur.pts), fill: 'none', stroke: INK[cur.kind], 'stroke-width': pass ? .46 : .54, 'stroke-dasharray': pass ? '1.5 1' : 'none', 'stroke-linecap': 'round', opacity: .75 });
       if (live) { /* the odds of the pass as it is being drawn */
         const e = cur.pts[cur.pts.length - 1], g = el('g', { transform: `translate(${clamp(e.x + 2.6, 4, 96).toFixed(2)} ${clamp(e.y - 3.4, 3, 64).toFixed(2)})` });
-        const w = live.t.length * 1.25 + 2.2; el('rect', { x: 0, y: -1.8, width: w, height: 3.6, rx: 1.8, fill: live.c, opacity: .95 }, g);
-        const t = el('text', { x: w / 2, y: .55, 'text-anchor': 'middle', 'font-family': 'Barlow,sans-serif', 'font-weight': 800, 'font-size': 1.9, fill: '#fff' }, g); t.textContent = live.t;
+        const t = el('text', { x: 0, y: .8, 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 2.7, fill: live.c, stroke: '#fbfcfa', 'stroke-width': .7, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, g); t.textContent = live.t;
       }
     }
     if (mark) { /* what happened at the end of the last move played */
       const g = el('g', { transform: `translate(${clamp(mark.x, 3, 102).toFixed(2)} ${clamp(mark.y, 3, 65).toFixed(2)})` });
-      if (mark.kind === 'goal') el('circle', { r: 3.1, fill: 'none', stroke: '#1d7a47', 'stroke-width': .5 }, g);
-      else if (mark.kind === 'stop') el('path', { d: 'M-1.7 -1.7 L1.7 1.7 M1.7 -1.7 L-1.7 1.7', stroke: '#c62a1f', 'stroke-width': .7, 'stroke-linecap': 'round' }, g);
-      const w = mark.t.length * 1.35 + 2.6, lx = mark.x > 80 ? -w - 2.4 : 2.4;
-      const l = el('g', { transform: `translate(${lx} ${mark.y < 12 ? 4.2 : -4.2})` }, g);
-      el('rect', { x: 0, y: -2, width: w, height: 4, rx: 2, fill: mark.kind === 'goal' ? '#1d7a47' : mark.kind === 'stop' ? '#c62a1f' : '#2c3a33', opacity: .96 }, l);
-      const t = el('text', { x: w / 2, y: .62, 'text-anchor': 'middle', 'font-family': 'Barlow,sans-serif', 'font-weight': 800, 'font-size': 2.1, fill: '#fff' }, l); t.textContent = mark.t;
+      if (mark.kind === 'goal') el('circle', { r: 3.1, fill: 'none', stroke: '#15623c', 'stroke-width': .45, 'stroke-dasharray': '6 1.2', 'stroke-linecap': 'round' }, g);
+      else if (mark.kind === 'stop') el('path', { d: 'M-1.7 -1.7 L1.7 1.7 M1.7 -1.7 L-1.7 1.7', stroke: '#b8361f', 'stroke-width': .55, 'stroke-linecap': 'round' }, g);
+      const lx = mark.x > 78 ? -2.4 : 2.4, l = el('g', { transform: `translate(${lx} ${mark.y < 12 ? 4.4 : -3.2})` }, g);
+      const t = el('text', { x: 0, y: 0, 'text-anchor': lx < 0 ? 'end' : 'start', 'font-family': 'Kalam,cursive', 'font-weight': 700, 'font-size': 2.9, fill: mark.kind === 'goal' ? '#15623c' : mark.kind === 'stop' ? '#b8361f' : '#12201a', stroke: '#fbfcfa', 'stroke-width': .8, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, l); t.textContent = mark.t;
     }
   }
   function status() {
