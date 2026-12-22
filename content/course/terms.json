@@ -1,0 +1,20 @@
+{
+  "space": ["Space", "Grass you can use before an opponent gets there.", "space-time-numbers"],
+  "time-on-the-ball": ["Time on the ball", "How long a player has before an opponent can reach them. More space usually means more time.", "space-time-numbers"],
+  "pressure": ["Pressure", "Having an opponent close enough to hurry you. A player under pressure may only get one touch.", "space-time-numbers"],
+  "overload": ["Overload", "Having more players than the opponent in one part of the pitch, such as two against one.", "space-time-numbers", { "also": "numerical superiority, extra player" }],
+  "free-player": ["Free player", "A player with no opponent close enough to stop them receiving the ball and using it.", "space-time-numbers", { "also": "free man, spare player" }],
+  "scanning": ["Scanning", "Turning your head to check what is around you before the ball arrives.", "space-time-numbers", { "also": "checking your shoulder" }],
+  "thirds": ["Thirds", "The pitch divided into three across its length: your own third, the middle third and the final third.", "pitch-as-a-map"],
+  "final-third": ["Final third", "The third of the pitch nearest the goal a team is attacking. For the other team, it is their own third.", "pitch-as-a-map", { "also": "attacking third" }],
+  "lane": ["Lane", "A strip running the length of the pitch. This course uses five: two wings, two half-spaces and the centre.", "pitch-as-a-map", { "also": "corridor, channel", "note": "Some coaches use three or four lanes, and others divide the pitch into more zones. “Channel” is also used for the gap between two defenders." }],
+  "wing": ["Wing", "The lane beside the touchline, outside the line of the penalty area.", "pitch-as-a-map", { "also": "flank, wide area" }],
+  "centre": ["Centre", "The lane down the middle of the pitch, as wide as the six-yard box.", "pitch-as-a-map"],
+  "half-space": ["Half-space", "The lane between the centre and the wing. Roughly, the strip between the side of the six-yard box and the side of the penalty area.", "centre-and-half-spaces", { "also": "inside channel", "note": "Not everyone fixes the edges. Some say the half-space shifts with the defenders." }],
+  "line": ["Line", "A row of players in a team’s shape. A team might have a line of four defenders and a line of four midfielders.", "centre-and-half-spaces"],
+  "between-the-lines": ["Between the lines", "The space behind the opponent’s midfield and in front of their defence.", "centre-and-half-spaces", { "also": "the pocket" }],
+  "back-four": ["Back four", "A defence with four players in a row: two centre-backs and two full-backs.", "centre-and-half-spaces"],
+  "centre-back": ["Centre-back", "A defender who looks after the middle, in front of goal.", "centre-and-half-spaces", { "also": "centre-half, central defender" }],
+  "full-back": ["Full-back", "The defender on the outside of a back four, who looks after the wing.", "centre-and-half-spaces"],
+  "winger": ["Winger", "An attacker who starts out wide, close to the touchline.", "centre-and-half-spaces", { "also": "wide player" }]
+}

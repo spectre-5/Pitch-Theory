@@ -1,3 +1,4 @@
+import { LINKS } from './course-links.js';
 import { reduce, $, dist, clamp, f2, P, toward, esc, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense, shapeOf, shapeOk } from './engine.js';
@@ -239,12 +240,14 @@ function boot(D) {
       + cats.map(([cat, list]) => `<section class="lcat" id="${catId(cat)}"><header class="lcat-h"><h2>${cat}</h2><p>${CAT_DEK[cat] || ''}</p></header><div class="lgrid">${list.map(([id, c]) => lcard(id, c)).join('')}</div></section>`).join('');
   }
   let concObs = null;
+  /* the course lessons that use this manager or article */
+  const inCourse = k => LINKS[k] ? `<p class="inco">In the course: ${LINKS[k].map(([id, t]) => `<a href="${href('l-' + id)}">${esc(t)}</a>`).join(', ')}</p>` : '';
   function renderConcept(id) {
     const c = A.C[id], who = c.who.filter(w => MG[w]), order = CATS.flatMap(cat => Object.keys(A.C).filter(k => A.C[k].cat === cat));
     const more = [...c.see.filter(s => A.C[s] && s !== id)];
     for (let k = 1; more.length < 3 && k < order.length; k++) { const n = order[(order.indexOf(id) + k) % order.length]; if (n !== id && !more.includes(n)) more.push(n); }
     const used = who.length ? `Used by ${who.slice(0, 2).map(w => sname(MG[w])).join(', ')}${who.length > 2 ? ` and ${who.length - 2} more` : ''}` : '';
-    $('conc').innerHTML = `<header class="chead"><div class="chead-t"><p class="eyebrow">${c.cat}</p><h1>${esc(c.name)}</h1><p class="dek">${esc(c.sum)}</p><p class="cmeta"><span>${minutes(c.words)} min read</span>${used ? `<span>${used}</span>` : ''}</p></div>${figSVG(c.fig)}</header>
+    $('conc').innerHTML = `<header class="chead"><div class="chead-t"><p class="eyebrow">${c.cat}</p><h1>${esc(c.name)}</h1><p class="dek">${esc(c.sum)}</p><p class="cmeta"><span>${minutes(c.words)} min read</span>${used ? `<span>${used}</span>` : ''}</p>${inCourse('c-' + id)}</div>${figSVG(c.fig)}</header>
       <div class="cbody"><div class="article">${sectionsHTML(c.secs, A, MG, 's')}</div>
       <aside class="cside"><nav class="toc" aria-label="On this page"><p class="eyebrow">On this page</p>${tocHTML(c.secs, 's')}</nav>
       ${who.length ? `<p class="eyebrow">Who uses it</p><ul class="chips">${who.map(w => `<li><a href="${href('m-' + w)}">${esc(MG[w].name)}</a></li>`).join('')}</ul>` : ''}</aside></div>
@@ -279,7 +282,7 @@ function boot(D) {
       ${st ? `<section class="wide numbers"><h2>By the numbers</h2><p class="eyebrow">${esc(st.title)}</p><dl class="nums">${st.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${st.note ? `<p class="small">${esc(st.note)}</p>` : ''}</section>` : ''}
       ${FP ? `<section class="wide fpsec"><h2>Style fingerprint</h2><div class="fpw">${fpSVG(FP.F[m.id], FP.avg, true)}<div><p>${fpWords(FP.F[m.id], FP.avg).length ? `Compared with the other ${D.M.length - 1} managers on the site, ${esc(sname(m))}’s teams stand out for ${fpWords(FP.F[m.id], FP.avg).join(' and ')}.` : `${esc(sname(m))}’s teams sit close to the middle of the pack on all five measures.`}</p><p class="small">Measured from the four shapes drawn on this page (build-up, attack, press and block), then scaled against every manager here. The filled shape is ${esc(sname(m))}; the dashed outline is the average of all managers.</p></div></div></section>` : ''}
       ${m.xi ? `<section class="wide xisec"><h2>The players</h2><p class="eyebrow">${esc(m.xi.cap)}</p><ol class="xi">${m.xi.p.map(([n, t], i) => `<li><button type="button" data-xi="${i}"><span class="xr">${esc(famLab(m)[i] || '')}</span><b>${esc(n)}</b><span class="xt">${esc(t)}</span></button></li>`).join('')}</ol><p class="small">Tap a player to ring him on the pitch above. Names stay off the pitch itself: the drawings show roles, not people.</p></section>` : ''}
-      <section><h2>The idea</h2><p>${esc(m.idea)}</p><p><b>In transition.</b> ${esc(m.trans)}</p>${m.setp ? `<p><b>Set pieces.</b> ${esc(m.setp)}</p>` : ''}</section>
+      <section><h2>The idea</h2><p>${esc(m.idea)}</p><p><b>In transition.</b> ${esc(m.trans)}</p>${m.setp ? `<p><b>Set pieces.</b> ${esc(m.setp)}</p>` : ''}${inCourse('m-' + m.id)}</section>
       <section><h2>Signature roles</h2><ul class="list">${m.roles.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ul></section>
       ${views ? `<section class="wide"><h2>What analysts say</h2><ul class="list views">${views}</ul></section>` : ''}
       <section><h2>Matches to watch</h2><ul class="list">${m.matches.map(([a, b, c]) => `<li><b>${esc(a)}</b><small>${esc(b)}</small>${esc(c)}</li>`).join('')}</ul></section>
@@ -603,7 +606,7 @@ function boot(D) {
     managers: ['Football managers’ playing styles · Pitch Theory', 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
     versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
     builder: ['Build your tactics · Pitch Theory', 'Build your own football tactics phase by phase, watch your team play the moves, find your coaching DNA and play your team against 36 of the best managers.'],
-    course: ['Learn football tactics: the course · Pitch Theory', 'Thirty short interactive lessons in football tactics. Read the situation, make the decision, see what happens, and learn the idea behind it.'],
+    course: ['Learn football tactics: the course · Pitch Theory', 'Learn football tactics from the beginning: short, clear lessons with boards you can step through, real examples, and a decision to make at the end of each one.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
     method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.'],
     lost: ['Page not found · Pitch Theory', 'There is no page at this address on Pitch Theory.']
@@ -612,8 +615,7 @@ function boot(D) {
   function metaFor(k) {
     if (k.startsWith('m-')) { const m = MG[k.slice(2)]; return [`${m.name}’s tactics and playing style · Pitch Theory`, clip(`How ${m.name}’s teams play, phase by phase: ${m.thesis || m.idea}`)]; }
     if (k.startsWith('c-')) { const c = A.C[k.slice(2)]; return [`${c.name}: football tactics explained · Pitch Theory`, clip(c.sum)]; }
-    if (k === 'l-plan-sheet') return ['Your match plan · Pitch Theory', 'A one-page match plan to fill in: read an opponent, choose three changes, and review them after the match.'];
-    if (k.startsWith('l-')) { const l = A.L.L[k.slice(2)]; return l.test ? [`${l.name}: ${A.L.parts[l.part - 1].name} · Pitch Theory`, clip(l.dek)] : [`${l.name}: a football tactics lesson · Pitch Theory`, clip(`${l.dek} ${l.idea[0]}`)]; }
+    if (k.startsWith('l-')) { const l = A.L.L[k.slice(2)]; return [`${l.title}: ${l.kind === 'lesson' ? 'a football tactics lesson' : 'the football tactics course'} · Pitch Theory`, clip(l.kind === 'lesson' ? `${l.dek} After this lesson you can ${l.outcome}.` : l.dek)]; }
     return FIXED_META[k];
   }
   const ogImg = k => `${SITE}/img/og/${k.startsWith('m-') || k.startsWith('c-') ? k : isCourse(k) ? 'course' : 'home'}.jpg`;
@@ -637,7 +639,7 @@ function boot(D) {
   /* an address that names no page (/managers/nope/, /anything) gets the "Off the pitch" page; the server answers it
      with 404.html, which is that same page baked */
   const LOST = HASHMODE ? 'home' : 'lost';
-  const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || !A.C || A.C[k.slice(2)]) && (!isCourse(k) || A.K !== false) && (!k.startsWith('l-') || !A.L || k === 'l-plan-sheet' || A.L.L[k.slice(2)]);
+  const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || !A.C || A.C[k.slice(2)]) && (!isCourse(k) || A.K !== false) && (!k.startsWith('l-') || !A.L || A.L.L[k.slice(2)]);
   function go(k) {
     if (!valid(k)) k = 'home';
     if (HASHMODE) { if (location.hash.slice(1) === k) route(); else location.hash = k; return; }

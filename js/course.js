@@ -1,270 +1,187 @@
-/* The course: the overview page, the lesson player, part tests and the match plan sheet.
-   Loaded only when a course page is opened. The lessons come from data/course.json, built by tools/build_course.mjs. */
-import { $, esc, reduce, clamp, eIO, href } from './util.js';
-import { inline } from './read.js';
-import { start, next, run, frozen, sideOf, posOf, spotFor, parseStep, gap } from './course-core.js';
+/* The course: overview, lessons, the module check, the refresher and the glossary. Loaded only when a course page is opened.
+   All of the content comes from data/course.json, built from content/course/ by tools/build_course.mjs. */
+import { $, esc, reduce, href } from './util.js';
+import { inline as rich, slug } from './read.js';
+import { start, run, states, spotFor } from './board-core.js';
+import { Board, still } from './board.js';
 
 /* ---------- progress, kept on this device ---------- */
-const KEY = 'pt-course';
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
-const save = (id, v) => { const p = read(); p[id] = { ...p[id], ...v }; try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (_) { /* private mode: the course still works, it just forgets */ } };
-const PASS = .7, PTS = [0, .5, 1];
+const KEY = 'pt-learn', DAY = 864e5, WAIT = [3, 10]; /* a missed idea comes back after about three days, then about ten */
+const read = () => { let p = {}; try { p = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { /* unreadable: start clean */ } return { done: {}, guess: {}, miss: {}, seen: {}, ...p }; };
+const write = fn => { const p = read(); fn(p); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (_) { /* private mode: the course works, it just forgets */ } };
+const missed = idea => write(p => { p.miss[idea] = { due: Date.now() + WAIT[0] * DAY, stage: 0 }; });
+const due = () => Object.entries(read().miss).filter(([, m]) => m.due <= Date.now()).map(([id]) => id);
 
-/* ---------- the board ---------- */
-const LINES = '<path class="t-line" d="M0 0H105V68H0ZM52.5 0V68M0 13.84H16.5V54.16H0M105 13.84H88.5V54.16H105M0 24.84H5.5V43.16H0M105 24.84H99.5V43.16H105M16.5 26.7A9.15 9.15 0 0 1 16.5 41.3M88.5 26.7A9.15 9.15 0 0 0 88.5 41.3"/><circle class="t-line" cx="52.5" cy="34" r="9.15"/><path class="t-line cb-goal" d="M0 30.34H-1.8V37.66H0M105 30.34H106.8V37.66H105"/>';
-const STRIPES = Array.from({ length: 5 }, (_, i) => `<rect class="t-stripe" x="${i * 21}" y="-4" width="10.5" height="76"/>`).join('');
-const f1 = v => v.toFixed(2);
-const arrow = ([x1, y1, x2, y2, k]) => {
-  const d = Math.hypot(x2 - x1, y2 - y1); if (d < 2.6) return '';
-  const u = (x2 - x1) / d, v = (y2 - y1) / d, a = 1.7, b = k === 'shot' ? .3 : 1.9, sx = x1 + u * a, sy = y1 + v * a, ex = x2 - u * b, ey = y2 - v * b, c = k === 'shot' ? 'pass' : k;
-  return `<path class="t-a t-${c}" d="M${f1(sx)} ${f1(sy)}L${f1(ex - u)} ${f1(ey - v)}"/><path class="t-h t-${c}" d="M${f1(ex)} ${f1(ey)}L${f1(ex - u * 1.7 - v * .9)} ${f1(ey - v * 1.7 + u * .9)}L${f1(ex - u * 1.7 + v * .9)} ${f1(ey - v * 1.7 - u * .9)}Z"/>`;
-};
-const ballAt = (b, h) => h == null ? b : [b[0] + (sideOf(h) === 'O' ? -1.5 : 1.5), b[1] + .9];
+let live = [], C, X; /* boards on the page, the course, and what inline() needs */
+export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); };
+const board = (host, sc, o) => { const b = new Board(host, sc, o); live.push(b); return b; };
+const inline = s => rich(String(s).replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
+const L3 = 'ABCDE', phone = () => matchMedia('(max-width:900px)').matches, smooth = reduce ? 'auto' : 'smooth';
 
-class Board {
-  constructor(el) {
-    el.innerHTML = `<svg class="cb-svg" role="img" preserveAspectRatio="xMidYMid slice"><rect class="t-grass" x="-60" y="-60" width="230" height="190"/>${STRIPES}${LINES}<g class="cb-marks"></g><g class="cb-arrows"></g><g class="cb-men"></g><g class="cb-top"></g></svg>`;
-    this.svg = el.firstElementChild; this.el = el;
-    [this.marks, this.arr, this.men, this.top] = ['marks', 'arrows', 'men', 'top'].map(c => this.svg.querySelector('.cb-' + c));
-    this.tok = 0; this.vb = null;
-    this.ro = new ResizeObserver(() => { if (this.want) this.look(this.want, true); }); this.ro.observe(el);
-  }
-  set(sc) {
-    this.lab = sc.lab;
-    this.men.innerHTML = sc.O.map((_, i) => `<circle class="t-o" data-o="${i}" r="1.55"/>`).join('') + sc.T.map((_, i) => `<g data-t="${i}"><circle class="t-t" r="1.75"/><text class="cb-l" y=".7">${esc(sc.lab[i])}</text></g>`).join('') + '<circle class="t-ball" r=".85"/>';
-    this.oEl = [...this.men.querySelectorAll('[data-o]')]; this.tEl = [...this.men.querySelectorAll('[data-t]')]; this.bEl = this.men.lastElementChild;
-  }
-  draw(T, O, B, lift = 0) {
-    O.forEach((p, i) => { this.oEl[i].setAttribute('cx', f1(p[0])); this.oEl[i].setAttribute('cy', f1(p[1])); });
-    T.forEach((p, i) => this.tEl[i].setAttribute('transform', `translate(${f1(p[0])} ${f1(p[1])})`));
-    this.bEl.setAttribute('cx', f1(B[0])); this.bEl.setAttribute('cy', f1(B[1])); this.bEl.setAttribute('r', f1(.85 + lift * .5));
-  }
-  show(st) { this.tok++; this.st = st; this.draw(st.T, st.O, ballAt(st.B, st.hold)); this.arr.innerHTML = ''; }
-  /* the camera: the full width of the pitch, so nobody is cut off, sliding up and down it to hold the points that matter */
-  box(pts) {
-    const r = this.el.getBoundingClientRect(), ar = (r.width / r.height) || 1.5, xs = pts.map(p => p[0]), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-    if (this.close) { const [x, y, x1, y1] = this.close, w = Math.max(x1 - x, (y1 - y) * ar), h = w / ar; return [x < 40 ? -3 : 108 - w, (y + y1) / 2 - h / 2, w, h]; }
-    const h = 72, w = h * ar;
-    return [w >= 110 ? 52.5 - w / 2 : clamp(cx - w / 2, -3, 108 - w), -2, w, h];
-  }
-  look(pts, now) { this.want = pts; const v = this.box(pts); if (now || !this.vb) { this.vb = v; this.svg.setAttribute('viewBox', v.map(f1).join(' ')); } return v; }
-  /* play from the current state through a list of states */
-  async play(list, cap, pts) {
-    const tok = ++this.tok;
-    for (const b of list) {
-      const a = this.st; cap(b.cap); this.arr.innerHTML = (b.arrows || []).map(arrow).join('');
-      const v0 = this.vb, v1 = this.box(pts), A = ballAt(a.B, a.hold), Z = ballAt(b.B, b.hold), loft = b.ball && b.ball.kind === 'loft';
-      if (!reduce) await new Promise(done => {
-        const t0 = performance.now(), passMs = b.ball ? clamp(260 + gap(A, Z) * 24, 380, b.ms) : b.ms;
-        const f = now => {
-          if (this.tok !== tok) return done();
-          const u = clamp((now - t0) / b.ms, 0, 1), e = eIO(u), k = clamp((now - t0) / passMs, 0, 1), be = b.ball ? 1 - (1 - k) * (1 - k * .6) : e, m = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-          this.draw(a.T.map((p, i) => m(p, b.T[i], e)), a.O.map((p, i) => m(p, b.O[i], e)), m(A, Z, Math.min(1, be)), loft ? Math.sin(Math.PI * k) * 1.6 : 0);
-          this.vb = v0.map((q, i) => q + (v1[i] - q) * e); this.svg.setAttribute('viewBox', this.vb.map(f1).join(' '));
-          if (u < 1) requestAnimationFrame(f); else done();
-        };
-        requestAnimationFrame(f);
-      });
-      if (this.tok !== tok) return false;
-      this.want = pts; this.st = b; this.draw(b.T, b.O, Z);
-      await new Promise(r => setTimeout(r, reduce ? 1300 : b.cap ? Math.max(500, b.cap.length * 16) : 200));
-      if (this.tok !== tok) return false;
-    }
-    return true;
-  }
-  pt(e) { const m = this.svg.getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; }
-  stop() { this.tok++; this.ro.disconnect(); }
+/* ---------- a term's meaning, on tap ---------- */
+let pop = null;
+function hideTerm() { if (pop) { pop.by.setAttribute('aria-expanded', 'false'); pop.el.remove(); pop = null; } }
+function showTerm(b) {
+  const same = pop && pop.by === b; hideTerm(); if (same) return;
+  const t = C.terms[b.dataset.term], el = document.createElement('span'); el.className = 'termpop'; el.setAttribute('role', 'status');
+  el.innerHTML = `<b>${esc(t[0])}</b> ${esc(t[1])} <a href="${href('l-glossary')}">Glossary</a>`;
+  b.parentNode.after(el); b.setAttribute('aria-expanded', 'true'); pop = { by: b, el };
+  const box = b.closest('p,li').getBoundingClientRect(), r = b.getBoundingClientRect(); el.style.left = Math.max(0, Math.min(r.left - box.left, box.width - el.offsetWidth)) + 'px'; el.style.top = r.bottom - box.top + 6 + 'px';
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.term'); if (b) showTerm(b); else if (pop && !e.target.closest('.termpop')) hideTerm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { const b = pop.by; hideTerm(); b.focus(); } });
+
+/* ---------- parts of a lesson ---------- */
+const frame = (cls, inner, sc) => `<figure class="cb ${cls || ''}"><div class="cb-board"></div>${inner || ''}<p class="cb-key">${esc((sc && sc.key) || 'Your team attacks this way →')}</p></figure>`;
+
+function legend() {
+  const S = (vb, x) => `<svg viewBox="${vb}" aria-hidden="true">${x}</svg>`, ln = (c, d, h) => S('0 0 44 16', `<g class="cb-a a-${c}"><path class="cb-ln" d="${d}"/>${h}</g>`), tri = '<path class="cb-h" d="M42 8L34 3.5L34 12.5Z"/>';
+  const I = [[S('0 0 24 24', '<circle class="t-t" cx="12" cy="12" r="10"/><text class="lg-n" x="12" y="16">8</text>'), 'Your team', 'Filled. You always attack to the right.'], [S('0 0 24 24', '<circle class="t-o" cx="12" cy="12" r="9.500"/>'), 'The opponent', 'An empty ring.'], [S('0 0 24 24', '<circle class="t-ball" cx="12" cy="12" r="5"/>'), 'The ball', ''],
+    [ln('pass', 'M2 8H34', tri), 'Pass', 'Dashed.'], [ln('run', 'M2 8H34', tri), 'Run without the ball', 'Solid.'], [ln('carry', 'M2 8Q6 0 10 8Q14 16 18 8Q22 0 26 8Q30 16 34 8', tri), 'Dribble', 'Wavy: the ball goes too.'], [ln('press', 'M2 8H41', '<path class="cb-bar" d="M41 2V14"/>'), 'Opponent closing in', 'Ends in a flat bar.'], [S('0 0 44 24', '<rect class="t-zone" x="2" y="2" width="40" height="20"/>'), 'An area to notice', 'Shaded.']];
+  return `<ul class="lgnd">${I.map(([s, a, b]) => `<li>${s}<span><b>${a}</b>${b ? ` ${b}` : ''}</span></li>`).join('')}</ul><p class="lgnd-n">Players who are not part of the idea are left off or faded. The small numbers are only names.</p>`;
 }
 
-/* where an option is aimed, for the A B C marks on the pitch */
-function aim(o, st) {
-  if (!o.play) return null;
-  const s = parseStep(o.play[0]), n = next(st, o.play[0]);
-  if (s.ball) return s.ball.to != null && sideOf(s.ball.to) === 'O' ? null : n.B;
-  return null;
+/* a board the reader steps through, one movement at a time */
+function stepper(host, sc) {
+  const N = sc.steps.length, list = states(sc); let i = 0;
+  host.innerHTML = frame('cb-steps', `<div class="cb-side"><ol class="cb-say" >${sc.steps.map((s, k) => `<li data-i="${k}"><button type="button">${inline(s.say)}</button></li>`).join('')}</ol><div class="cb-ctl"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn solid" data-a="next">Next</button><span class="cb-n" aria-live="polite"></span></div></div>`);
+  const b = board(host.querySelector('.cb-board'), sc), li = [...host.querySelectorAll('.cb-say li')], bk = host.querySelector('[data-a=back]'), nx = host.querySelector('[data-a=next]'), n = host.querySelector('.cb-n');
+  const go = k => { const fwd = k === i + 1; i = k; if (fwd) b.to(list[k]); else b.show(list[k]); mark(); };
+  const mark = () => { li.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('past', k < i); if (k === i) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); }); bk.disabled = !i; nx.textContent = i === N - 1 ? 'Start again' : 'Next'; n.innerHTML = `${i + 1} of ${N}<span class="sr">. ${esc(sc.steps[i].say.replace(/\*/g, ''))}</span>`; };
+  bk.onclick = () => go(i - 1); nx.onclick = () => go(i === N - 1 ? 0 : i + 1); li.forEach((e, k) => { e.firstChild.onclick = () => go(k); });
+  mark();
 }
-const spanOf = (st, runs) => { const pts = [st.B]; runs.forEach(l => l.forEach(s => { pts.push(s.B); (s.arrows || []).forEach(a => pts.push([a[0], a[1]], [a[2], a[3]])); })); return pts; };
 
-let live = null; /* the board on screen, so leaving the page stops it */
-export const leave = () => { if (live) { live.stop(); live = null; } };
+/* a first guess: remembered, never marked */
+function guess(host, id, g, sc, k) {
+  const gk = id + ':' + k, zones = !Object.keys(sc.T).length;
+  host.innerHTML = frame('cb-guess', '', sc) + `<div class="ask"><h2 class="ask-q">${esc(g.q)}</h2><ul class="aopts">${g.opts.map(([v, t]) => `<li><button type="button" class="opt" data-v="${v}">${esc(t)}</button></li>`).join('')}</ul><p class="ask-n" aria-live="polite"></p></div>`;
+  const b = board(host.querySelector('.cb-board'), sc), n = host.querySelector('.ask-n'), bs = [...host.querySelectorAll('.opt')];
+  const set = v => { bs.forEach(e => { const on = e.dataset.v === v; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); }); n.textContent = v ? 'Noted. No marks for this one. Read on, and we will come back to it.' : 'Just a guess. Nobody is counting.'; };
+  const pick = v => { write(p => { p.guess[gk] = v; }); set(v); document.querySelectorAll(`[data-ans="${gk}"]`).forEach(e => e.fill()); };
+  bs.forEach(e => { e.onclick = () => pick(e.dataset.v); }); if (!zones) b.tapPlayers(g.opts.map(o => o[0]).filter(v => sc.T[v]), pick); set(read().guess[gk]);
+}
 
-const VERDICT = ['This one costs you', 'It works, but there is better', 'Best answer'], VC = ['bad', 'mid', 'good'];
-const L3 = 'ABC';
+const VERD = ['Not this one', 'A reasonable choice', 'The strongest choice'], VC = ['bad', 'mid', 'good'];
+const reason = (ok, why) => `<div class="why ${VC[ok]}"><p class="why-v">${VERD[ok]}</p><p>${inline(why)}</p></div>`;
+const seeBoard = el => { const t = el.getBoundingClientRect().top; if (t < 60) window.scrollBy({ top: t - 76, behavior: smooth }); };
 
-/* ---------- one situation: freeze, decide, see it play, read why ---------- */
-function mountScene(host, sc, { first, onAnswer, nextLabel, onNext, A, MG }) {
-  leave();
-  host.innerHTML = `<div class="cb"><div class="cb-board"></div><p class="cb-cap" aria-live="polite"></p><div class="cb-key" aria-hidden="true"><span class="k-t">You, attacking right</span><span class="k-o">Them</span></div></div>
-    <div class="cq"><h2 class="cq-q" tabindex="-1">${esc(sc.q)}</h2><div class="cq-in"></div><div class="cq-fb" aria-live="polite"></div></div>`;
-  const b = live = new Board(host.querySelector('.cb-board')), cap = t => { capEl.textContent = t || ''; }, capEl = host.querySelector('.cb-cap'), inp = host.querySelector('.cq-in'), fb = host.querySelector('.cq-fb');
-  const st0 = start(sc), fz = frozen(sc);
-  b.svg.setAttribute('aria-label', 'Tactics board. ' + sc.q);
-  b.set(sc);
-  const runsOf = () => sc.place ? sc.place.spots.map(s => run(null, s.play, placed(s.at))) : sc.opts.map(o => run(null, o.play, fz));
-  const placed = at => { const w = sc.place.who, st = { ...fz, T: fz.T.map((p, i) => i === w ? at : p) }; if (st.hold === String(w)) st.B = at; return st; };
-  b.close = sc.view === 'box' ? [64, -2, 108, 54] : sc.view === 'ownbox' ? [-3, 18, 41, 70] : null;
-  const span = spanOf(fz, runsOf().concat(sc.lead ? [run(sc, sc.lead)] : []));
-  if (sc.place) span.push(fz.T[sc.place.who], ...sc.place.spots.map(s => s.at));
-  let answered = false, tries = 0;
-  /* on a phone the board sits above the answers: bring it back into view before anything moves */
-  const seeBoard = () => { const t = b.el.getBoundingClientRect().top; if (t < 50) window.scrollBy({ top: t - 66, behavior: reduce ? 'auto' : 'smooth' }); };
-
-  const verdict = (ok, why, again, best) => {
-    if (!answered) { answered = true; onAnswer(ok); }
-    fb.innerHTML = `<div class="fb ${VC[ok]}"><p class="fb-v">${VERDICT[ok]}</p><p>${inline(why, A, MG)}</p></div><div class="fb-go"><button class="btn solid" data-a="next">${esc(nextLabel)}</button>${again ? '<button class="btn" data-a="replay">Play it again</button>' : ''}${best ? '<button class="btn" data-a="best">Show the best answer</button>' : ''}</div>`;
-    fb.querySelector('[data-a=next]').onclick = onNext;
-    const r = fb.querySelector('[data-a=replay]'); if (r) r.onclick = again;
-    const s = fb.querySelector('[data-a=best]'); if (s) s.onclick = best;
-    if (matchMedia('(max-width:900px)').matches) { const q = fb.getBoundingClientRect(); if (q.bottom > innerHeight - 70) window.scrollBy({ top: Math.min(q.bottom - innerHeight + 84, q.top - 80), behavior: reduce ? 'auto' : 'smooth' }); }
+/* one question: choose from a list, tap a player, or tap part of the pitch. The first answer is the one that counts; the others can
+   then be explored. onDone(ok) is called once. */
+function ask(host, q, { onDone, more, label }) {
+  const zone = !!q.right, tap = q.type === 'tap', bd = q.board;
+  host.innerHTML = `${bd ? frame(zone ? 'cb-zone' : '', '<p class="cb-cap" aria-live="polite"></p>', bd) : ''}<div class="ask">${label ? `<p class="ask-l">${label}</p>` : ''}<h3 class="ask-q" tabindex="-1">${esc(q.q)}</h3>${zone || tap ? `<p class="ask-n">${zone ? esc(q.say || 'Tap a part of the pitch.') : 'Tap a player on the board, or choose below.'}</p>` : ''}
+    ${zone ? '' : `<ul class="aopts${tap ? ' row' : ''}">${q.opts.map((o, i) => `<li><button type="button" class="opt" data-i="${i}">${tap ? 'Player ' + esc(bd.T[o.on][2]) : `<span class="ol">${L3[i]}</span><span>${esc(o[0])}</span>`}</button></li>`).join('')}</ul>`}<div class="ask-w" aria-live="polite"></div><div class="ask-m"></div></div>`;
+  const w = host.querySelector('.ask-w'), m = host.querySelector('.ask-m'), cap = host.querySelector('.cb-cap'), say = t => { if (cap) cap.innerHTML = t ? inline(t) : ''; }, b = bd && board(host.querySelector('.cb-board'), bd), st0 = bd && start(bd);
+  let first = true, busy = 0;
+  const settle = (ok, why) => { w.innerHTML = reason(ok, why) + (first && ok < 2 && !zone ? '<p class="ask-n">Tap any other answer to see how that would have gone.</p>' : ''); if (first) { first = false; onDone(ok); more(m, ok); } else if (zone && ok === 2) more(m, ok); if (phone()) { const r = w.getBoundingClientRect(); if (r.bottom > innerHeight - 150) window.scrollBy({ top: Math.min(r.bottom - innerHeight + 170, r.top - 80), behavior: smooth }); } };
+  if (zone) {
+    b.tapZones(async c => {
+      const r = q.right[c], me = ++busy, ok = r ? r[0] : 0; b.gh.querySelectorAll('.good,.mid,.bad').forEach(e => { e.classList.remove('good', 'mid', 'bad'); }); b.markCell(c, VC[ok]); b.show(st0); say('');
+      if (r && r[2]) { seeBoard(b.host); if (!(await b.play(run(null, r[2], st0).slice(1), say)) || me !== busy) return; }
+      const why = r ? r[1] : q.wrong[c] || q.wrong[''];
+      settle(ok, why); if (ok < 2) w.insertAdjacentHTML('beforeend', '<p class="ask-n">Try another part of the pitch.</p>');
+    }); return;
+  }
+  const bs = [...host.querySelectorAll('.opt')];
+  const pick = async i => {
+    const o = q.opts[i], ok = tap ? o.ok : o[1], me = ++busy;
+    bs.forEach((e, k) => { e.classList.toggle('on', k === i); e.setAttribute('aria-pressed', k === i); });
+    if (tap) { b.show(st0); say(''); w.innerHTML = ''; if (o.play) { b.gh.classList.add('off'); seeBoard(b.host); const fin = await b.play(run(null, o.play, st0).slice(1), say); if (me !== busy) return; b.gh.classList.remove('off'); if (!fin) return; } }
+    bs[i].classList.add(VC[ok]); settle(ok, tap ? o.why : o[2]);
   };
+  bs.forEach((e, i) => { e.onclick = () => pick(i); }); if (tap) b.tapPlayers(q.opts.map(o => o.on), v => pick(q.opts.findIndex(o => o.on === v)));
+}
+const nextBtn = (host, t, fn) => { host.innerHTML = `<button type="button" class="btn solid">${esc(t)}</button>`; host.firstChild.onclick = fn; };
 
-  /* ---- choose one of three ---- */
-  function choose() {
-    const aims = sc.opts.map(o => aim(o, fz));
-    inp.innerHTML = `<ul class="copts">${sc.opts.map((o, i) => `<li><button class="copt" data-i="${i}"><span class="cl">${L3[i]}</span><span>${esc(o.t)}</span></button></li>`).join('')}</ul>`;
-    const marks = () => { b.marks.innerHTML = aims.map((p, i) => p && !aims.slice(0, i).some(q => q && gap(p, q) < 4) ? `<g class="cm" data-i="${i}" transform="translate(${f1(p[0])} ${f1(p[1])})"><circle r="5.5" class="cm-hit"/><circle r="3.1" class="cm-r"/><g transform="translate(0 ${p[1] < 8 ? 4.6 : -4.6})"><text class="cm-t" y=".95">${L3[i]}</text></g></g>` : '').join(''); };
-    const pick = async i => {
-      const o = sc.opts[i]; seeBoard();
-      inp.querySelectorAll('.copt').forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-pressed', k === i); });
-      b.marks.innerHTML = ''; fb.innerHTML = '';
-      const go = async () => { b.show(fz); cap(''); return o.play ? b.play(run(null, o.play, fz).slice(1), cap, span) : true; };
-      if (!(await go())) return;
-      inp.querySelectorAll('.copt')[i].classList.add(VC[o.ok]);
-      const bi = sc.opts.findIndex(x => x.ok === 2);
-      verdict(o.ok, o.why, o.play ? go : null, o.ok === 2 ? null : () => pick(bi));
-    };
-    inp.onclick = e => { const x = e.target.closest('.copt'); if (x) pick(+x.dataset.i); };
-    b.marks.onclick = e => { const x = e.target.closest('.cm'); if (x) pick(+x.dataset.i); };
-    marks();
-  }
+/* a series of questions in one place */
+function series(host, qs, { label, onEach, end }) {
+  let k = 0; const got = [];
+  const show = focus => { const q = qs[k]; ask(host, q, { label: label(k), onDone: ok => { got[k] = ok; onEach(q, ok); }, more: (m) => nextBtn(m, k < qs.length - 1 ? 'Next question' : 'Finish', () => { k++; live = live.filter(b => { if (host.contains(b.host)) { b.stop(); return false; } return true; }); if (k < qs.length) { show(true); } else end(got); }) }); if (focus) { host.querySelector('.ask-q').focus({ preventScroll: true }); const t = host.getBoundingClientRect().top; if (t < 60 || t > innerHeight * .5) window.scrollBy({ top: t - 84, behavior: smooth }); } };
+  show(false);
+}
 
-  /* ---- drag a player into place ---- */
-  function place() {
-    const pl = sc.place, name = sc.lab[pl.who]; let at = fz.T[pl.who].slice(), moved = false;
-    inp.innerHTML = `<p class="chint">Drag the glowing player, or tap the pitch. On a keyboard, use the arrow keys.</p><button class="btn solid" data-a="set" disabled>Put them there</button>`;
-    const btn = inp.querySelector('button');
-    const ring = () => { b.top.innerHTML = `<g class="cp" tabindex="0" role="button" aria-label="Move the ${esc(name)}. Arrow keys to move, Enter to place." transform="translate(${f1(at[0])} ${f1(at[1])})"><circle r="6.5" class="cm-hit"/><circle r="2.9" class="cp-r"/></g>`; };
-    const mv = p => { at = [clamp(p[0], 1, 104), clamp(p[1], 1, 67)]; b.draw(placed(at).T, fz.O, ballAt(placed(at).B, fz.hold)); b.top.firstElementChild.setAttribute('transform', `translate(${f1(at[0])} ${f1(at[1])})`); if (!moved) { moved = true; btn.disabled = false; } };
-    let drag = false, on = true;
-    ring();
-    b.svg.onpointerdown = e => { if (!on) return; const p = b.pt(e); if (!e.target.closest('.cp') && gap(p, at) > 5) return; drag = true; b.svg.setPointerCapture(e.pointerId); e.preventDefault(); };
-    b.svg.onpointermove = e => { if (drag) mv(b.pt(e)); };
-    b.svg.onpointerup = b.svg.onpointercancel = () => { if (drag) { drag = false; b.skip = true; setTimeout(() => { b.skip = false; }, 60); } };
-    b.svg.onclick = e => { if (on && !b.skip) mv(b.pt(e)); };
-    b.top.onkeydown = e => { const d = { ArrowUp: [0, -1.5], ArrowDown: [0, 1.5], ArrowLeft: [-1.5, 0], ArrowRight: [1.5, 0] }[e.key]; if (!on) return; if (d) { e.preventDefault(); mv([at[0] + d[0], at[1] + d[1]]); } else if (e.key === 'Enter' && moved) { e.preventDefault(); done(); } };
-    const best = pl.spots.find(s => s.ok === 2);
-    const reveal = async s => { const f = placed(s.at); b.show(f); cap(''); return b.play(run(null, s.play, f).slice(1), cap, span); };
-    async function done() {
-      on = false; const s = spotFor(pl, at); tries++;
-      if (!s && tries < 2) {
-        fb.innerHTML = `<div class="fb mid"><p class="fb-v">Not quite</p><p>${inline(pl.miss.why, A, MG)}</p></div>`; on = true; return;
-      }
-      b.top.innerHTML = ''; inp.hidden = true;
-      if (!s) { b.marks.innerHTML = `<circle class="t-zone" cx="${best.at[0]}" cy="${best.at[1]}" r="${best.r}"/>`; if (!(await reveal(best))) return; verdict(0, `Here is the place that works. ${best.why}`, () => reveal(best)); return; }
-      fb.innerHTML = ''; if (!(await reveal(s))) return;
-      verdict(s.ok, s.why, () => reveal(s), s.ok === 2 ? null : async () => { b.marks.innerHTML = `<circle class="t-zone" cx="${best.at[0]}" cy="${best.at[1]}" r="${best.r}"/>`; fb.innerHTML = ''; if (await reveal(best)) verdict(2, best.why, () => reveal(best)); });
-    }
-    btn.onclick = done;
-  }
+function dragTask(host, t) {
+  host.innerHTML = frame('', '<p class="cb-cap" aria-live="polite"></p>') + `<div class="ask"><h3 class="ask-q">${esc(t.q)}</h3><p class="ask-n">Drag the ringed player, or tap the grass. On a keyboard, use the arrow keys.</p><div class="ask-m"><button type="button" class="btn solid" disabled>Stand here</button></div><div class="ask-w" aria-live="polite"></div></div>`;
+  const b = board(host.querySelector('.cb-board'), t.board), go = host.querySelector('.ask-m button'), w = host.querySelector('.ask-w'), cap = host.querySelector('.cb-cap'), say = s => { cap.innerHTML = s ? inline(s) : ''; }, st0 = start(t.board);
+  const d = b.drag(t.who, () => { go.disabled = false; }), placed = at => ({ ...st0, P: { ...st0.P, [t.who]: { ...st0.P[t.who], p: at } } });
+  const again = () => { b.show(placed(d.at)); say(''); w.innerHTML = ''; go.parentNode.hidden = false; go.disabled = true; d.resume(); };
+  const reveal = async (s, at) => { const f = placed(at || s.at); b.show(f); w.innerHTML = ''; say(''); if (s.play) { seeBoard(b.host); if (!(await b.play(run(null, s.play, f).slice(1), say))) return; } w.innerHTML = reason(s.ok, s.why) + `<div class="ask-m"><button type="button" class="btn" data-a="again">Try another place</button>${s.ok < 2 ? '<button type="button" class="btn" data-a="best">Show me the strongest one</button>' : ''}</div>`; w.querySelector('[data-a=again]').onclick = again; const x = w.querySelector('[data-a=best]'); if (x) x.onclick = () => { const z = t.spots.find(s => s.ok === 2); reveal(z); }; };
+  const place = () => { const s = spotFor(t.spots, d.at); if (!s) { w.innerHTML = `<div class="why mid"><p class="why-v">Not quite</p><p>${inline(t.miss)}</p></div>`; return; } d.stop(); go.parentNode.hidden = true; reveal(s, d.at); };
+  go.onclick = place; b.gh.addEventListener('keydown', e => { if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); place(); } });
+}
 
-  const ask = () => { b.show(fz); cap(''); if (sc.place) { b.svg.classList.add('cb-drag'); place(); } else choose(); };
-  b.show(st0); b.look(span, true);
-  if (!first) host.querySelector('.cq-q').focus({ preventScroll: true });
-  if (sc.lead) { inp.innerHTML = '<p class="chint">Watch…</p>'; b.play(run(sc, sc.lead).slice(1), cap, span).then(ok => { if (ok) { ask(); inp.insertAdjacentHTML('beforeend', '<button class="clink" data-a="lead">Watch the lead-up again</button>'); inp.querySelector('[data-a=lead]').onclick = async () => { b.marks.innerHTML = b.top.innerHTML = ''; b.show(st0); if (await b.play(run(sc, sc.lead).slice(1), cap, span)) ask(); }; } }); }
-  else ask();
+/* change one thing and watch what follows; nothing here is right or wrong */
+function explore(host, x) {
+  host.innerHTML = frame('', '<p class="cb-cap" aria-live="polite"></p>') + `<div class="ask"><h3 class="ask-q">${esc(x.q)}</h3><ul class="aopts row">${x.opts.map((o, i) => `<li><button type="button" class="opt" data-i="${i}">${esc(o.t)}</button></li>`).join('')}</ul><p class="ask-n" aria-live="polite">Try all four.</p></div>`;
+  const b = board(host.querySelector('.cb-board'), x.board), cap = host.querySelector('.cb-cap'), n = host.querySelector('.ask-n'), bs = [...host.querySelectorAll('.opt')], st0 = start(x.board), seen = new Set();
+  bs.forEach((e, i) => { e.onclick = async () => { bs.forEach((z, k) => { z.classList.toggle('on', k === i); z.setAttribute('aria-pressed', k === i); }); b.show(st0); seeBoard(b.host); seen.add(i); if (await b.play(run(null, x.opts[i].play, st0).slice(1), t => { cap.innerHTML = inline(t); })) { e.classList.add('seen'); n.textContent = seen.size === bs.length ? x.done : `${bs.length - seen.size} left to try.`; } }; });
 }
 
 /* ---------- pages ---------- */
-const order = C => C.parts.flatMap(p => [...p.lessons, p.test]);
-const isDone = (p, id) => !!(p[id] && p[id].done);
+const mods = () => C.outline.flatMap(l => (l.modules || []).filter(m => m.lessons).map(m => ({ ...m, lev: l })));
+const order = () => mods().flatMap(m => [...m.lessons, m.check]);
 const tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.8l4 4.2L16.2 5"/></svg>';
+const crumbs = t => `<div class="crumbs"><a href="${href('course')}">← The course</a><span class="cl-part">${esc(t)}</span></div>`;
 
-/* a small still of a lesson's first question */
-export function still(sc) {
-  const f = frozen(sc), x = clamp(f.B[0] - 36, -2, 35);
-  return `<svg viewBox="${f1(x)} 5 74 58" aria-hidden="true"><rect class="t-grass" x="-10" y="-10" width="130" height="90"/>${STRIPES}${LINES}${f.O.map(p => `<circle class="t-o" cx="${f1(p[0])}" cy="${f1(p[1])}" r="1.9"/>`).join('')}${f.T.map(p => `<circle class="t-t" cx="${f1(p[0])}" cy="${f1(p[1])}" r="2.2"/>`).join('')}<circle class="t-ball" cx="${f1(ballAt(f.B, f.hold)[0])}" cy="${f1(ballAt(f.B, f.hold)[1])}" r=".95"/></svg>`;
-}
-
-export function renderCourse(C) {
-  leave();
-  const p = read(), all = order(C), n = all.filter(id => C.L[id].scenes && isDone(p, id)).length, nextId = all.find(id => !isDone(p, id)), nx = nextId && C.L[nextId];
-  $('courseBody').innerHTML = `<div class="page-head co-head"><div><h1>The course</h1><p>Thirty short lessons in how football works, in the order a coach would teach them. You get a situation, you make the call, and you see what happens.</p>
-      <div class="co-go">${nx ? `<a class="btn solid" href="${href('l-' + nextId)}">${n || Object.keys(p).length ? 'Continue' : 'Start'}: ${esc(nx.name)}</a>` : `<a class="btn solid" href="${href('l-plan-sheet')}">Plan a match</a>`}<span class="co-n">${n ? `${n} of 30 lessons done` : '30 lessons and 6 tests'}</span></div></div></div>
-    ${C.parts.map(P => { const d = P.lessons.filter(id => isDone(p, id)).length, t = p[P.test];
-      return `<section class="co-part" aria-labelledby="part${P.n}"><header><p class="co-num">Part ${P.n}</p><h2 id="part${P.n}">${esc(P.name)}</h2><p>${esc(P.dek)}</p><p class="co-c">${d} of ${P.lessons.length} done</p></header>
-      <ol>${P.lessons.map(id => { const l = C.L[id]; return `<li><a href="${href('l-' + id)}" class="${isDone(p, id) ? 'done' : ''}"><span class="co-th">${still(l.scenes[0])}</span><span class="co-t"><b>${esc(l.name)}</b><span>${esc(l.dek)}</span></span><span class="co-k">${isDone(p, id) ? tick + '<span class="sr">Done</span>' : ''}</span></a></li>`; }).join('')}
-      <li class="co-test"><a href="${href('l-' + P.test)}" class="${t && t.done ? 'done' : ''}"><span class="co-t"><b>Test yourself</b><span>${t && t.best != null ? `Best so far: ${t.best} out of ${C.L[P.test].qs.length}` : esc(C.L[P.test].dek)}</span></span><span class="co-k">${t && t.done ? tick + '<span class="sr">Passed</span>' : ''}</span></a></li>${P.n === 6 ? `<li class="co-test"><a href="${href('l-plan-sheet')}"><span class="co-t"><b>Your match plan</b><span>A one-page sheet to fill in for a real opponent.</span></span><span class="co-k"></span></a></li>` : ''}</ol></section>`; }).join('')}
-    <p class="co-note">This is a game for learning, not a coaching qualification. It covers tactics only; real courses also teach training, safety and working with people. Every lesson lists the sources it was checked against. The players and moves on the board are examples drawn for the lesson, not real matches.${Object.keys(p).length ? ' Your progress is saved on this device. <button class="clink" id="coReset">Start over</button>' : ''}</p>`;
+export function renderCourse(course) {
+  C = course; leave();
+  const p = read(), all = order(), n = all.filter(id => p.done[id]).length, nx = all.find(id => !p.done[id]), d = due();
+  const cta = nx ? `<a class="btn solid" href="${href('l-' + nx)}">${n ? 'Continue' : 'Start'}: ${esc(C.L[nx].title)}</a>` : '<span class="co-n">You have finished everything written so far.</span>';
+  $('courseBody').innerHTML = `<div class="page-head co-head"><div><h1>The course</h1><p>Learn to read a football match from the beginning. Each lesson is a short read with a board you can step through, then one decision to make and a quick check.</p><div class="co-go">${cta}<a href="${href('l-glossary')}">Glossary</a></div></div></div>
+    ${d.length ? `<p class="co-due"><b>${d.length === 1 ? 'One idea is' : d.length + ' ideas are'} worth another look.</b> You missed ${d.length === 1 ? 'it' : 'them'} a few days ago. <a href="${href('l-refresher')}">Take the refresher</a></p>` : ''}
+    ${C.outline.filter(lev => lev.modules).map(lev => `<section class="co-part" aria-labelledby="lev${lev.n}"><header><p class="co-num">Level ${lev.n}</p><h2 id="lev${lev.n}">${esc(lev.name)}</h2><p>${esc(lev.dek)}</p></header><div class="co-mods">${lev.modules.map(m => m.lessons ? `<div class="co-mod"><h3>${esc(m.name)}</h3><ol>${m.lessons.map(id => { const l = C.L[id]; return `<li><a href="${href('l-' + id)}"><span class="co-th">${still(l.boards.thumb || Object.values(l.boards)[0])}</span><span class="co-t"><b>${esc(l.title)}</b><span>${esc(l.dek)}</span></span><span class="co-k">${p.done[id] ? tick + '<span class="sr">Done</span>' : `<span class="co-min">${l.minutes} min</span>`}</span></a></li>`; }).join('')}<li class="co-test"><a href="${href('l-' + m.check)}"><span class="co-t"><b>${esc(C.L[m.check].title)}</b><span>${esc(C.L[m.check].dek)}</span></span><span class="co-k">${p.done[m.check] ? tick + '<span class="sr">Done</span>' : ''}</span></a></li></ol></div>` : `<div class="co-mod soon"><h3>${esc(m.name)}</h3><p>Not written yet: ${m.soon.map(esc).join(', ')}.</p></div>`).join('')}</div></section>`).join('')}
+    <section class="co-part co-later"><header><h2>Still to come</h2></header><ol>${C.outline.filter(lev => !lev.modules).map(lev => `<li><b>Level ${lev.n}: ${esc(lev.name)}</b><span>${esc(lev.dek)}</span></li>`).join('')}</ol></section>
+    <p class="co-note">This course teaches tactics to fans. It is not a coaching qualification. Moves on the boards are examples drawn for the lesson, not real matches. Every lesson lists its sources.${n || Object.keys(p.guess).length ? ' Your progress is saved in this browser. <button class="clink" id="coReset">Start over</button>' : ''}</p>`;
   const r = $('coReset'); if (r) r.onclick = () => { if (r.dataset.sure) { try { localStorage.removeItem(KEY); } catch (_) { /* nothing saved */ } renderCourse(C); } else { r.dataset.sure = 1; r.textContent = 'Clear all progress? Tap again to confirm'; } };
 }
 
-const LABEL = { Principle: 'widely taught', Choice: 'some good coaches do this, others do not', Debated: 'good coaches disagree' };
-function crumbs(C, l) { return `<div class="crumbs"><a href="${href('course')}">← The course</a><span class="cl-part">Part ${l.part}: ${esc(C.parts[l.part - 1].name)}</span></div>`; }
-const step = (C, id, d) => { const o = order(C); return o[o.indexOf(id) + d]; };
+export function renderLesson(course, id, D, A, MG) {
+  C = course; X = { A, MG }; leave();
+  const l = C.L[id]; if (l.kind === 'glossary') return renderGlossary(); if (l.kind === 'check') return renderCheck(id, l); if (l.kind === 'refresher') return renderRefresher();
+  const lev = mods().find(m => m.id === l.mod), all = order(), nx = all[all.indexOf(id) + 1], heads = l.body.filter(b => b.k === 'h' && !b.lab);
+  const part = (b, i) => b.k === 'h' ? `<h2 id="s-${slug(b.t)}"${b.lab ? ' class="lab"' : ''}>${b.lab ? `<span>${esc(b.lab)}</span>` : ''}${esc(b.t)}</h2>` : b.k === 'p' ? `<p>${inline(b.t)}</p>` : b.k === 'legend' ? legend()
+    : b.k === 'trade' ? `<div class="trade"><section><h3>What it gives you</h3><ul>${b.plus.map(t => `<li>${inline(t)}</li>`).join('')}</ul></section><section><h3>What it costs</h3><ul>${b.minus.map(t => `<li>${inline(t)}</li>`).join('')}</ul></section></div>`
+      : b.k === 'answer' ? `<p class="recall" data-ans="${id}:${b.id}" data-b="${b.id}"></p>` : `<div class="blk b-${b.k}" data-k="${b.k}" data-b="${b.id || ''}"></div>`;
+  $('lesson').innerHTML = `${crumbs(`Level ${lev.lev.n}: ${lev.lev.name}`)}<header class="cl-head"><p class="cl-n">${esc(lev.name)}, lesson ${lev.lessons.indexOf(id) + 1} of ${lev.lessons.length}</p><h1>${esc(l.title)}</h1><p>${esc(l.dek)}</p></header>
+    <div class="cl-grid"><article class="cl-body">${l.body.map(part).join('')}<div class="cl-next" id="clNext"></div></article>
+    <aside class="cl-aside"><section><h2>After this lesson</h2><p>You can ${esc(l.outcome)}. About ${l.minutes} minutes.</p></section>
+      ${l.managers.length || l.articles.length ? `<section><h2>On the rest of the site</h2><ul>${l.managers.map(m => `<li><a href="${href('m-' + m)}">${esc(MG[m].name)}</a></li>`).join('')}${l.articles.map(a => `<li><a href="${href('c-' + a)}">Article: ${esc(A.C[a].name)}</a></li>`).join('')}<li><a href="${href('builder')}">Tactic builder</a></li></ul></section>` : ''}
+      <section class="cl-src"><h2>Sources</h2><ul>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ul></section></aside></div>`;
+  $('lesson').querySelectorAll('[data-ans]').forEach(e => { e.fill = () => { e.innerHTML = inline(l.answer[e.dataset.b][read().guess[e.dataset.ans] || '']); }; e.fill(); });
+  const end = got => { const box = $('clNext'), t = C.L[nx], miss = got ? got.filter(v => v < 2).length : 0; box.innerHTML = `${got ? `<p>${miss ? `Lesson done. ${miss === 1 ? 'One question' : miss + ' questions'} caught you out, so this idea will come back in a few days.` : 'Lesson done, and every answer was the strongest one.'}</p>` : ''}<a class="btn${read().done[id] ? ' solid' : ''}" href="${href('l-' + nx)}">Next: ${esc(t.title)}</a><a href="${href('course')}">All lessons</a>`; };
+  $('lesson').querySelectorAll('.blk').forEach(e => {
+    const k = e.dataset.k, b = e.dataset.b;
+    if (k === 'board') stepper(e, l.boards[b]); else if (k === 'guess') guess(e, id, l.guess[b], l.boards[l.guess[b].board], b); else if (k === 'explore') explore(e, l.explore[b]);
+    else if (k === 'task') { const t = l.task[b]; if (t.type === 'drag') dragTask(e, t); else if (t.type === 'tap') ask(e, t, { onDone: () => {}, more: () => {} }); else series(e, t.rounds, { label: i => `Call ${i + 1} of ${t.rounds.length}`, onEach: () => {}, end: () => { e.innerHTML = '<div class="ask"><p class="why-v">You can read the map.</p><p>From now on, the lessons will use these names without stopping to explain them.</p><div class="ask-m"><button type="button" class="btn">Do it again</button></div></div>'; e.querySelector('button').onclick = () => renderBlockAgain(e, t); } }); }
+    else if (k === 'check') series(e, l.check, { label: i => `Question ${i + 1} of ${l.check.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) missed(id); }, end: got => { write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length; e.innerHTML = `<div class="ask"><p class="why-v">${s} of ${got.length}${s === got.length ? '. You have got this.' : ''}</p>${s < got.length ? '<p>Worth reading the part you missed once more while it is fresh.</p>' : ''}</div>`; end(got); } });
+  });
+  end(null);
+}
+const renderBlockAgain = (e, t) => series(e, t.rounds, { label: i => `Call ${i + 1} of ${t.rounds.length}`, onEach: () => {}, end: () => { e.innerHTML = '<div class="ask"><p class="why-v">You can read the map.</p></div>'; } });
 
-export function renderLesson(C, id, D, A, MG) {
-  leave();
-  if (id === 'plan-sheet') return renderPlan(C, D);
-  const l = C.L[id]; if (l.test) return renderTest(C, id, A, MG);
-  const nx = step(C, id, 1), was = isDone(read(), id);
-  $('lesson').innerHTML = `${crumbs(C, l)}<header class="cl-head"><p class="cl-n">Lesson ${l.n}</p><h1>${esc(l.name)}</h1><p>${esc(l.dek)}</p></header>
-    <ol class="cl-steps" aria-label="Steps in this lesson"><li><button data-s="0">Situation</button></li><li><button data-s="1">What changes</button></li><li><button data-s="2">The idea</button></li></ol>
-    <div class="cl-stage" id="clStage"></div>
-    <article class="cl-idea" id="clIdea"${was ? '' : ' hidden'}>
-      <div class="cl-main"><h2>The idea</h2>${l.idea.map(t => `<p>${inline(t, A, MG)}</p>`).join('')}
-        <p class="cl-lab"><b>${l.label}</b> ${LABEL[l.label]}</p>
-        <h3>What it costs</h3><p>${inline(l.cost, A, MG)}</p>
-        <h3>In real football</h3>${l.real.map(t => `<p>${inline(t, A, MG)}</p>`).join('')}</div>
-      <aside><section><h3>Try it</h3><p>${inline(l.task, A, MG)}</p><p><a class="btn" href="${href('builder')}">Open the builder</a></p></section>
-        ${l.read ? `<section><h3>Go deeper</h3><p><a href="${href('c-' + l.read)}">Read the full article</a></p></section>` : ''}
-        <section class="cl-src"><h3>Sources</h3><ul>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ul></section></aside>
-      <nav class="cl-next"><a class="btn solid" href="${href('l-' + nx)}">Next: ${esc(C.L[nx].name)}</a><a href="${href('course')}">All lessons</a></nav>
-    </article>`;
-  const tabs = [...$('lesson').querySelectorAll('.cl-steps button')], got = [null, null];
-  const mark = k => tabs.forEach((t, i) => { if (i === k) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
-  const idea = () => { mark(2); $('clIdea').hidden = false; $('clIdea').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); if (got[0] != null && got[1] != null) save(id, { done: 1, s: got }); };
-  const scene = (k, first) => {
-    mark(k);
-    mountScene($('clStage'), l.scenes[k], { first, A, MG, onAnswer: ok => { got[k] = ok; tabs[k].classList.add('did'); }, nextLabel: k ? 'Read the idea' : 'Now change one thing', onNext: () => k ? idea() : scene(1) });
-    if (!first) { const y = $('clStage').getBoundingClientRect().top; if (y < 60) window.scrollBy({ top: y - 76, behavior: reduce ? 'auto' : 'smooth' }); }
-  };
-  tabs.forEach((t, i) => { t.onclick = () => i < 2 ? scene(i) : idea(); });
-  scene(0, true);
+function renderCheck(id, l) {
+  const m = mods().find(x => x.id === l.mod), bad = new Set();
+  $('lesson').innerHTML = `${crumbs(m.name)}<header class="cl-head"><h1>${esc(l.title)}</h1><p>${esc(l.dek)}</p></header><div class="cl-body cl-solo"><div class="blk" id="clQ"></div></div>`;
+  series($('clQ'), l.qs, { label: i => `${i + 1} of ${l.qs.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) { bad.add(q.idea); missed(q.idea); } }, end: got => {
+    write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length;
+    $('clQ').innerHTML = `<div class="ask"><h2 class="cl-endh" tabindex="-1">${s} of ${got.length}</h2><p>${bad.size ? 'These are worth another read. They will also come back in a few days.' : 'You can look at a frozen moment and say where it is, who is free and why. That is the first step to reading a match.'}</p>${bad.size ? `<ul>${[...bad].map(i => `<li><a href="${href('l-' + i)}">${esc(C.L[i].title)}</a></li>`).join('')}</ul>` : ''}<div class="ask-m"><a class="btn solid" href="${href('course')}">Back to the course</a><button type="button" class="btn">Take it again</button></div></div>`;
+    $('clQ').querySelector('button').onclick = () => renderCheck(id, l); $('clQ').querySelector('h2').focus({ preventScroll: true }); $('clQ').scrollIntoView({ block: 'center', behavior: smooth });
+  } });
 }
 
-function renderTest(C, id, A, MG) {
-  const l = C.L[id], N = l.qs.length, got = []; let k = 0;
-  $('lesson').innerHTML = `${crumbs(C, l)}<header class="cl-head"><p class="cl-n">Part ${l.part}</p><h1>Test yourself</h1><p>${esc(l.dek)}</p></header><ol class="cl-dots" aria-hidden="true">${l.qs.map(() => '<li></li>').join('')}</ol><div class="cl-stage" id="clStage"></div>`;
-  const dots = [...$('lesson').querySelectorAll('.cl-dots li')];
-  const ask = first => { dots.forEach((d, i) => d.classList.toggle('on', i === k)); mountScene($('clStage'), l.qs[k], { first, A, MG, onAnswer: ok => { got[k] = ok; dots[k].classList.add(VC[ok]); }, nextLabel: k < N - 1 ? 'Next situation' : 'See how you did', onNext: () => { k++; if (k < N) ask(); else end(); } });
-    if (l.qs[k].from) $('clStage').querySelector('.cq').insertAdjacentHTML('afterbegin', `<p class="cq-from">From part ${l.qs[k].from}</p>`); };
-  const end = () => {
-    leave(); const s = got.reduce((a, g) => a + PTS[g], 0), pass = s / N >= PASS, prev = read()[id] || {};
-    save(id, { best: Math.max(prev.best || 0, s), done: pass || prev.done ? 1 : 0 });
-    const P = C.parts[l.part - 1], nx = step(C, id, 1);
-    $('clStage').innerHTML = `<div class="cl-end"><p class="cl-score"><b>${s}</b> out of ${N}</p><h2 tabindex="-1">${pass ? s === N ? 'Every one of them.' : 'You can read this part of the game.' : 'Not there yet.'}</h2><p>${pass ? 'A best answer counts one, a workable one counts half.' : 'A best answer counts one, a workable one counts half. You need about seven in ten. Go back over a lesson or two and try again.'}</p>
-      <div class="fb-go">${pass ? (nx ? `<a class="btn solid" href="${href('l-' + nx)}">Part ${l.part + 1}: ${esc(C.L[nx].name)}</a>` : `<a class="btn solid" href="${href('l-plan-sheet')}">Write your match plan</a>`) : `<a class="btn solid" href="${href('l-' + P.lessons[0])}">Back to the lessons</a>`}<button class="btn" id="clAgain">Take it again</button><a class="btn" href="${href('course')}">All lessons</a></div></div>`;
-    $('clAgain').onclick = () => renderTest(C, id, A, MG); $('clStage').querySelector('h2').focus({ preventScroll: true });
-  };
-  ask(true);
+/* missed ideas, a few days later: a question on the same idea, one not seen yet if there is one */
+function renderRefresher() {
+  const ids = due(), p = read(), pool = Object.values(C.L).flatMap(l => l.check || l.qs || []);
+  $('lesson').innerHTML = `${crumbs('')}<header class="cl-head"><h1>Refresher</h1><p>${ids.length ? 'Ideas you missed a few days ago, in different pictures.' : 'Nothing is due. When you miss a question, its idea comes back here a few days later.'}</p></header><div class="cl-body cl-solo"><div class="blk" id="clQ">${ids.length ? '' : `<p><a class="btn solid" href="${href('course')}">Back to the course</a></p>`}</div></div>`;
+  if (!ids.length) return;
+  const qs = ids.map(i => { const a = pool.filter(q => q.idea === i), last = (p.miss[i] || {}).last; return a.find(q => !p.seen[q.id]) || a.find(q => q.id !== last) || a[0]; });
+  series($('clQ'), qs, { label: i => `${i + 1} of ${qs.length}`, onEach: (q, ok) => write(s => { const m = s.miss[q.idea]; s.seen[q.id] = 1; if (ok < 2) s.miss[q.idea] = { due: Date.now() + WAIT[0] * DAY, stage: 0, last: q.id }; else if (m.stage >= WAIT.length - 1) delete s.miss[q.idea]; else s.miss[q.idea] = { due: Date.now() + WAIT[m.stage + 1] * DAY, stage: m.stage + 1, last: q.id }; }), end: got => { const s = got.filter(v => v === 2).length; $('clQ').innerHTML = `<div class="ask"><h2 class="cl-endh" tabindex="-1">${s} of ${got.length}</h2><p>${s === got.length ? 'Good. You will see these once more in about ten days, unless this was that time.' : 'The ones you missed will come back in a few days.'}</p><div class="ask-m"><a class="btn solid" href="${href('course')}">Back to the course</a></div></div>`; } });
 }
 
-/* ---------- the match plan sheet ---------- */
-const PLAN = 'pt-match-plan';
-const FIELDS = [
-  ['The report', [['s1', 'Strength 1, and where you saw it'], ['s2', 'Strength 2'], ['s3', 'Strength 3'], ['w1', 'Weakness 1, and where you saw it'], ['w2', 'Weakness 2'], ['w3', 'Weakness 3']]],
-  ['The plan', [['c1', 'Change 1: they do this, so we…'], ['c2', 'Change 2'], ['c3', 'Change 3'], ['behind', 'If we are behind after an hour, we…'], ['ahead', 'If we are ahead after an hour, we…']]],
-  ['After the match', [['half', 'What I changed at half-time, and the cause it fixed'], ['keep', 'One thing to keep'], ['change', 'One thing to change'], ['unsure', 'One thing I still do not know']]]
-];
-function renderPlan(C, D) {
-  let v = {}; try { v = JSON.parse(localStorage.getItem(PLAN)) || {}; } catch (_) { /* nothing saved */ }
-  const l = { part: 6 };
-  $('lesson').innerHTML = `${crumbs(C, l)}<header class="cl-head"><h1>Your match plan</h1><p>Choose an opponent, study their page, and fill in one page. Then play it in the builder and come back for the last part.</p></header>
-    <form class="mp" id="mp"><label class="mp-who"><span>Opponent</span><select name="who"><option value="">Choose a manager</option>${D.M.map(m => `<option value="${m.id}"${v.who === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label><p class="mp-l" id="mpL"></p>
-    ${FIELDS.map(([h, f]) => `<fieldset><legend>${h}</legend>${f.map(([k, t]) => `<label><span>${esc(t)}</span><textarea name="${k}" rows="2">${esc(v[k] || '')}</textarea></label>`).join('')}</fieldset>`).join('')}
-    <p class="mp-s">Saved on this device as you type. <button type="button" class="clink" id="mpP">Print it</button></p></form>`;
-  const f = $('mp'), links = () => { const m = D.M.find(x => x.id === f.who.value); $('mpL').innerHTML = m ? `<a href="${href('m-' + m.id)}">Study ${esc(m.name)}</a> <a href="${href('builder')}">Open the builder</a>` : ''; };
-  f.onsubmit = e => e.preventDefault();
-  f.oninput = () => { try { localStorage.setItem(PLAN, JSON.stringify(Object.fromEntries(new FormData(f)))); } catch (_) { /* private mode */ } links(); };
-  $('mpP').onclick = () => window.print(); links();
+function renderGlossary() {
+  const T = Object.entries(C.terms).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+  $('lesson').innerHTML = `${crumbs('')}<header class="cl-head"><h1>Glossary</h1><p>${esc(C.L.glossary.dek)}</p></header><div class="gl"><label class="gl-f"><span>Search the terms</span><input type="search" id="glQ" autocomplete="off"></label><p class="gl-n" id="glN" aria-live="polite"></p><dl>${T.map(([id, [n, d, les, x = {}]]) => `<div data-s="${esc([n, d, x.also || ''].join(' ').toLowerCase())}" id="t-${id}"><dt>${esc(n)}</dt><dd><p>${esc(d)}</p>${x.also ? `<p class="gl-a">Also called: ${esc(x.also)}</p>` : ''}${x.note ? `<p class="gl-a">${esc(x.note)}</p>` : ''}<p><a href="${href('l-' + les)}">Lesson: ${esc(C.L[les].title)}</a></p></dd></div>`).join('')}</dl></div>`;
+  const q = $('glQ'), rows = [...$('lesson').querySelectorAll('.gl dl>div')];
+  q.oninput = () => { const v = q.value.trim().toLowerCase(); let n = 0; rows.forEach(r => { const on = !v || r.dataset.s.includes(v); r.hidden = !on; n += on; }); $('glN').textContent = v ? (n ? `${n} ${n === 1 ? 'term' : 'terms'}` : 'No term matches. Try a shorter word.') : ''; };
 }

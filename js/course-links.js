@@ -1,0 +1,2 @@
+/* Written by tools/build_course.mjs: which lessons use a manager (m-…) or an article (c-…). */
+export const LINKS = {"m-guardiola":[["pitch-as-a-map","The pitch as a map"],["centre-and-half-spaces","The centre and the half-spaces"]],"m-kompany":[["pitch-as-a-map","The pitch as a map"]],"c-half-spaces":[["pitch-as-a-map","The pitch as a map"],["centre-and-half-spaces","The centre and the half-spaces"]],"c-positional-play":[["pitch-as-a-map","The pitch as a map"]]};

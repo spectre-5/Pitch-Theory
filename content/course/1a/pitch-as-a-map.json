@@ -1,0 +1,90 @@
+{
+  "boards": {
+    "thumb": { "alt": "The two half-spaces.", "view": [18, 0, 105, 68], "T": {}, "O": {}, "on": ["L2", "L4"] },
+    "goals": {
+      "alt": "The attacking half of the pitch. A is the area just outside the penalty area. B is the penalty area itself. C and C are the wide areas beside it.",
+      "view": [58, 0, 105, 68],
+      "T": {}, "O": {},
+      "zones": { "A": [70, 13.84, 18.5, 40.32, "A"], "B": [88.5, 13.84, 16.5, 40.32, "B"], "C": [82, 0.4, 23, 13.44, "C"], "C2": [82, 54.16, 23, 13.44, "C"] },
+      "on": ["A", "B", "C", "C2"]
+    },
+    "map": {
+      "alt": "An empty pitch, then divided into three thirds, then into five lanes, then both together, with a player in the left half-space of the final third.",
+      "view": [0, 0, 105, 68],
+      "T": { "a": [73, 19.3, "10", 4] }, "O": {},
+      "steps": [
+        { "say": "An empty pitch. Real ones vary in size. Ours is 105 metres by 68, and your team attacks to the right on every board in this course." },
+        { "say": "**Three thirds.** Your own third, the middle third and the final third. They tell you how far you have got.", "zones": ["T1", "T2", "T3"] },
+        { "say": "**Five lanes.** Two wings, two half-spaces and the centre. Left and right are always as seen by the team that has the ball.", "zones": ["L1", "L2", "L3", "L4", "L5"] },
+        { "say": "**Finding them.** Follow the side of the penalty area up the pitch, then the side of the six-yard box. The strip in between is a half-space.", "zones": ["L2", "L4"] },
+        { "say": "**An address.** Put both sets together and every spot has a name. This player is in the left half-space, in the final third.", "zones": ["L2T3"], "ball": "a", "facts": [["in", "a", "L2T3"]] }
+      ]
+    },
+    "directions": {
+      "alt": "A player on the left wing can pass in a half circle only, because the touchline is on one side. A player in the centre can pass in every direction, but has four opponents around them.",
+      "view": [40, 0, 96, 52],
+      "T": { "w": [66, 3, "11"], "c": [66, 34, "8", 1] },
+      "O": { "k": [73, 27, "", 2], "l": [74, 39, "", 2], "m": [60, 27, "", 2], "n": [60, 42, "", 2] },
+      "ball": "w",
+      "steps": [
+        { "say": "**On the wing.** The touchline is on one side, so half the directions are gone. A defender can guess the rest.", "rays": ["w", 180, 0], "focus": ["w"] },
+        { "say": "**In the centre.** Now every direction is open: forward, back, or out to either side.", "rays": ["c", 360, 0], "ball": "c", "focus": ["c"] },
+        { "say": "**The catch.** Defenders know this as well as you do, so the centre is where they wait.", "ball": "c", "focus": ["c", "k", "l", "m", "n"] }
+      ]
+    }
+  },
+  "guess": {
+    "goals": { "board": "goals", "q": "Where did most of the goals come from?", "opts": [["A", "Just outside the penalty area"], ["B", "Inside the penalty area"], ["C", "Out wide, near the corners"]] }
+  },
+  "answer": {
+    "goals": {
+      "A": "**Back to those 78 goals.** You guessed just outside the area, where the ones we remember come from. In fact 88 in every 100 were shot from inside the penalty area. The final third is big. The part that pays is small, and it is in the middle.",
+      "B": "**Back to those 78 goals.** You guessed inside the penalty area, and you were right: 88 in every 100. The final third is big. The part that pays is small, and it is in the middle.",
+      "C": "**Back to those 78 goals.** You guessed out wide. Plenty of goals are made there, but very few are shot from there. 88 in every 100 came from inside the penalty area. The part of the pitch that pays is small, and it is in the middle.",
+      "": "**Back to those 78 goals.** 88 in every 100 were shot from inside the penalty area. The final third is big. The part that pays is small, and it is in the middle."
+    }
+  },
+  "task": {
+    "address": {
+      "type": "zones",
+      "rounds": [
+        { "q": "“The keeper rolls it out to a defender in the right half-space, in their own third.”", "say": "Tap where the ball is.", "board": { "alt": "An empty pitch divided into fifteen parts.", "view": [0, 0, 105, 68], "T": {}, "O": {} },
+          "right": { "L4T1": [2, "That is it. Your team attacks to the right, so its right-hand side is the lower half of the board."] },
+          "wrong": { "L2T1": "Right third, wrong side. Imagine standing in your own goal and looking up the pitch: your right hand is at the bottom of this board.", "L5T1": "Close. That is the right wing. The half-space is one lane further in, level with the side of the penalty area.", "": "Take it one word at a time. Own third: the one in front of the goal you are defending, on the left. Right half-space: just inside the right wing." } },
+        { "q": "“Out to the left wing now, not far past halfway.”", "say": "Tap where the ball is.", "board": { "alt": "An empty pitch divided into fifteen parts.", "view": [0, 0, 105, 68], "T": {}, "O": {} },
+          "right": { "L1T2": [2, "Yes. The halfway line runs through the middle third, so just past it is still the middle third."] },
+          "wrong": { "L1T3": "Right lane, a bit too keen. The final third starts 35 metres from goal. Just past halfway is still the middle third.", "L5T2": "Right third, wrong wing. Attacking to the right, your left is the top of the board.", "": "The left wing is the strip along the top. Halfway is in the middle of the middle third." } },
+        { "q": "The ball is on the left wing, and their right-back has come out to meet it. Where would you most like the ball next?", "say": "Tap the part of the pitch that would hurt them most.",
+          "board": {
+            "alt": "Your winger has the ball on the left wing in the middle third. The opposing right-back has left the back line to press. The other three defenders are in the centre and on the far side. Your midfielder is ready to run into the left half-space.",
+            "view": [0, 0, 105, 68],
+            "T": { "a": [60, 6, "11"], "b": [70, 23, "8"], "c": [79, 35, "9"], "d": [47, 20, "6"], "e": [72, 61, "7"] },
+            "O": { "g": [101, 33], "rb": [66, 7], "c1": [82, 30], "c2": [82, 41], "lb": [80, 54], "m1": [64, 18], "m2": [66, 31], "m3": [67, 44] },
+            "ball": "a"
+          },
+          "right": {
+            "L2T3": [2, "The right-back has left home, and this is the room they left. It is close to goal, it is a pass away, and the nearest centre-back has to leave the middle to deal with it.", [{ "pass": "b", "move": { "b": [80, 17], "c1": [83, 25], "rb": [70, 9] }, "say": "The midfielder runs into the gap and the pass meets them." }]],
+            "L1T3": [1, "A sound choice. The room behind the right-back is real, and it is easy to reach. But you would still be on the wing, a long way from goal with the touchline beside you. One lane further in hurts more."],
+            "L5T3": [1, "There is room over there, because everyone has moved towards the ball. It takes a long pass, though, and while it is in the air they can all slide across. It is a good second idea."],
+            "L5T2": [1, "Your player there is free, and moving the ball right across the pitch is a real tactic. But it takes a long pass, it is further from goal, and it gives the right-back time to get home."]
+          },
+          "wrong": { "L3T3": "Everyone would like it there, which is why two centre-backs are standing in it. Look for the place a defender has just left.", "L4T3": "Two defenders are already on that side, and the ball has a long way to travel. Look for the place a defender has just left.", "": "That would keep the ball, but it would not hurt anybody. Look for the place a defender has just left." } }
+      ]
+    }
+  },
+  "check": [
+    {
+      "id": "map1", "q": "Your team is attacking to the right. What is this player’s address?",
+      "board": { "alt": "A player with the ball, halfway along the pitch, below the centre and inside the right wing.", "view": [0, 0, 105, 68], "T": { "a": [48, 49, "8"] }, "O": {}, "ball": "a", "facts": [["in", "a", "L4T2"]] },
+      "opts": [["Left half-space, middle third", 0, "Right third, but turn round. You are attacking to the right of the board, so the bottom of it is your right-hand side."], ["Right wing, middle third", 0, "Nearly. The wing stops at the side of the penalty area. This player is a few metres inside that line."], ["Right half-space, middle third", 2, "Between the side of the penalty area and the side of the six-yard box, on your right, around halfway."]]
+    },
+    {
+      "id": "map2", "q": "Your team is attacking and loses the ball at the edge of the opponents’ penalty area. For the opponents, who now have it, which third is that?",
+      "opts": [["Their own third", 2, "The grass has not moved, but the ball has changed hands. Your final third is their own third, where losing it again would be very expensive for them."], ["Their final third", 0, "It was yours a second ago. Theirs is at the other end, in front of your goal."], ["The middle third", 0, "The edge of a penalty area is about 16 metres from goal. The middle third does not start until 35."]]
+    },
+    {
+      "id": "map3", "q": "Defenders often try to steer an attacker towards the touchline. Why?",
+      "opts": [["Nobody can score from there, so they can stop defending", 0, "A shot is unlikely, but a cross or a pass inside is not. They still have work to do."], ["The attacker has fewer places to go, so the next move is easier to guess", 2, "The line takes away one whole side. With fewer choices to worry about, one defender can do more."], ["The attacker runs slower out there", 0, "Often the opposite: there is more room to run. What shrinks is the number of choices."]]
+    }
+  ]
+}

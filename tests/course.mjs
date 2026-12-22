@@ -1,4 +1,5 @@
-// Plays the whole course in a browser: every lesson and test, on a desktop and a phone size, with good and bad answers.
+// Goes through the whole course in a browser on a desktop, a phone (touch) and with the keyboard only: steps every board, answers every
+// question once wrongly and once rightly, drags the player, opens a term, and checks saved progress and the refresher.
 // SITE_URL=https://… runs it against a deployed site instead of a local server.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -10,54 +11,66 @@ const root = fileURLToPath(new URL('..', import.meta.url)), TYPES = { '.html': '
 const server = createServer(async (q, r) => { let u = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (u.endsWith('/')) u += 'index.html'; try { const b = await readFile(join(root, normalize(u))); r.writeHead(200, { 'content-type': TYPES[extname(u)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(0);
 const base = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/?$/, '') : `http://localhost:${server.address().port}`;
 const C = JSON.parse(await readFile(join(root, 'data/course.json'), 'utf8')), errs = [], br = await chromium.launch();
+/* animations and reading pauses run twelve times faster */
+const fast = () => { const p = performance.now.bind(performance), s = window.setTimeout, r = window.requestAnimationFrame; performance.now = () => p() * 12; window.requestAnimationFrame = f => r.call(window, t => f(t * 12)); window.setTimeout = (f, t, ...a) => s(f, (t || 0) / 12, ...a); };
+const okOf = o => Array.isArray(o) ? o[1] : o.ok, VERD = ['Not this one', 'A reasonable choice', 'The strongest choice'];
 
-/* answer the scene on screen; ok = the quality of answer to give */
-async function answer(pg, sc, ok, w) {
-  if (sc.place) {
-    await pg.waitForSelector('.cp', { timeout: 15000 });
-    const s = sc.place.spots.find(x => x.ok === ok) || sc.place.spots[0];
-    const at = async p => pg.evaluate(p => { const m = document.querySelector('.cb-svg').getScreenCTM(); return [p[0] * m.a + m.e, p[1] * m.d + m.f]; }, p);
-    await pg.locator('.cb-board').scrollIntoViewIfNeeded(); await pg.evaluate(() => document.querySelector('.cb-board').scrollIntoView({ block: 'center' }));
-    /* wait until the page has stopped scrolling and the fonts have settled the layout */
-    for (let y = -1, n; (n = await pg.evaluate(() => document.querySelector('.cb-board').getBoundingClientRect().top)) !== y; y = n) await pg.waitForTimeout(120);
-    const from = await at(await pg.evaluate(() => document.querySelector('.cp').getAttribute('transform').match(/[\d.]+/g).map(Number))), to = await at(s.at);
-    await pg.mouse.move(...from); await pg.mouse.down(); await pg.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2); await pg.mouse.move(...to); await pg.mouse.up();
-    await pg.click('[data-a=set]');
-  } else {
-    if (!(await pg.waitForSelector('.copt', { timeout: 12000 }).then(() => 1, () => 0))) { errs.push(`${w}px ${sc.q}: the answers never appear at ${pg.url()}`); return false; }
-    let i = sc.opts.findIndex(o => o.ok === ok); if (i < 0) i = sc.opts.findIndex(o => o.ok === 0);
-    await pg.click(`.copt[data-i="${i}"]`); ok = sc.opts[i].ok;
-  }
-  if (!(await pg.waitForSelector('.fb-go', { timeout: 12000 }).then(() => 1, () => 0))) { errs.push(`${w}px ${sc.q}: no feedback (${await pg.textContent('.cq-fb')})`); return false; }
-  const v = await pg.textContent('.fb-v'), want = ['This one costs you', 'It works, but there is better', 'Best answer'][ok];
-  if (v !== want) errs.push(`${w}px ${sc.q}: "${v}" instead of "${want}"`);
-  if (/undefined|NaN|\[\[/.test(await pg.textContent('#lesson'))) errs.push(`${w}px ${sc.q}: bad text`);
-  return true;
-}
+async function walk(name, opts, mode) {
+  const cx = await br.newContext(opts), pg = await cx.newPage(); let at = ''; const bad = m => errs.push(`${name} ${at}: ${m}`);
+  await pg.addInitScript(fast); pg.on('pageerror', e => bad(e.message)); pg.setDefaultTimeout(8000);
+  const settled = async el => { await el.scrollIntoViewIfNeeded(); await el.evaluate(e => new Promise(done => { let y = -1; const f = () => { const t = e.getBoundingClientRect().top; if (t === y) done(); else { y = t; setTimeout(f, 900); } }; f(); })); };
+  const press = async el => { if (mode === 'key') { await el.focus(); await pg.keyboard.press('Enter'); } else if (mode === 'touch') { await settled(el); await el.tap(); } else await el.click(); };
+  const verdict = async (b, ok) => { await b.locator('.why').waitFor(); const v = await b.locator('.why-v').first().textContent(); if (v !== VERD[ok]) bad(`"${v}" instead of "${VERD[ok]}"`); };
+  /* one question, right or wrong first */
+  const answer = async (b, q, right) => {
+    await b.locator('.ask-q', { hasText: q.q.slice(0, 40) }).waitFor();
+    if (q.right) {
+      const good = Object.keys(q.right).find(c => q.right[c][0] === 2), wrong = Object.keys(q.wrong).find(Boolean);
+      if (!right) { await press(b.locator(`[data-k="${wrong}"]`)); await verdict(b, 0); }
+      await press(b.locator(`[data-k="${good}"]`)); await b.locator('.why.good').waitFor(); return;
+    }
+    const i = q.opts.findIndex(o => okOf(o) === (right ? 2 : 0)); await press(right && q.type === 'tap' ? b.locator(`[data-k="${q.opts[i].on}"]`) : b.locator(`.opt[data-i="${i}"]`)); await verdict(b, right ? 2 : 0);
+  };
+  const series = async (b, qs, right) => { for (const [i, q] of qs.entries()) { await answer(b, q, right); await press(b.locator('.ask-m button', { hasText: i < qs.length - 1 ? 'Next question' : 'Finish' })); } };
 
-async function walk(w, h, parts, ok, motion) {
-  const cx = await br.newContext({ viewport: { width: w, height: h } }), pg = await cx.newPage(); let where = '';
-  /* moves are cut short so the walk stays quick; one lesson per size runs at full speed */
-  const fast = () => { const p = performance.now.bind(performance), s = window.setTimeout; performance.now = () => p() * 12; const r = window.requestAnimationFrame; window.requestAnimationFrame = f => r.call(window, t => f(t * 12)); window.setTimeout = (f, t, ...a) => s(f, (t || 0) / 12, ...a); };
-  if (!motion) await pg.addInitScript(fast);
-  pg.on('pageerror', e => errs.push(`${w}px ${where}: ${e.message}`));
-  for (const P of parts) for (const id of [...P.lessons, P.test]) {
-    where = id; const l = C.L[id]; await pg.goto(`${base}/course/${id}/`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, 'l-' + id);
-    if (l.scenes && await pg.isVisible('#clIdea')) errs.push(`${id}: the idea shows before the question`);
-    for (const sc of l.scenes || l.qs) { if (!(await answer(pg, sc, ok, w))) return cx.close(); await pg.click('[data-a=next]'); }
-    if (l.scenes) { if (!(await pg.isVisible('#clIdea'))) errs.push(`${id}: the idea never shows`); }
-    else { const s = await pg.textContent('.cl-score'); if (ok === 2 && !s.startsWith(String(l.qs.length))) errs.push(`${id}: full marks gives ${s}`); }
-    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > w) errs.push(`${id} scrolls sideways at ${w}px (${sw})`);
-    if (motion) break;
+  const lessons = Object.entries(C.L).filter(([, l]) => l.kind === 'lesson');
+  for (const [n, [id, l]] of lessons.entries()) {
+    at = id; const right = n > 0; await pg.goto(`${base}/course/${id}/`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, 'l-' + id);
+    for (const bl of l.body.filter(b => ['guess', 'board', 'explore', 'task', 'check'].includes(b.k))) {
+      const b = pg.locator(`.b-${bl.k}[data-b="${bl.id || ''}"]`);
+      if (bl.k === 'guess') { await press(b.locator('.opt').nth(1)); if (!(await pg.locator(`[data-ans="${id}:${bl.id}"]`).textContent()).length) bad('the guess is never answered'); }
+      else if (bl.k === 'board') { const N = l.boards[bl.id].steps.length; for (let i = 1; i < N; i++) await press(b.locator('[data-a=next]')); await press(b.locator('[data-a=back]')); if (!(await b.locator('.cb-n').textContent()).startsWith(`${N - 1} of ${N}`)) bad('stepping back'); }
+      else if (bl.k === 'explore') { for (let i = 0; i < l.explore[bl.id].opts.length; i++) { await press(b.locator(`.opt[data-i="${i}"]`)); await b.locator(`.opt.seen[data-i="${i}"]`).waitFor(); } if ((await b.locator('.ask-n').textContent()) !== l.explore[bl.id].done) bad('explore never finishes'); }
+      else if (bl.k === 'check') await series(b, l.check, right);
+      else {
+        const t = l.task[bl.id];
+        if (t.type === 'zones') await series(b, t.rounds, right); else if (t.type === 'tap') { for (const o of t.opts) { await press(b.locator(`[data-k="${o.on}"]`)); await verdict(b, o.ok); } }
+        else for (const s of t.spots) {
+          const g = b.locator('.cb-grab'), pos = () => b.locator('.cb-svg').evaluate((e, p) => { const m = e.getScreenCTM(), t = e.querySelector('.cb-grab').getAttribute('transform').match(/[\d.]+/g).map(Number); return [[t[0] * m.a + m.e, t[1] * m.d + m.f], [p[0] * m.a + m.e, p[1] * m.d + m.f], t]; }, s.at);
+          await settled(b.locator('.cb-svg')); const [f, z, now] = await pos();
+          if (mode === 'key') { await g.focus(); const dx = Math.round((s.at[0] - now[0]) / 1.5), dy = Math.round((s.at[1] - now[1]) / 1.5); for (let i = 0; i < Math.abs(dx); i++) await pg.keyboard.press(dx > 0 ? 'ArrowRight' : 'ArrowLeft'); for (let i = 0; i < Math.abs(dy); i++) await pg.keyboard.press(dy > 0 ? 'ArrowDown' : 'ArrowUp'); if (!dx && !dy) { await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowLeft'); } await pg.keyboard.press('Enter'); }
+          else if (mode === 'touch') { const cd = await cx.newCDPSession(pg), T = (type, p) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }), y0 = await pg.evaluate(() => scrollY); await T('touchStart', f); for (let i = 1; i <= 6; i++) await T('touchMove', [f[0] + (z[0] - f[0]) * i / 6, f[1] + (z[1] - f[1]) * i / 6 + (i < 6 ? 3 : 0)]); await T('touchEnd'); if (Math.abs(await pg.evaluate(() => scrollY) - y0) > 2) bad('dragging scrolls the page'); /* then the same finger presses the button: a quick drag must not swallow that tap */ const st = b.locator('.ask-m button', { hasText: 'Stand here' }); await st.evaluate(e => window.scrollBy(0, Math.max(0, e.getBoundingClientRect().bottom - innerHeight + 120))); await settled(st); const bb = await st.boundingBox(), m = [bb.x + bb.width / 2, bb.y + bb.height / 2]; await T('touchStart', m); await T('touchEnd'); await cd.detach(); }
+          else { await pg.mouse.move(...f); await pg.mouse.down(); await pg.mouse.move((f[0] + z[0]) / 2, (f[1] + z[1]) / 2); await pg.mouse.move(...z); await pg.mouse.up(); await b.locator('.ask-m button', { hasText: 'Stand here' }).click(); }
+          await verdict(b, s.ok); await press(b.locator('[data-a=again]'));
+        }
+      }
+    }
+    const term = pg.locator('.term').first(); await press(term); if (!(await pg.locator('.termpop').isVisible())) bad('a term does not open'); const pb = await pg.locator('.termpop').boundingBox(); if (pb.x < 0 || pb.x + pb.width > opts.viewport.width) bad('a term opens off the screen'); await pg.keyboard.press('Escape'); if (await pg.locator('.termpop').count()) bad('Escape leaves the term open');
+    if (/undefined|NaN|\[\[|\{\{|\*\*/.test(await pg.locator('#lesson').innerText())) bad('bad text');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > opts.viewport.width) bad(`scrolls sideways (${sw})`);
   }
-  if (!motion) {
-    const p = await pg.evaluate(() => JSON.parse(localStorage.getItem('pt-course'))); const all = parts.flatMap(P => ok === 2 ? [...P.lessons, P.test] : P.lessons);
-    all.forEach(id => { if (!p[id] || !p[id].done) errs.push(`${w}px ${id}: progress not saved`); });
-  }
+  for (const [id, l] of Object.entries(C.L).filter(([, l]) => l.kind === 'check')) { at = id; await pg.goto(`${base}/course/${id}/`); const b = pg.locator('#clQ'); await b.locator('.ask-q').waitFor(); await series(b, l.qs, true); if (!(await b.textContent()).startsWith(`${l.qs.length} of ${l.qs.length}`)) bad('full marks are not full'); }
+  at = 'progress'; const p = await pg.evaluate(() => JSON.parse(localStorage.getItem('pt-learn')));
+  Object.entries(C.L).filter(([, l]) => l.kind === 'lesson' || l.kind === 'check').forEach(([id]) => { if (!p.done[id]) bad(`${id} is not saved as done`); }); if (Object.keys(p.miss).join() !== lessons[0][0]) bad(`missed ideas: ${Object.keys(p.miss)}`);
+  /* four days on, the missed idea is back; answered well, it waits ten days */
+  await pg.evaluate(() => { const p = JSON.parse(localStorage.getItem('pt-learn')); Object.values(p.miss).forEach(m => { m.due -= 4 * 864e5; }); localStorage.setItem('pt-learn', JSON.stringify(p)); });
+  await pg.goto(`${base}/course/`); await press(pg.locator('.co-due a')); const b = pg.locator('#clQ'); await b.locator('.ask-q').waitFor(); const txt = await b.locator('.ask-q').textContent(), q = Object.values(C.L).flatMap(l => l.check || l.qs || []).find(x => x.q === txt); if (q.idea !== lessons[0][0]) bad('the refresher asks about another idea');
+  await answer(b, q, true); await press(b.locator('.ask-m button')); const days = await pg.evaluate(() => (Object.values(JSON.parse(localStorage.getItem('pt-learn')).miss)[0].due - Date.now()) / 864e5); if (Math.round(days) !== 10) bad(`comes back in ${days} days`);
+  at = 'glossary'; await pg.goto(`${base}/course/glossary/`); await pg.fill('#glQ', 'overl'); if (await pg.locator('.gl dl>div:visible').count() !== 1) bad('search'); await pg.fill('#glQ', 'zzz'); if (!(await pg.textContent('#glN')).startsWith('No term')) bad('an empty search says nothing');
   await cx.close();
 }
-const half = [C.parts.slice(0, 3), C.parts.slice(3)];
-await Promise.all([walk(1366, 768, half[0], 2), walk(1366, 768, half[1], 2), walk(390, 844, half[0], 0), walk(390, 844, half[1], 1), walk(1280, 800, half[0], 2, true)]);
+const only = process.argv[2], runs = [['desktop', { viewport: { width: 1366, height: 768 } }, 'mouse'], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, 'touch'], ['keyboard', { viewport: { width: 1280, height: 800 } }, 'key'], ['reduced motion', { viewport: { width: 390, height: 700 }, reducedMotion: 'reduce' }, 'mouse']].filter(r => !only || r[0] === only);
+await Promise.all(runs.map(r => walk(...r).catch(e => errs.push(`${r[0]}: ${e.message.split('\n').slice(0, 3).join(' ')}`))));
 await br.close(); server.close();
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-console.log('Course: every lesson and test plays, on desktop and phone sizes.');
+console.log('Course: every lesson works by mouse, touch and keyboard, and progress is kept.');

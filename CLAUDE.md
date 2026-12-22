@@ -13,12 +13,12 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 - `SITE_URL=https://pitch-theory.spectre-dev-9.workers.dev node tests/site.mjs`: site checks against the live site, after a deploy
 - Articles are written in `content/concepts/*.md` and `content/managers/*.md`. After editing them, run `python3 tools/build_articles.py` and then `python3 tools/split_articles.py`.
 
-- Course lessons are written in `content/course/part-*.mjs`. After editing them, run `npm run course`, which checks the football in every scene (offside, blocked passes, overlapping players) and writes `data/course.json`, then `npm run pages`. `node tests/course.mjs` plays every lesson in a browser.
+- The course lives in `content/course/`. `outline.json` lists levels, modules and lessons. Each lesson is a Markdown file for the reading and a JSON file beside it for the boards, task and questions (`content/course/1a/` is the model to copy). `terms.json` is the glossary and `sources.json` the sources. After editing, run `npm run course`, which checks the football in every scene (offside, blocked passes, overlaps, distances quoted in the text) and writes `data/course.json` and `js/course-links.js`, then `npm run pages`. `node tests/course.mjs` works through every lesson by mouse, touch, keyboard and with reduced motion; add `phone`, `desktop`, `keyboard` or `reduced motion` to run one.
 
 ## How the code is laid out
 
 - A static site of ES modules with no bundler: `js/app.js` (views and routing), `engine.js` (movement, pressing, pitch control, Manager vs Manager defence), `stage.js` (3D camera and whiteboard), `tactics.js` (builder), `style.js`, `read.js` (articles and diagrams), `teams.js`, `replay.js`, `util.js`.
-- The course: `js/course.js` (pages and lesson player, loaded only on course pages) and `js/course-core.js` (the scene model and step notation, shared with the build check). Progress is kept in localStorage.
+- The course: `js/course.js` (pages, lessons, glossary, saved progress; loaded only on course pages), `js/board.js` (the one interactive board) and `js/board-core.js` (the scene model, shared with the build check). Progress is kept in localStorage under `pt-learn`.
 - `template.html` is the single page template; `tools/build_pages.mjs` bakes one static page per route from it.
 - `css/site.css` holds all styles. Keep the brace count balanced: a broken rule silently disables everything after it.
 - `data/site.json` (managers, phases, moves), `data/articles.json` (the article source, built from `content/`), `data/concepts.json` and `data/m/*.json` (split from it), `data/real.json` (real goal moves).
@@ -32,7 +32,7 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 - The look is calm and hand-drawn, like a coach's chalkboard: little clutter, nothing that looks generic or machine-made.
 - Show every change to the owner for confirmation before anything is pushed to `main`.
 - Commit as `spectre-5 <spectre-5@users.noreply.github.com>`.
-- Course lessons: every one shows what the idea costs and lists sources that were read. No number without a source, season and competition. It is a game, not a qualification: no UEFA, FA or licence names on it.
+- Course lessons: reading first, then one task and a short check. Every lesson shows what the idea costs and lists sources that were read. No number without a source, season and competition. Feedback explains why in football terms. No typing, timers, grades, streaks or points. It is not a qualification: no UEFA, FA or licence names on it.
 
 ## Open questions
 

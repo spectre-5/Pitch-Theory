@@ -1,0 +1,51 @@
+{
+  "id": "the-pitch-check",
+  "title": "The pitch: six new moments",
+  "dek": "All three lessons, mixed up. New pictures, no clock, no grade.",
+  "questions": [
+    {
+      "id": "q1", "idea": "space-time-numbers", "q": "It is two against one, and you are dribbling. But this defender does not come to you. They back away to cover your teammate. What now?",
+      "board": { "alt": "You have the ball with fifteen metres to the defender, who is standing close to your teammate on the left.", "view": [40, 8, 88, 44], "T": { "a": [50, 32, "You"], "b": [54, 18, "8"] }, "O": { "x": [60, 21] }, "ball": "a", "facts": [["near", "a", 14.9], ["near", "b", 6.7]] },
+      "opts": [["Pass anyway, that is what the extra player is for", 0, "The defender has already taken that away. The extra player is free only while the defender is busy with you."], ["Stop and wait for a third attacker", 0, "By then there will be more defenders too. You have what you need already."], ["Keep going, the space in front of you is yours", 2, "The defender chose your teammate, so the free player is you. In a two against one, watch the defender and take what they leave."]]
+    },
+    {
+      "id": "q2", "idea": "pitch-as-a-map", "type": "zone", "q": "The other team has the ball and is attacking to the left. Tap their left half-space, in their final third.",
+      "board": { "alt": "A pitch divided into fifteen parts. The other team is attacking to the left.", "view": [0, 0, 105, 68], "T": {}, "O": { "a": [60, 34] }, "ball": "a", "key": "← They attack this way" },
+      "right": { "L4T1": [2, "Everything flips. Their final third is in front of your goal, and their left hand is at the bottom of the board."] },
+      "wrong": { "L2T1": "Right end, wrong side. They are facing left, so their left hand is at the bottom.", "L2T3": "That is your team’s left half-space and final third. They are going the other way.", "L4T3": "You have their left side, but this is the end they are defending.", "": "Stand behind them and look where they are going. Final third: the end with your goal. Left: the bottom of the board." }
+    },
+    {
+      "id": "q3", "idea": "centre-and-half-spaces", "type": "tap", "q": "Your 10 has the ball in the half-space, and the full-back has followed them inside. Tap the teammate who should get it.",
+      "board": {
+        "alt": "The 10 is on the ball with the opposing right-back right beside them. The winger on the left has nobody near. The striker is between two centre-backs. The 6 has a midfielder close by.",
+        "view": [50, 0, 105, 46], "T": { "h": [59, 23, "6"], "ten": [77, 20, "10"], "w": [81, 4, "11"], "n": [83, 34, "9"] },
+        "O": { "g": [101, 34, "GK"], "rb": [79.6, 18.4, "RB"], "c1": [85, 27, "CB"], "c2": [85, 41, "CB"], "m0": [69, 13, "M"], "m1": [64, 24, "M"], "m2": [71, 38, "M"] }, "ball": "ten",
+        "facts": [["near", "w", 14.4], ["near", "h", 5.1], ["near", "n", 7.3]]
+      },
+      "opts": [
+        { "on": "w", "ok": 2, "why": "The full-back has left the wing, so the winger has more than 14 metres. The gap asked the question, the full-back answered it, and the winger collects.", "play": [{ "pass": "w", "move": { "w": [84, 6] }, "say": "Out to the winger, all alone." }] },
+        { "on": "n", "ok": 0, "why": "Both centre-backs have stayed, so the striker has one on each side. That pass is for when a centre-back steps out." },
+        { "on": "h", "ok": 0, "why": "It keeps the ball, but a midfielder is waiting close by, and you would miss the free player on the wing." }
+      ]
+    },
+    {
+      "id": "q4", "idea": "space-time-numbers", "q": "Your right winger has about 18 metres of empty grass around them. Why is that no help at this moment?",
+      "board": { "alt": "The player on the ball is on the left wing with two opponents within about three metres. The right winger is on the far side of the pitch, completely alone.", "view": [36, 0, 100, 68], "T": { "a": [58, 10, "11"], "b": [66, 60, "7"] }, "O": { "x": [60.6, 11.5], "y": [57, 13.2], "z": [70, 30], "w": [74, 44] }, "ball": "a", "facts": [["near", "b", 17.9], ["near", "a", 3]] },
+      "opts": [["The player on the ball has no time to look up and reach them", 2, "Space only counts if the ball can get there. Move the ball to somebody with time first, and that winger becomes the best player on the pitch."], ["Space on the wing is never worth much", 0, "It can be worth a lot. Wingers live on it. The trouble is the other end of the pass."], ["They need another teammate beside them", 0, "They are already free. More company would only bring more defenders."]]
+    },
+    {
+      "id": "q5", "idea": "pitch-as-a-map", "type": "tap", "q": "“It’s come to a player in the right half-space, just inside the final third.” Tap the player.",
+      "board": { "alt": "Four of your players without the ball. One is just inside the final third on the right, inside the wing. One is on the right wing. One is in the middle third. One is on the left.", "view": [40, 0, 105, 68], "T": { "A": [74, 19, "A"], "B": [61, 49, "B"], "C": [74, 62, "C"], "D": [74, 49, "D"] }, "O": {}, "facts": [["in", "A", "L2T3"], ["in", "B", "L4T2"], ["in", "C", "L5T3"], ["in", "D", "L4T3"]] },
+      "opts": [
+        { "on": "A", "ok": 0, "why": "Right third and the right kind of lane, but this is the left one. Attacking to the right, your right is the bottom of the board." },
+        { "on": "B", "ok": 0, "why": "The lane is right. But B is more than 40 metres from goal, so still in the middle third." },
+        { "on": "C", "ok": 0, "why": "C is on the wing, outside the line of the penalty area. One lane further in." },
+        { "on": "D", "ok": 2, "why": "Inside the line of the penalty area, outside the line of the six-yard box, and about 31 metres from goal." }
+      ]
+    },
+    {
+      "id": "q6", "idea": "centre-and-half-spaces", "q": "Your 10, your winger and your left-back are all standing in the left half-space. What has gone wrong?",
+      "opts": [["Nothing, three there gives you numbers", 0, "Numbers, yes, but no space. With three of you in one strip, a few defenders can watch you all."], ["They will be offside", 0, "Offside depends on how close to goal you are, compared with the defenders and the ball. The lane has nothing to do with it."], ["Nobody is holding the wing, so the defenders can all squeeze in", 2, "The gap only exists because the full-back is worried about the wing. Take that worry away and the door shuts."]]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "levels": [
+    { "n": 1, "name": "See the game", "dek": "What to look at, and what to call it.", "modules": [
+      { "id": "1a", "code": "1A", "name": "The pitch", "lessons": ["space-time-numbers", "pitch-as-a-map", "centre-and-half-spaces"], "check": "the-pitch-check" },
+      { "id": "1b", "code": "1B", "name": "The players", "soon": ["Positions and roles", "Reading a formation", "Why the shape keeps changing"] },
+      { "id": "1c", "code": "1C", "name": "The match", "soon": ["The four moments", "How to watch a match"] }
+    ] },
+    { "n": 2, "name": "Understand the principles", "dek": "What good teams do with the ball, and without it." },
+    { "n": 3, "name": "Master the phases", "dek": "Building up, breaking teams down, pressing, transitions and set plays." },
+    { "n": 4, "name": "Decode the systems", "dek": "How whole teams are put together, and how to judge them." },
+    { "n": 5, "name": "Think like a manager", "dek": "Scout an opponent, make a plan, and change it when it goes wrong." }
+  ]
+}
