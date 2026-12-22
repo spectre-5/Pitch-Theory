@@ -80,6 +80,7 @@ function parse(w, md) {
     if ((m = b.match(/^## (.+?)(?: \{(.+)\})?$/))) out.push({ k: 'h', t: m[1], ...(m[2] ? { lab: m[2] } : {}) });
     else if (L[0] === '::trade') out.push({ k: 'trade', plus: L.filter(l => l[0] === '+').map(l => l.slice(2)), minus: L.filter(l => l[0] === '-').map(l => l.slice(2)) });
     else if (L[0] === '::recap') out.push({ k: 'recap', li: L.slice(1).map(l => l.slice(2)) });
+    else if ((m = b.match(/^::pic (\w+) \| (.+)$/))) out.push({ k: 'pic', art: m[1], alt: m[2] });
     else if ((m = b.match(/^::(\w+)(?: (\S+))?$/))) out.push({ k: m[1], id: m[2] });
     else out.push({ k: 'p', t: L.join(' ') });
   });
@@ -93,6 +94,7 @@ for (const lev of outline.levels) for (const mod of lev.modules || []) if (mod.l
     const words = out.flatMap(b => b.k === 'p' ? [b.t] : b.k === 'trade' ? [...b.plus, ...b.minus] : []).join(' ').split(/\s+/).length;
     out.forEach(b => { if (b.t) text(id, b.t); if (b.k === 'trade') { [...b.plus, ...b.minus].forEach(t => text(id, t)); if (!b.plus.length || !b.minus.length) errs.push(`${id}: a trade-off with one side`); } const set = { board: d.boards, guess: d.guess, answer: d.answer, task: d.task, explore: d.explore, fact: d.fact }[b.k]; if (set && !set[b.id]) errs.push(`${id}: no ${b.k} called ${b.id}`); });
     for (const [k, x] of Object.entries(d.fact || {})) { const w = `${id} fact ${k}`; text(w, x.t); text(w, x.p); if (!used('fact').includes(k)) errs.push(`${w}: not used`); if (!meta.src.includes(x.src)) errs.push(`${w}: its source is not in the lesson's list`); if (!x.alt) errs.push(`${w}: no text description`); x.art = (await readFile(join(dir, mod.id, 'art', x.art + '.svg'), 'utf8')).trim(); }
+    for (const [i, b] of out.entries()) if (b.k === 'pic') { if (!b.alt || !out[i - 1] || out[i - 1].k !== 'p') errs.push(`${id}: picture ${b.art} needs a description and a paragraph before it`); b.art = (await readFile(join(dir, mod.id, 'art', b.art + '.svg'), 'utf8')).trim(); }
     const rc = out.filter(b => b.k === 'recap'); if (rc.length !== 1 || rc[0].li.length !== 3) errs.push(`${id}: needs one recap with three lines`); else rc[0].li.forEach(t => text(id, t));
     if (!used('trade').length) errs.push(`${id}: no trade-off`); if (!used('task').length) errs.push(`${id}: no task`); if (!used('check').length) errs.push(`${id}: no check`);
     ['In real football', 'Common mistake', 'Watch for this'].forEach(x => { if (!out.some(b => b.lab && b.lab.startsWith(x))) errs.push(`${id}: no "${x}"`); });

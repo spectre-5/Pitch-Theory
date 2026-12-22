@@ -15,13 +15,12 @@ const C = JSON.parse(await readFile(join(root, 'data/course.json'), 'utf8')), er
 const fast = () => { const p = performance.now.bind(performance), s = window.setTimeout, r = window.requestAnimationFrame; performance.now = () => p() * 12; window.requestAnimationFrame = f => r.call(window, t => f(t * 12)); window.setTimeout = (f, t, ...a) => s(f, (t || 0) / 12, ...a); };
 const okOf = o => Array.isArray(o) ? o[1] : o.ok, VERD = ['Not this one', 'A reasonable choice', 'The strongest choice'];
 
-const LOOK = process.env.LOOK || ''; /* a lesson layout: a or c */
 async function walk(name, opts, mode) {
   const cx = await br.newContext(opts), pg = await cx.newPage(); let at = ''; const bad = m => errs.push(`${name} ${at}: ${m}`);
   await pg.addInitScript(fast); pg.on('pageerror', e => bad(e.message)); pg.setDefaultTimeout(8000);
   const settled = async el => { await el.scrollIntoViewIfNeeded(); await el.evaluate(e => new Promise(done => { let y = -1; const f = () => { const t = e.getBoundingClientRect().top; if (t === y) done(); else { y = t; setTimeout(f, 900); } }; f(); })); };
   const press = async el => { if (mode === 'key') { await el.focus(); await pg.keyboard.press('Enter'); } else if (mode === 'touch') { await settled(el); await el.tap(); } else await el.click(); };
-  /* the layout with one thing at a time: go on until it is there */
+  /* a lesson shows one thing at a time: go on until it is there */
   const turn = async el => { for (let i = 0; i < 80 && !(await el.isVisible()); i++) { const c = pg.locator('[data-a=pnext]'); if (!(await c.count()) || !(await c.isVisible())) return bad('something is never shown'); await press(c); } };
   const verdict = async (b, ok) => { await b.locator('.why').waitFor(); const v = await b.locator('.why-v').first().textContent(); if (v !== VERD[ok]) bad(`"${v}" instead of "${VERD[ok]}"`); };
   /* one question, right or wrong first */
@@ -34,11 +33,11 @@ async function walk(name, opts, mode) {
     }
     const i = q.opts.findIndex(o => okOf(o) === (right ? 2 : 0)); await press(right && q.type === 'tap' ? b.locator(`[data-k="${q.opts[i].on}"]`) : b.locator(`.opt[data-i="${i}"]`)); await verdict(b, right ? 2 : 0);
   };
-  const series = async (b, qs, right) => { for (const [i, q] of qs.entries()) { await answer(b, q, right); await press(b.locator('.ask-m button', { hasText: i < qs.length - 1 ? 'Next question' : 'Finish' })); } };
+  const series = async (b, qs, right) => { for (const [i, q] of qs.entries()) { await answer(b, q, right); const t = i < qs.length - 1 ? 'Next question' : 'Finish', nx = pg.locator('[data-a=pnext]'); if (await nx.count()) { if ((await nx.textContent()) !== t) bad(`the main button does not say "${t}"`); await press(nx); } else await press(b.locator('.ask-m button', { hasText: t })); } };
 
   const lessons = Object.entries(C.L).filter(([, l]) => l.kind === 'lesson');
   for (const [n, [id, l]] of lessons.entries()) {
-    at = id; const right = n > 0; await pg.goto(`${base}/course/${id}/${LOOK ? `?look=${LOOK}` : ''}`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, 'l-' + id);
+    at = id; const right = n > 0; await pg.goto(`${base}/course/${id}/`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, 'l-' + id);
     for (const bl of l.body.filter(b => ['guess', 'board', 'explore', 'task', 'check'].includes(b.k))) {
       const b = pg.locator(`.b-${bl.k}[data-b="${bl.id || ''}"]`); await turn(b);
       if (bl.k === 'guess') { await press(b.locator('.opt').nth(1)); if (!(await pg.locator(`[data-ans="${id}:${bl.id}"]`).textContent()).length) bad('the guess is never answered'); }
@@ -61,7 +60,7 @@ async function walk(name, opts, mode) {
     const last = await pg.evaluate(() => [...document.querySelectorAll('#lesson section')].pop().className); if (last !== 'lx-src') bad('the sources are not at the end'); { await turn(pg.locator('.lx-src')); if (await pg.locator('[data-a=pnext]').isVisible()) bad('the end has a Continue button'); await pg.reload(); await pg.waitForFunction(k => document.documentElement.dataset.view === k && document.querySelector('.lx[data-at=start]'), 'l-' + id); }
     if (mode === 'key') { await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowLeft'); if (await pg.locator('.pn:not([hidden])').count() < 1) bad('the arrow keys do not turn the page'); }
     const term = pg.locator('.term').first(); await turn(term); await press(term); if (!(await pg.locator('.termpop').isVisible())) bad('a term does not open'); const pb = await pg.locator('.termpop').boundingBox(); if (pb.x < 0 || pb.x + pb.width > opts.viewport.width) bad('a term opens off the screen'); await pg.keyboard.press('Escape'); if (await pg.locator('.termpop').count()) bad('Escape leaves the term open');
-    if (/undefined|NaN|\[\[|\{\{|\*\*/.test(await pg.locator('#lesson').innerText())) bad('bad text');
+    if (await pg.locator('.lx-toc .kit').count() < 3) bad('the cover does not list the topics'); if (/undefined|NaN|\[\[|\{\{|\*\*/.test(await pg.locator('#lesson').innerText())) bad('bad text');
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > opts.viewport.width) bad(`scrolls sideways (${sw})`);
   }
   for (const [id, l] of Object.entries(C.L).filter(([, l]) => l.kind === 'check')) { at = id; await pg.goto(`${base}/course/${id}/`); const b = pg.locator('#clQ'); await b.locator('.ask-q').waitFor(); await series(b, l.qs, true); if (!(await b.textContent()).startsWith(`${l.qs.length} of ${l.qs.length}`)) bad('full marks are not full'); }

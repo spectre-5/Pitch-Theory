@@ -20,9 +20,15 @@ Watch the ball and football looks like chaos. Watch the grass and it starts to m
 
 **Space** is grass that you can use before an opponent gets there. The attacking team is always trying to find some or make some. The defending team is always trying to take it away. Most of the shouting on a touchline is about one of those two jobs.
 
+::pic space | A player with the ball in a wide empty circle, with three opponents running in from its edges.
+
 **[[t:time-on-the-ball|Time]]** is what space buys you. Say a defender runs at seven metres a second. If they start ten metres away, you have nearly a second and a half: enough for a touch, a look and a decision. If they start two metres away, you have about a third of a second. That is one touch, and you had better know what you are doing with it. When a defender is that close, you are under **[[t:pressure|pressure]]**.
 
+::pic time | With a defender 10 metres away you have about 1.4 seconds. With one 2 metres away, about 0.3.
+
 **Numbers** means having more players than they do around the ball. Both teams have eleven, so nobody has more players overall. But in one corner of the pitch, for a few seconds, it can be two against one. Coaches call that an **[[t:overload|overload]]**. Do the sum: one defender, two attackers, so somebody is unmarked. That somebody is the **[[t:free-player|free player]]**, and finding them is half the sport.
+
+::pic numbers | Two attackers against one defender. The defender goes to the ball, so the other attacker is free.
 
 ::fact seconds
 
@@ -54,6 +60,8 @@ In February 2011, the Barcelona midfielder Xavi Hernández was asked what he doe
 
 He meant it literally. Good midfielders turn their heads to check what is around them before the ball arrives, which is called **[[t:scanning|scanning]]**. FIFA’s analysts picked out the same habit in Aitana Bonmatí, the best player at the 2023 Women’s World Cup. She checks over both shoulders, so she knows where the space is before she has the ball.
 
+::pic scan | A player seen from above checks over each shoulder, finding an opponent on both sides, before the ball arrives.
+
 Does it work? Researchers studied 27 players at one Premier League club through the 2017–18 season, over more than 9,000 moments on the ball. Players who looked around more completed slightly more of their passes. Slightly: the difficulty of the pass and the skill of the player mattered more. Looking does not make you Xavi. It buys you a little time.
 
 ## Your turn
@@ -67,6 +75,8 @@ Now a harder one.
 ## “Get into space!” {Common mistake}
 
 Every Sunday-league parent shouts it, and it is only half right. Stand by the far corner flag and you will have all the space you like. Nobody will mark you, because nobody needs to.
+
+::pic corner | A player stands all alone by the corner flag, while the ball and everybody else are far away.
 
 Space only counts if the ball can reach you there, and if you could do some damage once it does. Being alone is easy. Being alone somewhere that matters is the skill.
 
@@ -82,3 +92,5 @@ Space only counts if the ball can reach you there, and if you could do some dama
 ## In the next match you watch {Watch for this}
 
 Pick any midfielder. Just before the ball reaches them, look at the nearest opponent and guess: one second, or three? Then see what they do with it. After ten minutes you will be guessing right, and you will have stopped watching the ball.
+
+::pic guess13 | One second or three seconds?

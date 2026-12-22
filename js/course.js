@@ -13,8 +13,8 @@ const missed = idea => write(p => { p.miss[idea] = { due: Date.now() + WAIT[0] *
 const due = () => Object.entries(read().miss).filter(([, m]) => m.due <= Date.now()).map(([id]) => id);
 
 let live = [], C, X; /* boards on the page, the course, and what inline() needs */
-export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); };
-const board = (host, sc, o) => { const b = new Board(host, sc, LOOK ? { max: innerHeight * (phone() ? .36 : LOOK === 'a' ? .68 : .5), ...o } : o); live.push(b); return b; };
+export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); delete document.documentElement.dataset.kit; };
+const board = (host, sc, o) => { const b = new Board(host, sc, { max: innerHeight * (phone() ? .36 : host.closest('.b-board') ? (host.closest('.pn').previousElementSibling?.matches('.with') ? .47 : .6) : .56), ...o }); live.push(b); return b; };
 const inline = s => rich(String(s).replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
 const L3 = 'ABCDE', phone = () => matchMedia('(max-width:900px)').matches, smooth = reduce ? 'auto' : 'smooth';
 
@@ -93,13 +93,14 @@ function ask(host, q, { onDone, more, label }) {
   };
   bs.forEach((e, i) => { e.onclick = () => pick(i); }); if (tap) b.tapPlayers(q.opts.map(o => o.on), v => pick(q.opts.findIndex(o => o.on === v)));
 }
-const nextBtn = (host, t, fn) => { host.innerHTML = `<button type="button" class="btn solid">${esc(t)}</button>`; host.firstChild.onclick = fn; };
+const nextBtn = (host, t, fn) => { host.innerHTML = `<button type="button" class="btn solid" data-next>${esc(t)}</button>`; host.firstChild.onclick = fn; };
 
 /* a series of questions in one place */
 function series(host, qs, { label, onEach, end }) {
-  let k = 0; const got = [];
-  const show = focus => { const q = qs[k]; ask(host, q, { label: label(k), onDone: ok => { got[k] = ok; onEach(q, ok); }, more: (m) => nextBtn(m, k < qs.length - 1 ? 'Next question' : 'Finish', () => { k++; live = live.filter(b => { if (host.contains(b.host)) { b.stop(); return false; } return true; }); if (k < qs.length) { show(true); } else end(got); }) }); if (focus) { host.querySelector('.ask-q').focus({ preventScroll: true }); const t = host.getBoundingClientRect().top; if (t < 60 || t > innerHeight * .5) window.scrollBy({ top: t - 84, behavior: smooth }); } };
-  show(false);
+  /* inside a lesson the page's own main button moves the questions on; `on` is what it should do next */
+  let k = 0; const got = [], tell = (on, over) => { host.on = on; host.over = over; if (host.moved) host.moved(); };
+  const show = focus => { const q = qs[k]; ask(host, q, { label: label(k), onDone: ok => { got[k] = ok; onEach(q, ok); }, more: (m) => { const t = k < qs.length - 1 ? 'Next question' : 'Finish', fn = () => { tell(null, k === qs.length - 1); k++; live = live.filter(b => { if (host.contains(b.host)) { b.stop(); return false; } return true; }); if (k < qs.length) { show(true); } else end(got); }; nextBtn(m, t, fn); tell({ t, fn }); } }); if (focus) { host.querySelector('.ask-q').focus({ preventScroll: true }); const t = host.getBoundingClientRect().top; if (t < 60 || t > innerHeight * .5) window.scrollBy({ top: t - 84, behavior: smooth }); } };
+  tell(null, false); show(false);
 }
 
 function dragTask(host, t) {
@@ -140,8 +141,8 @@ export function renderCourse(course) {
 export function renderLesson(course, id, D, A, MG) {
   C = course; X = { A, MG }; leave();
   const l = C.L[id]; if (l.kind === 'glossary') return renderGlossary(); if (l.kind === 'check') return renderCheck(id, l); if (l.kind === 'refresher') return renderRefresher();
-  const lev = mods().find(m => m.id === l.mod), all = order(), nx = all[all.indexOf(id) + 1]; LOOK = look();
-  const txt = b => b.k === 'h' ? `<h2${b.lab ? ' class="lab"' : ''}>${b.lab ? `<span>${esc(b.lab)}</span>` : ''}${esc(b.t)}</h2>` : b.k === 'p' ? `<p>${inline(b.t)}</p>` : b.k === 'legend' ? legend() : `<p class="recall" data-ans="${id}:${b.id}" data-b="${b.id}"></p>`;
+  const lev = mods().find(m => m.id === l.mod), all = order(), nx = all[all.indexOf(id) + 1];
+  const txt = b => b.k === 'h' ? `<h2>${esc(b.t)}</h2>${b.lab ? `<p class="lab">${esc(b.lab)}</p>` : ''}` : b.k === 'p' ? `<p>${inline(b.t)}</p>` : b.k === 'legend' ? legend() : `<p class="recall" data-ans="${id}:${b.id}" data-b="${b.id}"></p>`;
   const side = (t, x) => `<section><h3>${t}</h3><ul>${x.map(t => `<li>${inline(t)}</li>`).join('')}</ul></section>`;
   /* the lesson is a row of panels: a run of text, or one thing to look at or do. Each layout arranges the same panels. */
   const pan = [], secs = []; let run = null, sec = -1;
@@ -154,31 +155,34 @@ export function renderLesson(course, id, D, A, MG) {
     if (['p', 'legend', 'answer'].includes(b.k)) {
       const key = b.k === 'p' && b.t.match(KEYW), w = b.k === 'p' ? words(b.t) : 40;
       if (run && run.html && (key || n + w > 105)) run = null;
-      if (!run) { add('text', ''); run = pan[pan.length - 1]; n = 0; if (head) { run.again = !key; run.h = key ? `<h2><span>${esc(secs[sec])}</span>${esc(key[1])}</h2>` : head; } }
+      if (!run) { add('text', ''); run = pan[pan.length - 1]; n = 0; if (head) { run.again = !key; run.h = key ? `<h2>${esc(key[1])}</h2>` : head; } }
       run.html += txt(b); n += w; return;
     }
+    if (b.k === 'pic') { run.pic = `<div class="pn-p" role="img" aria-label="${esc(b.alt)}">${b.art}</div>`; return; }
     run = null;
     if (b.k === 'fact') { const x = l.fact[b.id]; add('fact', `<div class="fact"><div class="fact-a" role="img" aria-label="${esc(x.alt)}">${x.art}</div><div class="fact-t"><p class="fact-l">Fun fact</p><h2>${esc(x.t)}</h2><p>${esc(x.p)}</p></div></div>`); }
     else if (b.k === 'trade') add('trade', `<div class="trade">${side('What it gives you', b.plus)}${side('What it costs', b.minus)}</div>`);
     else if (b.k === 'recap') add('recap', `<div class="recap"><h2>If you remember three things</h2><ol>${b.li.map(t => `<li>${inline(t)}</li>`).join('')}</ol></div>`);
     else add(b.k, `<div class="blk b-${b.k}" data-k="${b.k}" data-b="${b.id || ''}"></div>`);
   });
+  pan.forEach(p => { p.say = p.k === 'text' && !p.pic && !/lgnd|recall/.test(p.html) && p.html.replace(/<[^>]+>/g, '').length < 260; });
   /* one page for each panel, except that a line or two of text shares a page with the thing it introduces */
-  const pages = pan.reduce((a, p, i) => { const t = pan[i - 1], last = a[a.length - 1]; if (i && last.length < 2 && t.k === 'text' && t.html.length < 460 && !/lgnd|recall/.test(t.html) && (p.k === 'text' ? !t.h : !['fact', 'trade', 'recap'].includes(p.k))) { if (p.k !== 'text') t.with = true; last.push(i); } else a.push([i]); return a; }, []);
+  const pages = pan.reduce((a, p, i) => { const t = pan[i - 1], last = a[a.length - 1]; if (i && last.length < 2 && t.k === 'text' && !t.pic && !p.pic && t.html.length < 460 && !/lgnd|recall/.test(t.html) && (p.k === 'text' ? !t.h : !['fact', 'trade', 'recap'].includes(p.k))) { if (p.k !== 'text') t.with = true; last.push(i); } else a.push([i]); return a; }, []);
   const tops = []; pages.forEach((g, i) => { const k = pan[g[g.length - 1]].sec; if (!tops.length || tops[tops.length - 1].k !== k) tops.push({ k, t: k < 0 ? 'First thought' : secs[k], at: i, n: 0 }); tops[tops.length - 1].n++; });
   const more = [...l.managers.map(m => [href('m-' + m), MG[m].name, 'Manager']), ...l.articles.map(a => [href('c-' + a), A.C[a].name, 'Article']), [href('builder'), 'Tactic builder', 'Try it yourself']];
   const cover = Object.values(l.boards).find(b => b.steps && Object.keys(b.T).length > 1) || l.boards.thumb || Object.values(l.boards)[0];
-  $('lesson').innerHTML = `<div class="lx lx-${LOOK}" data-at="start">
+  const kit0 = all.indexOf(id), kit = i => (kit0 + i) % KITS; /* each topic wears its own two colours, and each lesson starts with a different pair */
+  $('lesson').innerHTML = `<div class="lx" data-at="start">
     <nav class="lx-bar" aria-label="Parts of this lesson"><a class="lx-back" href="${href('course')}" aria-label="All lessons">←</a><ol>${tops.map((t, i) => `<li style="flex-grow:${t.n}"><button type="button" data-i="${i}"><span class="sr">${esc(t.t)}</span><i></i></button></li>`).join('')}</ol><p class="lx-now"></p></nav>
-    <header class="lx-cover"><div class="lx-art">${still(cover)}</div><div class="lx-ct"><a class="lx-up" href="${href('course')}">Level ${lev.lev.n}: ${esc(lev.lev.name)}</a><h1>${esc(l.title)}</h1></div><div class="lx-cs"><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out">In about ${l.minutes} minutes, you will be able to ${esc(l.outcome)}.</p><ul class="lx-toc">${tops.map((t, i) => t.k < 0 ? '' : `<li><button type="button" data-i="${i}">${esc(t.t)}</button></li>`).join('')}</ul></div></header>
-    <article class="cl-body">${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}${p.again ? ' again' : ''}" hidden>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}</div>`).join('')}</article>
+    <header class="lx-cover"><h1>${esc(l.title)}</h1><div class="lx-cs"><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out">In about ${l.minutes} minutes, you will be able to ${esc(l.outcome)}.</p><p class="lx-lev">Level ${lev.lev.n}: ${esc(lev.lev.name)}</p></div><div class="lx-art" aria-hidden="true"></div>
+      <ol class="lx-toc" aria-label="In this lesson">${tops.map((t, i) => t.k < 0 ? '' : `<li class="kit" data-kit="${kit(i)}" style="--n:${i}"><button type="button" data-i="${i}">${esc(t.t)}</button></li>`).join('')}</ol></header>
+    <article class="cl-body">${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}${p.pic ? ' pics' : ''}${p.say && !p.with ? ' say' : ''}${p.again ? ' again' : ''}" hidden>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}${p.pic || ''}</div>`).join('')}</article>
     <footer class="lx-foot"><h2 class="lx-fin">Full time</h2><div class="lx-fb"><div class="cl-next" id="clNext"></div>
       <section class="lx-more"><h2>See it on the rest of the site</h2><ul>${more.map(([u, t, k]) => `<li><a href="${u}"><span>${k}</span><b>${esc(t)}</b></a></li>`).join('')}</ul></section>
       <section class="lx-src"><h2>Sources</h2><ol>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ol></section></div></footer>
-    <div class="lx-ctl"><button type="button" class="btn" data-a="pback">Back</button><button type="button" class="btn solid" data-a="pnext">Continue</button></div>
-    <div class="lx-pick" role="group" aria-label="Layout options">Layout ${['a', 'c'].map(k => `<button type="button" data-look="${k}" aria-pressed="${k === LOOK}">${k.toUpperCase()}</button>`).join('')}</div></div>`;
+    <div class="lx-ctl"><button type="button" class="btn" data-a="pback">Back</button><button type="button" class="btn solid" data-a="pnext">Continue</button></div></div>`;
   $('lesson').querySelectorAll('[data-ans]').forEach(e => { e.fill = () => { e.innerHTML = inline(l.answer[e.dataset.b][read().guess[e.dataset.ans] || '']); }; e.fill(); });
-  const end = got => { const box = $('clNext'), t = C.L[nx], miss = got ? got.filter(v => v < 2).length : 0; box.innerHTML = `${got ? `<p>${miss ? `Lesson done. ${miss === 1 ? 'One question' : miss + ' questions'} caught you out, so this idea will come back in a few days.` : 'Lesson done, and every answer was the strongest one.'}</p>` : ''}<a class="btn${read().done[id] ? ' solid' : ''}" href="${href('l-' + nx)}">Next: ${esc(t.title)}</a><a href="${href('course')}">All lessons</a>`; };
+  const end = got => { const box = $('clNext'), t = C.L[nx], miss = got ? got.filter(v => v < 2).length : 0; box.innerHTML = `${got ? `<p>${miss ? `Lesson done. ${miss === 1 ? 'One question' : miss + ' questions'} caught you out, so this idea will come back in a few days.` : 'Lesson done, and every answer was the strongest one.'}</p>` : ''}<a class="btn solid" href="${href('l-' + nx)}">Next: ${esc(t.title)}</a><a href="${href('course')}">All lessons</a>`; };
   $('lesson').querySelectorAll('.blk').forEach(e => {
     const k = e.dataset.k, b = e.dataset.b;
     if (k === 'board') stepper(e, l.boards[b]); else if (k === 'guess') guess(e, id, l.guess[b], l.boards[l.guess[b].board], b, after); else if (k === 'explore') explore(e, l.explore[b]);
@@ -186,22 +190,23 @@ export function renderLesson(course, id, D, A, MG) {
     else if (k === 'check') series(e, l.check, { label: i => `Question ${i + 1} of ${l.check.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) missed(id); }, end: got => { write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length; e.innerHTML = `<div class="ask"><p class="why-v">${s} of ${got.length}${s === got.length ? '. You have got this.' : ''}</p>${s < got.length ? '<p>Worth reading the part you missed once more while it is fresh.</p>' : ''}</div>`; end(got); } });
   });
   end(null);
-  $('lesson').querySelectorAll('[data-look]').forEach(e => { e.onclick = () => { try { localStorage.setItem('pt-look', e.dataset.look); } catch (_) { /* the choice lasts until the page closes */ } picked = e.dataset.look; renderLesson(course, id, D, A, MG); window.scrollTo(0, 0); }; });
-  paged(id, pan, pages, tops);
+  /* the cover plays one move from the lesson, once */
+  const art = $('lesson').querySelector('.lx-art'), show = new Board(art, cover, { max: phone() ? innerHeight * .3 : innerHeight * (innerHeight < 800 ? .37 : .39) }); live.push(show); art.querySelectorAll('[role]').forEach(e => e.removeAttribute('role'));
+  if (cover.steps && !reduce) setTimeout(() => { if (live.includes(show)) show.play(states(cover).slice(1), () => {}); }, 900);
+  paged(id, pan, pages, tops, kit);
 }
-/* which layout: ?look=a or c, or the one picked last */
-let LOOK = '', picked = null;
-const look = () => { let k = picked || new URLSearchParams(location.search).get('look'); if (!k) try { k = localStorage.getItem('pt-look'); } catch (_) { /* no saved choice */ } return k === 'a' || k === 'c' ? k : 'a'; };
+const KITS = 5;
 
 /* one page at a time. The bar has a piece for each topic, and it fills as the topic's pages go by. */
-function paged(id, pan, pages, tops) {
+function paged(id, pan, pages, tops, kit) {
   const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...body.children], bs = [...root.querySelectorAll('.lx-bar button')], now = root.querySelector('.lx-now'), [bk, nx] = root.querySelector('.lx-ctl').children, N = pages.length; let i = -1;
   const kept = () => { const p = read(); return p.done[id] ? 0 : (p.at || {})[id] || 0; };
-  const steps = () => { const e = body.querySelector('.pn-board:not([hidden]) .blk'); return i >= 0 && i < N && e && e.step ? e : null; }, label = () => { const e = steps(); return e && e.step(1, true) ? 'Next step' : 'Continue'; };
-  body.querySelectorAll('.b-board').forEach(e => { e.moved = () => { nx.textContent = label(); }; });
+  const steps = () => { const e = body.querySelector('.pn-board:not([hidden]) .blk'); return i >= 0 && i < N && e && e.step ? e : null; }, asked = () => i >= 0 && i < N ? [...body.querySelectorAll('.pn:not([hidden]) .blk')].find(e => 'on' in e) : null, label = () => { const e = steps(), q = asked(); return q ? q.on ? q.on.t : q.over ? 'Continue' : 'Skip the questions' : e && e.step(1, true) ? 'Next step' : 'Continue'; };
+  body.querySelectorAll('.blk').forEach(e => { e.moved = () => { nx.textContent = label(); }; });
   const go = (k, quiet) => {
-    const fwd = k >= i; i = k; const on = pages[i] || [], first = i < 0, end = i >= N; root.dataset.at = first ? 'start' : end ? 'end' : pan[on[on.length - 1]].k; root.style.setProperty('--at', i + 1); body.classList.toggle('show', on.length > 0); body.classList.toggle('two', on.some(n => pan[n].with)); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
-    const T = tops.filter(t => t.at <= i).length - 1;
+    const fwd = k >= i; i = k; const on = pages[i] || [], first = i < 0, end = i >= N; root.dataset.at = first ? 'start' : end ? 'end' : pan[on[on.length - 1]].k; root.classList.toggle('named', on.some(n => pan[n].h && !pan[n].again)); body.classList.toggle('show', on.length > 0); body.classList.toggle('two', on.some(n => pan[n].with)); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
+    const T = tops.filter(t => t.at <= i).length - 1, html = document.documentElement, k0 = html.dataset.kit, k1 = String(kit(first ? 0 : end ? tops.length : T));
+    if (k0 !== k1) { root.style.setProperty('--old', getComputedStyle(root).getPropertyValue('--bg')); html.dataset.kit = k1; } root.classList.toggle('turn', !quiet && k0 !== k1);
     bs.forEach((b, n) => { const t = tops[n]; b.style.setProperty('--p', Math.max(0, Math.min(1, (i - t.at + 1) / t.n))); if (n === T && !end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = first || end ? '' : tops[T].t;
     const back = first && kept() > 0; bk.hidden = first && !back; nx.hidden = end; bk.textContent = back ? 'Start again' : 'Back'; nx.textContent = !first ? label() : back ? 'Carry on where you stopped' : 'Start the lesson';
     if (quiet) return;
@@ -209,7 +214,7 @@ function paged(id, pan, pages, tops) {
     hideTerm(); window.scrollTo(0, 0); root.classList.remove('fwd', 'rev'); void root.offsetWidth; root.classList.add(fwd ? 'fwd' : 'rev');
     const h = first ? root.querySelector('h1') : end ? root.querySelector('.lx-fin') : ps[on[0]].querySelector('h2,h3') || body; h.tabIndex = -1; h.focus({ preventScroll: true });
   };
-  bk.onclick = () => { const e = steps(); if (!e || !e.step(-1)) go(i < 0 ? 0 : i - 1); }; nx.onclick = () => { const e = steps(); if (!e || !e.step(1)) go(i < 0 ? kept() : i + 1); };
+  bk.onclick = () => { const e = steps(); if (!e || !e.step(-1)) go(i < 0 ? 0 : i - 1); }; nx.onclick = () => { const e = steps(), q = asked(); if (q && q.on) q.on.fn(); else if (!e || !e.step(1)) go(i < 0 ? kept() : i + 1); };
   root.querySelectorAll('.lx-bar button,.lx-toc button').forEach(b => { b.onclick = () => go(tops[+b.dataset.i].at); });
   const key = e => { if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowRight', 'ArrowLeft'].includes(e.key) || (e.target.closest && e.target.closest('.cb-svg,input'))) return; const b = e.key === 'ArrowRight' ? nx : i > -1 ? bk : nx; if (!b.hidden) { e.preventDefault(); b.click(); } };
   document.addEventListener('keydown', key); live.push({ host: root, stop: () => document.removeEventListener('keydown', key) }); go(-1, true);

@@ -22,6 +22,8 @@ Most teams defend with a row of players across the pitch in front of their goal.
 
 In front of them stands a second row, the midfield. Coaches call each row a **[[t:line|line]]**, although it is never as straight as they would like. The grass in the middle of the sandwich has a name too. A player there is **[[t:between-the-lines|between the lines]]**.
 
+::pic rows | A row of four defenders and a row of four midfielders, with one opponent standing in the shaded grass between them.
+
 ::board gap
 
 ## Three neighbours, one problem
@@ -42,6 +44,8 @@ You can stand between the lines in the centre too, and it is a wonderful place t
 
 The half-space has one more thing going for it. From the wing, you have to turn inside to see the goal. From dead centre, you have to turn your back on it to look for the wing. From the half-space, a player facing forward can see both.
 
+::pic sight | A player in the half-space, facing forward, can see both the goal and the wing.
+
 ::trade
 + One player can hold the attention of three defenders, which frees teammates without touching the ball.
 + A player who receives there can shoot, slip a pass behind, or find the wing, all from one position.
@@ -54,6 +58,8 @@ Spain won the tournament, and they got the ball into the middle far more often t
 
 Now the other half of the story. Germany made even more of those passes, 72 a game, and went out in the group stage. Getting into good places helps. It does not finish the job.
 
+::pic passes | Passes into the middle per game at the 2023 Women’s World Cup. Germany 72, out in the group stage. Spain 55, champions. The average team 38.
+
 In the men’s game, Manchester City played Kevin De Bruyne and David Silva in these gaps from the start of 2016–17. They were midfielders given the freedom to stand where the question was hardest. One common answer from defenders is a third centre-back, which you will meet later: one can step out, and two still stay home.
 
 ::answer whosejob
@@ -65,6 +71,8 @@ In the men’s game, Manchester City played Kevin De Bruyne and David Silva in t
 ## “The half-space is a magic zone” {Common mistake}
 
 It is a strip of grass. If a midfielder is standing on your toes, you are in the half-space and you are also marked. What matters is the doubt: being near several defenders and belonging to none. When they shuffle across, the gap moves, and you have to move with it.
+
+::pic toes | A player in the half-space with an opponent right on top of them. Half-space, yes. Free, no.
 
 People also argue about the edges. Some draw the half-space exactly from the paint, as we do. Others say it shifts with the defenders. For watching a match, both camps would send you to the same place: between the full-back and the centre-back.
 
@@ -82,3 +90,5 @@ People also argue about the edges. Some draw the half-space exactly from the pai
 ## In the next match you watch {Watch for this}
 
 Find the gap between one full-back and the centre-back next to them. Watch only that gap for five minutes. Who keeps arriving in it? And when they do, which defender points at somebody else?
+
+::pic gapq | The gap between the full-back and the centre-back, with a question mark in it.
