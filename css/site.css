@@ -984,14 +984,16 @@ header.top{view-transition-name:site-head}
    One topic or task to a page. The contents list sits straight on the background artwork (drawn by js/field-art.js: the ground each of two
    teams controls, as a contour map); the page itself is a plain full-height column. Everything lines up on one grid: words in the wide
    column, whatever explains them in the narrow one. Boxes are kept for boards, answers and trade-offs; the rest is type, space and thin rules. */
-.lx{--paper:#f4f8f3;--ground:#e7ede7;--mark:rgba(24,70,46,.17);--glow:rgba(24,96,58,.13);--ink:#14201a;--soft:#3b4a42;--muted:#4f5d55;--line:#d6dfd8;--line-strong:#a3b1a8;--accent:#17693f;--accent-hover:#0f4f2f;--accent-ink:#fff;--accent-soft:#e6f1e9;--panel:#fbfdfa;--panel2:#eaf1ea;--btn:#14392a;--btn-h:#0c281d;--btn-ink:#fff;
+.lx{--paper:#f5f5f1;--ground:#e6e6e1;--mark:rgba(48,50,44,.24);--glow:rgba(28,98,62,.36);--ink:#1b1c19;--soft:#42443e;--muted:#56584f;--line:#dadad3;--line-strong:#a9aaa0;--accent:#1d6a45;--accent-hover:#124a2f;--accent-ink:#fff;--accent-soft:#e8f0e8;--panel:#fdfdfb;--panel2:#f0f0eb;--btn:#25272a;--btn-h:#101113;--btn-ink:#fff;
   --blue:#23589a;--blue-soft:#e8eff6;--red:#a63a20;--red-soft:#f9ebe5;--good:#17693f;--bad:#a63a20;--board:#123826;
-  --head:"Schibsted Grotesk",system-ui,sans-serif;--ui:"Schibsted Grotesk",system-ui,sans-serif;--read:"Source Serif 4",Georgia,serif;--hw:700;--ls:-.022em;--ls2:-.01em;--body:var(--ui);
+  --head:"Newsreader",Georgia,serif;--ui:"Public Sans",system-ui,sans-serif;--read:"Public Sans",system-ui,sans-serif;--hw:600;--ls:-.025em;--ls2:-.01em;--body:var(--ui);
   --hd:67px;--pad:clamp(28px,4vw,72px);--t:clamp(1.1875rem,.98rem + .3vw,1.5rem);--gap:clamp(32px,3.6vw,64px);--r:6px;
   position:relative;margin-inline:calc(50% - 50vw);width:100vw;overflow-x:clip;min-height:calc(100svh - var(--hd));font-family:var(--ui);color:var(--ink);background:var(--ground)}
-:root[data-theme="dark"] .lx{--paper:#131917;--ground:#0c1210;--mark:rgba(150,205,175,.15);--glow:rgba(60,150,100,.2);--ink:#e8edea;--soft:#c0cac4;--muted:#94a19a;--line:#28322d;--line-strong:#4a5851;--accent:#83c9a0;--accent-hover:#a5dcbb;--accent-ink:#0c1210;--accent-soft:#19281f;--panel:#171e1b;--panel2:#1c2521;--btn:#e8edea;--btn-h:#fff;--btn-ink:#101614;--blue:#9dbfe6;--blue-soft:#1a2430;--red:#eba08a;--red-soft:#2c1d18;--good:#83c9a0;--bad:#eba08a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx{--paper:#131917;--ground:#0c1210;--mark:rgba(150,205,175,.15);--glow:rgba(60,150,100,.2);--ink:#e8edea;--soft:#c0cac4;--muted:#94a19a;--line:#28322d;--line-strong:#4a5851;--accent:#83c9a0;--accent-hover:#a5dcbb;--accent-ink:#0c1210;--accent-soft:#19281f;--panel:#171e1b;--panel2:#1c2521;--btn:#e8edea;--btn-h:#fff;--btn-ink:#101614;--blue:#9dbfe6;--blue-soft:#1a2430;--red:#eba08a;--red-soft:#2c1d18;--good:#83c9a0;--bad:#eba08a}}
-.lx-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+:root[data-theme="dark"] .lx{--paper:#191a18;--ground:#10110f;--mark:rgba(222,224,212,.15);--glow:rgba(130,205,165,.4);--ink:#eeeee9;--soft:#c8c8c0;--muted:#9d9e95;--line:#2e302b;--line-strong:#55574f;--accent:#8accaa;--accent-hover:#b0dec6;--accent-ink:#0c1210;--accent-soft:#1d2a22;--panel:#1e1f1c;--panel2:#252622;--btn:#eeeee9;--btn-h:#fff;--btn-ink:#161714;--blue:#9dbfe6;--blue-soft:#1a2430;--red:#eba08a;--red-soft:#2c1d18;--good:#83c9a0;--bad:#eba08a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx{--paper:#191a18;--ground:#10110f;--mark:rgba(222,224,212,.15);--glow:rgba(130,205,165,.4);--ink:#eeeee9;--soft:#c8c8c0;--muted:#9d9e95;--line:#2e302b;--line-strong:#55574f;--accent:#8accaa;--accent-hover:#b0dec6;--accent-ink:#0c1210;--accent-soft:#1d2a22;--panel:#1e1f1c;--panel2:#252622;--btn:#eeeee9;--btn-h:#fff;--btn-ink:#161714;--blue:#9dbfe6;--blue-soft:#1a2430;--red:#eba08a;--red-soft:#2c1d18;--good:#83c9a0;--bad:#eba08a}}
+:root:has(.lx){--head-bg:rgba(241,241,237,.92)}:root[data-theme="dark"]:has(.lx){--head-bg:rgba(20,21,19,.92)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(.lx){--head-bg:rgba(20,21,19,.92)}}
+.lx-bg{position:fixed;inset:var(--hd) 0 0;width:100%;height:calc(100% - var(--hd));pointer-events:none}
 .lx-wrap{position:relative;display:grid;grid-template-columns:clamp(236px,17vw,330px) minmax(0,1fr);max-width:1760px;min-height:inherit;margin-inline:auto;padding-inline:clamp(24px,2.6vw,48px)}
 .lx p{text-wrap:pretty}.lx :is(h1,h2,h3){font-family:var(--head);font-weight:var(--hw);text-transform:none;color:var(--ink);text-wrap:balance;outline:none;margin:0;max-width:none}
 
@@ -1059,7 +1061,7 @@ header.top{view-transition-name:site-head}
 /* the first page and the last stand on the artwork itself */
 .lx:is([data-at=start],[data-at=end]) :is(.lx-sheet,.lx-ctl){background:none;border-color:transparent}
 .lx-cover{display:none;flex:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:center;padding:clamp(28px,3.4vw,64px) 0 clamp(28px,3.4vw,64px) var(--pad)}.lx[data-at=start] .lx-cover{display:grid}
-.lx h1,.lx .lx-fin{font-size:clamp(2.75rem,1.4rem + 2.9vw,4.75rem);line-height:1.04;letter-spacing:var(--ls)}.lx-dek{font:400 calc(var(--t)*1.08)/1.5 var(--read);margin-top:20px;color:var(--soft);max-width:26em}
+.lx h1,.lx .lx-fin{font-size:clamp(3rem,1.5rem + 3.2vw,5.25rem);line-height:1;letter-spacing:var(--ls)}.lx-dek{font:400 calc(var(--t)*1.08)/1.5 var(--read);margin-top:20px;color:var(--soft);max-width:26em}
 .lx-out{margin-top:28px;padding-top:16px;border-top:1px solid var(--line-strong);font-size:1.0625rem;line-height:1.5;max-width:30em}.lx-out b{display:block;font-weight:600;color:var(--muted);font-size:1rem}.lx-lev{margin-top:16px;color:var(--muted);font-size:1rem}
 .lx-art{position:relative;z-index:1;border-radius:var(--r);overflow:hidden;background:var(--board)}
 .lx .lx-foot{display:none;margin:0;padding:clamp(32px,3.4vw,60px) 0 40px var(--pad);font-size:1.0625rem;line-height:1.5}.lx .lx-foot::before{display:none}.lx[data-at=end] .lx-foot{display:block;flex:1}

@@ -1,29 +1,16 @@
-/* Looks on trial for the lesson pages. Loaded only by the preview's switcher (js/looks.js). Once one is chosen, move it into site.css and delete this file. */
-@font-face{font-family:'Libre Franklin';font-weight:200 900;font-display:swap;src:url(../fonts/libre-franklin-latin-var.woff2) format('woff2')}
-@font-face{font-family:'Newsreader';font-weight:200 900;font-display:swap;src:url(../fonts/newsreader-latin-var.woff2) format('woff2')}
-@font-face{font-family:'Public Sans';font-weight:200 900;font-display:swap;src:url(../fonts/public-sans-latin-var.woff2) format('woff2')}
-@font-face{font-family:'Hanken Grotesk';font-weight:200 900;font-display:swap;src:url(../fonts/hanken-grotesk-latin-var.woff2) format('woff2')}
-@font-face{font-family:'Bricolage Grotesque';font-weight:200 900;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-var.woff2) format('woff2')}
-.lx.lx[data-look=zones]{--head:"Libre Franklin",system-ui,sans-serif;--ui:"Libre Franklin",system-ui,sans-serif;--read:"Libre Franklin",system-ui,sans-serif;--hw:800;--ls:-.03em;--ls2:-.015em;--paper:#f3f7fa;--ground:#e3e9ef;--mark:rgba(32,66,100,.2);--glow:rgba(38,84,130,.13);--ink:#131c26;--soft:#364453;--muted:#4b5a69;--line:#d3dce4;--line-strong:#9dacba;--accent:#1f5a8c;--accent-hover:#164468;--accent-soft:#e4edf5;--panel:#fcfdfe;--panel2:#edf2f7;--btn:#17324d;--btn-h:#0e2338}
-:root[data-theme="dark"] .lx.lx[data-look=zones]{--paper:#121820;--ground:#0b1017;--mark:rgba(150,185,225,.17);--glow:rgba(70,120,180,.2);--ink:#e7ecf2;--soft:#bdc8d3;--muted:#91a0af;--line:#25303b;--line-strong:#46566a;--accent:#8fbde8;--accent-hover:#b3d3f2;--accent-soft:#17242f;--panel:#161e27;--panel2:#1b2530;--btn:#e7ecf2;--btn-h:#fff;--btn-ink:#10161d}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx.lx[data-look=zones]{--paper:#121820;--ground:#0b1017;--mark:rgba(150,185,225,.17);--glow:rgba(70,120,180,.2);--ink:#e7ecf2;--soft:#bdc8d3;--muted:#91a0af;--line:#25303b;--line-strong:#46566a;--accent:#8fbde8;--accent-hover:#b3d3f2;--accent-soft:#17242f;--panel:#161e27;--panel2:#1b2530;--btn:#e7ecf2;--btn-h:#fff;--btn-ink:#10161d}}
-.lx.lx[data-look=stands]{--head:"Newsreader",Georgia,serif;--ui:"Public Sans",system-ui,sans-serif;--read:"Public Sans",system-ui,sans-serif;--hw:600;--ls:-.025em;--ls2:-.01em;--paper:#f5f5f1;--ground:#e6e6e1;--mark:rgba(48,50,44,.24);--glow:rgba(28,98,62,.36);--ink:#1b1c19;--soft:#42443e;--muted:#56584f;--line:#dadad3;--line-strong:#a9aaa0;--accent:#1d6a45;--accent-hover:#124a2f;--accent-soft:#e8f0e8;--panel:#fdfdfb;--panel2:#f0f0eb;--btn:#25272a;--btn-h:#101113}
-:root[data-theme="dark"] .lx.lx[data-look=stands]{--paper:#191a18;--ground:#10110f;--mark:rgba(222,224,212,.15);--glow:rgba(130,205,165,.4);--ink:#eeeee9;--soft:#c8c8c0;--muted:#9d9e95;--line:#2e302b;--line-strong:#55574f;--accent:#8accaa;--accent-hover:#b0dec6;--accent-soft:#1d2a22;--panel:#1e1f1c;--panel2:#252622;--btn:#eeeee9;--btn-h:#fff;--btn-ink:#161714}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx.lx[data-look=stands]{--paper:#191a18;--ground:#10110f;--mark:rgba(222,224,212,.15);--glow:rgba(130,205,165,.4);--ink:#eeeee9;--soft:#c8c8c0;--muted:#9d9e95;--line:#2e302b;--line-strong:#55574f;--accent:#8accaa;--accent-hover:#b0dec6;--accent-soft:#1d2a22;--panel:#1e1f1c;--panel2:#252622;--btn:#eeeee9;--btn-h:#fff;--btn-ink:#161714}}
-.lx.lx[data-look=net]{--head:"Bricolage Grotesque",system-ui,sans-serif;--ui:"Hanken Grotesk",system-ui,sans-serif;--read:"Hanken Grotesk",system-ui,sans-serif;--hw:700;--ls:-.025em;--ls2:-.012em;--paper:#f1f7f7;--ground:#dfe9ea;--mark:rgba(8,84,94,.2);--glow:rgba(12,110,122,.2);--ink:#0f2023;--soft:#334a4e;--muted:#466064;--line:#cddbdc;--line-strong:#93abad;--accent:#0b6670;--accent-hover:#074a52;--accent-soft:#e0efef;--panel:#fcfefe;--panel2:#e9f2f2;--btn:#0b3f47;--btn-h:#062b31}
-:root[data-theme="dark"] .lx.lx[data-look=net]{--paper:#101a1c;--ground:#091113;--mark:rgba(120,205,212,.17);--glow:rgba(60,170,180,.2);--ink:#e5eeee;--soft:#b9c8ca;--muted:#8ba0a3;--line:#22312f;--line-strong:#425759;--accent:#7fcad0;--accent-hover:#aadfe3;--accent-soft:#14272a;--panel:#142022;--panel2:#19282a;--btn:#e5eeee;--btn-h:#fff;--btn-ink:#0c1719}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx.lx[data-look=net]{--paper:#101a1c;--ground:#091113;--mark:rgba(120,205,212,.17);--glow:rgba(60,170,180,.2);--ink:#e5eeee;--soft:#b9c8ca;--muted:#8ba0a3;--line:#22312f;--line-strong:#425759;--accent:#7fcad0;--accent-hover:#aadfe3;--accent-soft:#14272a;--panel:#142022;--panel2:#19282a;--btn:#e5eeee;--btn-h:#fff;--btn-ink:#0c1719}}
-.lx.lx[data-look=stands] :is(h1,.lx-fin){font-size:clamp(3rem,1.5rem + 3.2vw,5.25rem);line-height:1}
-.lx.lx:is([data-look=zones],[data-look=stands],[data-look=net]) .cl-body{line-height:1.62}.lx.lx[data-look=zones]{--t:clamp(1.125rem,.94rem + .28vw,1.4375rem)}
+/* Artworks on trial for the lesson pages: only their tones and the preview's switcher (js/looks.js). Delete once one is chosen. */
+.lx.lx[data-look=mosaic]{--mark:rgba(48,50,44,.3);--glow:rgba(28,98,62,.44)}
+:root[data-theme="dark"] .lx.lx[data-look=mosaic]{--mark:rgba(222,224,212,.2);--glow:rgba(130,205,165,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx.lx[data-look=mosaic]{--mark:rgba(222,224,212,.2);--glow:rgba(130,205,165,.4)}}
+.lx.lx[data-look=park]{--mark:rgba(48,50,44,.34);--glow:rgba(28,98,62,.32)}
+:root[data-theme="dark"] .lx.lx[data-look=park]{--mark:rgba(222,224,212,.22);--glow:rgba(130,205,165,.27)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx.lx[data-look=park]{--mark:rgba(222,224,212,.22);--glow:rgba(130,205,165,.27)}}
+.lx.lx[data-look=plan]{--mark:rgba(48,50,44,.3);--glow:rgba(28,98,62,.2)}
+:root[data-theme="dark"] .lx.lx[data-look=plan]{--mark:rgba(222,224,212,.2);--glow:rgba(130,205,165,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx.lx[data-look=plan]{--mark:rgba(222,224,212,.2);--glow:rgba(130,205,165,.16)}}
+.lx.lx[data-look=streets]{--mark:rgba(48,50,44,.3);--glow:rgba(28,98,62,.36)}
+:root[data-theme="dark"] .lx.lx[data-look=streets]{--mark:rgba(222,224,212,.19);--glow:rgba(130,205,165,.34)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lx.lx[data-look=streets]{--mark:rgba(222,224,212,.19);--glow:rgba(130,205,165,.34)}}
 .lk{position:relative;z-index:15;display:flex;align-items:center;gap:4px 20px;min-height:48px;padding:0 clamp(20px,2.6vw,48px);background:var(--ink);color:var(--paper);font:500 .9375rem/1.3 system-ui,sans-serif;overflow-x:auto;white-space:nowrap}
 .lk>*{flex:none}@media(max-width:600px){.lk{gap:18px}.lk span{display:none}}
 .lk button{min-height:48px;padding:0 2px;border:0;border-bottom:3px solid transparent;border-top:3px solid transparent;background:none;color:inherit;font:inherit;opacity:.75;cursor:pointer}.lk button:hover{opacity:1}.lk [aria-pressed=true]{opacity:1;font-weight:700;border-bottom-color:currentColor}.lk button:focus-visible{outline-color:currentColor;outline-offset:-4px}
-:root:has(.lx[data-look=zones]){--head-bg:rgba(238,243,247,.92)}
-:root[data-theme="dark"]:has(.lx[data-look=zones]){--head-bg:rgba(14,20,28,.92)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(.lx[data-look=zones]){--head-bg:rgba(14,20,28,.92)}}
-:root:has(.lx[data-look=stands]){--head-bg:rgba(241,241,237,.92)}
-:root[data-theme="dark"]:has(.lx[data-look=stands]){--head-bg:rgba(20,21,19,.92)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(.lx[data-look=stands]){--head-bg:rgba(20,21,19,.92)}}
-:root:has(.lx[data-look=net]){--head-bg:rgba(235,243,243,.92)}
-:root[data-theme="dark"]:has(.lx[data-look=net]){--head-bg:rgba(11,20,22,.92)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(.lx[data-look=net]){--head-bg:rgba(11,20,22,.92)}}
