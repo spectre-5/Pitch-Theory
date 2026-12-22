@@ -312,7 +312,7 @@
        35
       ],
       "beat": "Shot · five still behind the ball",
-      "cap": "Shot. The five behind the ball never moved, so if it is cleared City can win it straight back."
+      "cap": "Shot. The five behind the ball never moved, so if it is cleared, City can win it straight back."
      }
     ]
    },
@@ -375,7 +375,7 @@
          3
         ],
         "beat": "Forced long → won",
-        "cap": "With no safe pass they go long. City’s centre-backs, already near halfway, win it easily.",
+        "cap": "With no safe pass, they go long. City’s centre-backs, already near halfway, win it easily.",
         "w": 1
        }
       ]
@@ -1037,7 +1037,7 @@
     "steps": [
      {
       "b": 0,
-      "beat": "Man-to-man from the first pass",
+      "beat": "Man to man from the first pass",
       "cap": "Their keeper has it. Every PSG player has already picked up a direct opponent."
      },
      {
@@ -1058,7 +1058,7 @@
        3
       ],
       "beat": "Ball to FB → winger, RB, CB all shuffle up",
-      "cap": "He goes out to the full-back. The winger jumps, the right-back pushes right up onto their winger, and a centre-back steps across behind him: a chain of replacements."
+      "cap": "He plays it out to the full-back. The winger jumps, the right-back pushes right up onto their winger, and a centre-back steps across behind him: a chain of replacements."
      },
      {
       "b": [
@@ -1311,7 +1311,7 @@
          6
         ],
         "beat": "Pass across → far 8 jumps",
-        "cap": "He squeezes a pass across to a team-mate, but the far-side 8 was already moving to cut it."
+        "cap": "He squeezes a pass across to a teammate, but the far-side 8 was already moving to cut it."
        },
        {
         "b": [
@@ -1948,7 +1948,7 @@
      {
       "b": 7,
       "beat": "Into midfield → 6 steps in",
-      "cap": "He plays into their 8, but the 6 behind is marking him man-to-man and steps in from behind.",
+      "cap": "He plays into their 8, but the 6 behind is marking him man to man and steps in from behind.",
       "mv": "6:72,44",
       "spot": [
        6
@@ -2401,7 +2401,7 @@
      },
      {
       "b": 4,
-      "beat": "Ball wide → right side doubles",
+      "beat": "Ball wide → right side doubles up",
       "cap": "The ball goes wide. The right-sided midfielder and the right-back close him down together.",
       "mv": "10:40,56 4:29,54",
       "spot": [
@@ -3233,7 +3233,7 @@
        1
       ],
       "beat": "Ball wide → the 8 presses, the braccetto follows",
-      "cap": "He goes out to their right-back. The nearest 8 presses out to him, and the left centre-back follows their winger into midfield. The wing-backs stay in the back line."
+      "cap": "He plays it out to their right-back. The nearest 8 presses out to him, and the left centre-back follows their winger into midfield. The wing-backs stay in the back line."
      },
      {
       "b": [
@@ -3840,7 +3840,7 @@
        3
       ],
       "beat": "To the full-back → wing-back jumps",
-      "cap": "He goes out to the full-back. The right wing-back jumps all the way up, and the right centre-back follows their winger."
+      "cap": "He plays it out to the full-back. The right wing-back jumps all the way up, and the right centre-back follows their winger."
      },
      {
       "b": [
@@ -4446,7 +4446,7 @@
      {
       "b": 8,
       "beat": "Slide to the left 10",
-      "cap": "A slide pass to the left-sided 10 arriving in the box.",
+      "cap": "A slide-rule pass to the left-sided 10 arriving in the box.",
       "mv": "8:96,26",
       "spot": [
        8
@@ -7022,7 +7022,7 @@
        8,
        1
       ],
-      "beat": "Ball wide → winger drops to double",
+      "beat": "Ball wide → winger drops to double up",
       "cap": "The ball goes out to their right-back. The left winger drops to help the full-back, so their winger meets two players."
      },
      {
@@ -7102,7 +7102,7 @@
      {
       "b": 10,
       "beat": "The 10 on the ball",
-      "cap": "The 10 has it; seven team-mates stay behind him.",
+      "cap": "The 10 has it; seven teammates stay behind him.",
       "spot": [
        10
       ]
@@ -8081,7 +8081,7 @@
     "label": "2011 final",
     "data": "events",
     "team": "Barcelona 2010–11",
-    "why": "This is the same positional play at his Barcelona, the nearest match in the free data the site uses."
+    "why": "This is the same positional play at his Barcelona. It is the nearest match in the free data the site uses."
    },
    {
     "label": "2009 final",
@@ -8090,7 +8090,7 @@
     "note": "Guardiola’s first season. United clear the ball only as far as Xavi, and his cross from the right is headed in by Messi, the smallest player on the pitch.",
     "data": "events",
     "team": "Barcelona 2008–09",
-    "why": "This is the same positional play in his first season at Barcelona, the nearest match in the free data the site uses."
+    "why": "This is the same positional play in his first season at Barcelona. It is the nearest match in the free data the site uses."
    }
   ],
   "luis-enrique": [
@@ -8101,7 +8101,7 @@
     "label": "Barcelona 2015",
     "data": "events",
     "team": "Barcelona 2014–15",
-    "why": "This is his treble-winning Barcelona, the nearest match in the free data the site uses."
+    "why": "This is his treble-winning Barcelona. It is the nearest match in the free data the site uses."
    },
    {
     "label": "Spain 2022",
@@ -8114,7 +8114,7 @@
     ],
     "data": "360",
     "team": "Spain 2022",
-    "why": "This is his Spain, the possession side he coached before Paris, the nearest match in the free data the site uses."
+    "why": "This is his Spain, the possession side he coached before Paris. It is the nearest match in the free data the site uses."
    }
   ],
   "klopp": [
@@ -8172,7 +8172,7 @@
     "label": "Spain 2022",
     "data": "360",
     "team": "Germany 2022",
-    "why": "This is his Germany at the 2022 World Cup, a different team and a different time, the nearest match in the free data the site uses."
+    "why": "This is his Germany at the 2022 World Cup, a different team and a different time. It is the nearest match in the free data the site uses."
    }
   ],
   "ancelotti": [
@@ -8183,7 +8183,7 @@
     "label": "2014 final",
     "data": "events",
     "team": "Real Madrid 2013–14",
-    "why": "This is his first Madrid side, the one that won La Décima, the nearest match in the free data the site uses."
+    "why": "This is his first Madrid side, the one that won La Décima. It is the nearest match in the free data the site uses."
    },
    {
     "label": "2005 final",
@@ -8196,7 +8196,7 @@
     ],
     "data": "events",
     "team": "AC Milan 2004–05",
-    "why": "This is his Milan, two decades earlier, the nearest match in the free data the site uses."
+    "why": "This is his Milan, two decades earlier. It is the nearest match in the free data the site uses."
    },
    {
     "label": "2007 final",
@@ -8209,7 +8209,7 @@
     ],
     "data": "events",
     "team": "AC Milan 2006–07",
-    "why": "This is his Milan, two decades earlier, the nearest match in the free data the site uses."
+    "why": "This is his Milan, two decades earlier. It is the nearest match in the free data the site uses."
    }
   ],
   "mourinho": [
@@ -8243,7 +8243,7 @@
     "label": "Sevilla 2015",
     "data": "events",
     "team": "Sevilla 2015–16",
-    "why": "This is his Sevilla, the nearest match in the free data the site uses."
+    "why": "This is his Sevilla. It is the nearest match in the free data the site uses."
    }
   ],
   "nagelsmann": [
@@ -8264,7 +8264,7 @@
     "label": "Dortmund 2015",
     "data": "events",
     "team": "Borussia Dortmund 2015–16",
-    "why": "This is his Dortmund, the nearest match in the free data the site uses."
+    "why": "This is his Dortmund. It is the nearest match in the free data the site uses."
    }
   ],
   "pochettino": [
@@ -8286,7 +8286,7 @@
     "label": "Genoa 2016",
     "data": "events",
     "team": "Genoa 2015–16",
-    "why": "This is the man-to-man press at Genoa, before Atalanta, the nearest match in the free data the site uses."
+    "why": "This is the man-to-man press at Genoa, before Atalanta. It is the nearest match in the free data the site uses."
    }
   ],
   "michels": [
@@ -8374,7 +8374,7 @@
     "label": "Final 2011",
     "data": "events",
     "team": "Manchester United 2010–11",
-    "why": "This is his United twelve years later, the nearest match in the free data the site uses."
+    "why": "This is his United twelve years later. It is the nearest match in the free data the site uses."
    },
    {
     "label": "Arsenal 2004",
@@ -8383,7 +8383,7 @@
     "note": "A late equaliser against the Invincibles. Scholes and Solskjær combine on the right and Saha finishes.",
     "data": "events",
     "team": "Manchester United 2003–04",
-    "why": "This is his United five years later, the nearest match in the free data the site uses."
+    "why": "This is his United five years later. It is the nearest match in the free data the site uses."
    }
   ],
   "menotti": [
@@ -8398,7 +8398,7 @@
     ],
     "data": "events",
     "team": "Barcelona 1982–83",
-    "why": "This is his Barcelona five years later, the nearest match in the free data the site uses."
+    "why": "This is his Barcelona five years later. It is the nearest match in the free data the site uses."
    },
    {
     "label": "Opener 1983",
@@ -8411,7 +8411,7 @@
     ],
     "data": "events",
     "team": "Barcelona 1982–83",
-    "why": "This is his Barcelona five years later, the nearest match in the free data the site uses."
+    "why": "This is his Barcelona five years later. It is the nearest match in the free data the site uses."
    }
   ],
   "wenger": [
@@ -8444,7 +8444,7 @@
     ],
     "data": "360",
     "team": "Netherlands 2022",
-    "why": "This is his last team, the Netherlands at the 2022 World Cup, 27 years later, the nearest match in the free data the site uses."
+    "why": "This is his last team, the Netherlands at the 2022 World Cup, 27 years later. It is the nearest match in the free data the site uses."
    },
    {
     "label": "Free kick 2022",
@@ -8457,7 +8457,7 @@
     ],
     "data": "360",
     "team": "Netherlands 2022",
-    "why": "This is his last team, the Netherlands at the 2022 World Cup, 27 years later, the nearest match in the free data the site uses."
+    "why": "This is his last team, the Netherlands at the 2022 World Cup, 27 years later. It is the nearest match in the free data the site uses."
    }
   ],
   "wiegman": [
@@ -8880,7 +8880,7 @@
    "roles": [
     [
      "Inverted full-back",
-     "Zinchenko in 2022–23, later Timber and Calafiori, step into midfield."
+     "Zinchenko in 2022–23, and later Timber and Calafiori, stepped into midfield."
     ],
     [
      "Creative right 8",
@@ -9105,7 +9105,7 @@
      "man": false
     },
     "press": {
-     "t": "Man-to-man from the first pass. When the ball goes wide, a chain of players steps up one position each to keep everyone marked.",
+     "t": "Man to man from the first pass. When the ball goes wide, a chain of players steps up one position each to keep everyone marked.",
      "p": "30,34 80,10 56,11 49,34 56,57 68,26 81,34 68,42 90,26 90,43 82,58",
      "b": [
       92,
@@ -9125,7 +9125,7 @@
      "man": true
     },
     "block": {
-     "t": "Rarely needed. When it happens it is a mid-high 4-4-2.",
+     "t": "Rarely needed. When it happens, it is a mid-high 4-4-2.",
      "p": "16,34 36,16 34,29 34,40 37,52 46,30 48,16 46,42 60,28 62,40 50,54",
      "b": [
       58,
@@ -9140,7 +9140,7 @@
    "roles": [
     [
      "Pressing false 9",
-     "Dembélé drops, links play and leads the press. After the 2025 final Luis Enrique said the way Dembélé defended was “how you lead a team”."
+     "Dembélé drops, links play and leads the press. After the 2025 final, Luis Enrique said the way Dembélé defended was “how you lead a team”."
     ],
     [
      "Full-back as playmaker",
@@ -9588,7 +9588,7 @@
      "man": false
     },
     "attack": {
-     "t": "A 3-2-5. The wing-backs, Frimpong and Grimaldo, play as wingers and two 10s, led by Wirtz, live in the half-spaces. Third-man runs and cut-backs.",
+     "t": "A 3-2-5. The wing-backs, Frimpong and Grimaldo, play as wingers, and two 10s, led by Wirtz, live in the half-spaces. Third-man runs and cut-backs.",
      "p": "22,34 50,16 46,34 52,52 84,6 60,30 62,42 88,62 84,24 92,34 84,44",
      "b": [
       89.3,
@@ -10695,7 +10695,7 @@
     "p": [
      [
       "Alisson",
-      "Sweeper keeper behind a high line, and a long passer to the front three."
+      "Sweeper-keeper behind a high line, and a long passer to the front three."
      ],
      [
       "Robertson",
@@ -11062,7 +11062,7 @@
      "man": false
     },
     "block": {
-     "t": "A narrow, deep 4-4-2. When the ball goes wide the near wide midfielder tucks in almost to the box and the far one to the edge of the area.",
+     "t": "A narrow, deep 4-4-2. When the ball goes wide, the near wide midfielder tucks in almost to the box and the far one to the edge of the area.",
      "p": "6,34 18,20 17,30 17,38 19,48 32,18 30,29 30,39 33,50 46,30 48,40",
      "b": [
       58,
@@ -11194,7 +11194,7 @@
      ],
      [
       "Filipe Luís",
-      "Left-back who overlaps when the ball is won and crosses."
+      "Left-back who overlaps and crosses when the ball is won."
      ],
      [
       "Godín",
@@ -11534,7 +11534,7 @@
      "man": false
     },
     "block": {
-     "t": "A 5-3-2 mid-block. When the ball goes wide Barella goes out and Pavard follows the run behind him; Çalhanoğlu slides across to close the gap Barella leaves.",
+     "t": "A 5-3-2 mid-block. When the ball goes wide, Barella goes out and Pavard follows the run behind him; Çalhanoğlu slides across to close the gap Barella leaves.",
      "p": "9,36 26,24 25,36 26,46 28,10 44,26 42,36 44,46 30,58 56,30 58,42",
      "b": [
       58,
@@ -12240,7 +12240,7 @@
    "roles": [
     [
      "Back-three switches",
-     "He moves between back three and back four."
+     "He moves between a back three and a back four."
     ],
     [
      "Double pivot",
@@ -12401,7 +12401,7 @@
    "idea": "Positional play that baits the press: invite pressure to create space behind it.",
    "ph": {
     "build": {
-     "t": "A very deep 4+2. The keeper and centre-backs wait with a foot on the ball until opponents commit, then play through or round them.",
+     "t": "A very deep 4+2. The keeper and centre-backs wait with a foot on the ball until opponents commit, then play through or around them.",
      "p": "6,34 22,6 10,20 10,48 22,62 22,28 22,40 38,34 62,4 48,34 62,64",
      "b": [
       7.5,
@@ -12499,7 +12499,7 @@
    "views": [
     [
      "Sky Sports",
-     "Provoking the press is the hallmark: if opponents back off Brighton dominate, and if they get sucked in Brighton play through.",
+     "Provoking the press is the hallmark: if opponents back off, Brighton dominate, and if they get sucked in, Brighton play through.",
      "https://www.skysports.com/football/news/11095/12810847/roberto-de-zerbis-brighton-tactics-explained-provoking-the-opposition-press-by-becoming-the-possession-kings"
     ],
     [
@@ -13232,7 +13232,7 @@
     "p": [
      [
       "Neuer",
-      "Sweeper keeper behind the high line."
+      "Sweeper-keeper behind the high line."
      ],
      [
       "Davies",
@@ -13884,7 +13884,7 @@
     "p": [
      [
       "Vicario",
-      "Sweeper keeper behind a line near halfway."
+      "Sweeper-keeper behind a line near halfway."
      ],
      [
       "Udogie",
@@ -14106,7 +14106,7 @@
     "p": [
      [
       "Lloris",
-      "Sweeper keeper and captain."
+      "Sweeper-keeper and captain."
      ],
      [
       "Rose",
@@ -14239,7 +14239,7 @@
      "man": false
     },
     "attack": {
-     "t": "Anyone can turn up anywhere: full-backs overlap, midfielders run beyond the 9, and whoever leaves a position has it filled by the nearest team-mate.",
+     "t": "Anyone can turn up anywhere: full-backs overlap, midfielders run beyond the 9, and whoever leaves a position has it filled by the nearest teammate.",
      "p": "28,34 82,10 54,26 54,42 70,58 62,34 84,26 76,46 92,20 86,36 92,50",
      "b": [
       82,
@@ -14283,7 +14283,7 @@
      "man": false
     },
     "block": {
-     "t": "Rarely deep. When pushed back the line still holds high and squeezes, with the keeper sweeping behind it.",
+     "t": "Rarely deep. When pushed back, the line still holds high and squeezes, with the keeper sweeping behind it.",
      "p": "20,34 40,14 38,28 38,40 40,54 48,34 54,22 54,46 64,16 66,34 64,52",
      "b": [
       58,
@@ -14677,7 +14677,7 @@
    "honours": "Serie A 1988 and European Cups in 1989 and 1990 with Milan; World Cup final 1994 with Italy.",
    "thesis": "Sacchi killed the sweeper: a zonal 4-4-2, a high line and a team that pressed together.",
    "idea": "Zonal defending and collective pressing in a compact block, no more than about 25 metres from front to back.",
-   "trans": "Press on the ball at once; when the team needs to recover, “fake” pressing that shows intent without the full sprint.",
+   "trans": "Press the ball immediately; when the team needs to recover, “fake” pressing that shows intent without the full sprint.",
    "setp": "",
    "infl": "Valeriy Lobanovskyi’s Dynamo Kyiv and Michels’ Ajax",
    "rel": [
@@ -14819,7 +14819,7 @@
     ],
     [
      "The FA Boot Room",
-     "Quotes Sacchi: if you are far away from your team-mates, you are not a team.",
+     "Quotes Sacchi: if you are far away from your teammates, you are not a team.",
      "https://www.thefa.com/bootroom/resources/coaching/the-philosophy-of-arrigo-sacchi"
     ]
    ],
@@ -15201,7 +15201,7 @@
     ],
     [
      "Inside wide midfielder",
-     "Pires came inside from the left, with the full-back overlapping."
+     "Pirès came inside from the left, with the full-back overlapping."
     ],
     [
      "Holder and driver",
@@ -15223,7 +15223,7 @@
     [
      "Arsenal 4–2 Liverpool",
      "Premier League, April 2004",
-     "Came from 2–1 down with an Henry hat-trick."
+     "Came from 2–1 down with a hat-trick from Henry."
     ]
    ],
    "str": "Speed, technique and a front four that interchanged.",
@@ -15372,7 +15372,7 @@
      ],
      [
       "Ashley Cole",
-      "Left-back who overlapped Pires."
+      "Left-back who overlapped Pirès."
      ],
      [
       "Campbell",
@@ -15387,7 +15387,7 @@
       "Right-back who covered behind Ljungberg."
      ],
      [
-      "Pires",
+      "Pirès",
       "Came inside from the left; 14 league goals."
      ],
      [
@@ -15706,7 +15706,7 @@
      "Kempes ran from deep into the box and was the tournament’s top scorer."
     ]
    ],
-   "evo": "Huracán, champions in 1973. Argentina 1974–83: the 1978 World Cup, the 1979 youth title with Maradona. Then Barcelona, Boca Juniors, Atlético Madrid and others. Director of Argentina’s national teams from 2019 until his death in 2024.",
+   "evo": "Huracán, champions in 1973. Argentina 1974–83: the 1978 World Cup and the 1979 youth title with Maradona. Then Barcelona, Boca Juniors, Atlético Madrid and others. Director of Argentina’s national teams from 2019 until his death in 2024.",
    "matches": [
     [
      "Argentina 3–1 Netherlands",
@@ -16024,7 +16024,7 @@
      "man": false
     },
     "press": {
-     "t": "No high press: a 5-3-2 waits around halfway and marks man-to-man in its own half.",
+     "t": "No high press: a 5-3-2 waits around halfway and marks man to man in its own half.",
      "p": "16,34 30,22 26,34 30,46 34,8 50,24 46,34 50,44 34,60 62,30 60,40",
      "b": [
       92,
@@ -16240,7 +16240,7 @@
     ]
    ],
    "str": "Balance: pressing, control and individual quality.",
-   "weak": "Before his last season his Bayern sides lost big finals; fatigue in long seasons.",
+   "weak": "Before his last season, his Bayern sides lost big finals; fatigue in long seasons.",
    "read": [
     "Raphael Honigstein, Das Reboot (book)",
     "Spielverlagerung: Bayern Munich’s pressing in 2012–13"
@@ -16390,7 +16390,7 @@
     "p": [
      [
       "Neuer",
-      "Sweeper keeper."
+      "Sweeper-keeper."
      ],
      [
       "Alaba",
@@ -16525,7 +16525,7 @@
      "man": false
     },
     "attack": {
-     "t": "Width, then a switch: if one side is closed the ball goes quickly to the other winger, who takes on his full-back while the 10 joins the 9.",
+     "t": "Width, then a switch: if one side is closed, the ball goes quickly to the other winger, who takes on his full-back while the 10 joins the 9.",
      "p": "26,34 52,20 50,34 52,48 62,34 76,22 76,46 88,30 92,6 94,38 92,62",
      "b": [
       92,
@@ -16599,7 +16599,7 @@
     ],
     [
      "These Football Times",
-     "Tells how Van Gaal, as youth co-ordinator, followed Seedorf, Davids and Reiziger closely before he became head coach.",
+     "Tells how Van Gaal, as youth coordinator, followed Seedorf, Davids and Reiziger closely before he became head coach.",
      "https://thesefootballtimes.co/2015/01/15/the-ajax-utopia-under-louis-van-gaal/"
     ]
    ],
@@ -17139,7 +17139,7 @@
       "71 for, 18 against"
      ]
     ],
-    "note": "Decided on the final day by a 6–0 win at Manchester United, in Hayes’s last game in charge."
+    "note": "Decided on the final day by a 6–0 win at Manchester United, in Hayes’ last game in charge."
    },
    "src": [
     [

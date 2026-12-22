@@ -1,6 +1,6 @@
 ---
 id: tuchel
-dek: Tuchel has positional play in his foundations, but his real strength is the game plan: a structure built for each opponent, switching between back three and back four as the match demands.
+dek: Tuchel has positional play in his foundations, but his real strength is the game plan: a structure built for each opponent, switching between a back three and a back four as the match demands.
 ---
 
 ## The idea
@@ -62,7 +62,7 @@ The block was extremely difficult to break down. In the 2021 Champions League fi
 
 - **Force the game open.** Tuchel’s teams are at their best in controlled, tight games. Opponents who made the match chaotic sometimes found them less comfortable.
 - **Make them chase.** When leading, his teams can become conservative and sit deep, inviting late pressure.
-- **Outwork the plan.** A plan built for one opponent can be undone by a change the opponent makes during the game.
+- **Disrupt the plan.** A plan built for one opponent can be undone by a change the opponent makes during the game.
 
 ## What to watch for
 

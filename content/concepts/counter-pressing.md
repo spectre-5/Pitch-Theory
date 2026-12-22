@@ -17,7 +17,7 @@ Counter-pressing (*Gegenpressing* in German) means pressing the ball immediately
 
 ## Why it works
 
-When a team wins the ball, it is in its defensive shape: compact, deep, with players facing their own goal. It is the worst possible moment to have to attack, because nobody is in position to receive forward. If the ball is won straight back, the counter-pressing team attacks a defence that is disorganised and often high up the pitch, close to goal.
+When a team wins the ball, it is in its defensive shape: compact, deep, with players facing their own goal. It is the worst possible moment to have to attack, because nobody is in position to receive a forward pass. If the ball is won straight back, the counter-pressing team attacks a disorganised defence, often high up the pitch and close to goal.
 
 Klopp’s summary: “No playmaker in the world can be as good as a good gegenpressing situation.”
 

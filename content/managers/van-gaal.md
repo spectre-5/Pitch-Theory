@@ -11,7 +11,7 @@ His Ajax of 1994–95, the best example, played a 3-4-3 with a diamond in midfie
 
 ## Where it comes from
 
-Van Gaal was a midfielder in the Ajax tradition and a schoolteacher, and his coaching was methodical and demanding. He became Ajax's youth co-ordinator and watched a generation that included Clarence Seedorf, Edgar Davids and Michael Reiziger grow up. As head coach from 1991, he won the UEFA Cup in 1992 and then built the 1995 side almost entirely from the academy.
+Van Gaal was a midfielder in the Ajax tradition and a schoolteacher, and his coaching was methodical and demanding. He became Ajax’s youth coordinator and watched a generation that included Clarence Seedorf, Edgar Davids and Michael Reiziger grow up. As head coach from 1991, he won the UEFA Cup in 1992 and then built the 1995 side almost entirely from the academy.
 
 ## With the ball
 

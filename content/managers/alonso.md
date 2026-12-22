@@ -49,7 +49,7 @@ The back three of Jonathan Tah, Edmond Tapsoba and Piero Hincapié (or Odilon Ko
 
 ## How it changed
 
-**Leverkusen, 2022–25.** The 3-4-2-1 that went through the 2023–24 Bundesliga unbeaten, winning the league with 90 points and the DFB-Pokal. The run of 51 games without defeat in all competitions ended only in the Europa League final, against [[m:gasperini|Gasperini]]’s Atalanta, whose man-to-man press smothered Leverkusen’s build-up in a 3–0 win. Leverkusen finished second in 2024–25.
+**Leverkusen, 2022–25.** The 3-4-2-1 that went through the 2023–24 Bundesliga unbeaten, won the league with 90 points and added the DFB-Pokal. The run of 51 games without defeat in all competitions ended only in the Europa League final, against [[m:gasperini|Gasperini]]’s Atalanta, whose man-to-man press smothered Leverkusen’s build-up in a 3–0 win. Leverkusen finished second in 2024–25.
 
 **Real Madrid, 2025–26.** Alonso struggled to impose a structure on a squad of stars, and left after 233 days.
 

@@ -336,7 +336,7 @@ function boot(D) {
       .sort((a, b) => (!!a.cut - !!b.cut) || (a.cut ? b.cut.k - a.cut.k : b.v - a.v));
     const mine = scores.find(x => x.m.id === did), N = scores.length, cuts = scores.filter(x => x.cut).length;
     const open = scores.filter(x => !x.cut), rank = open.indexOf(mine) + 1, sfx = n => ['th', 'st', 'nd', 'rd'][n % 10 > 3 || [11, 12, 13].includes(n % 100) ? 0 : n % 10];
-    const cutLine = cuts ? `${cuts === N ? 'Every one' : cuts} of the ${N} defences cut${cuts === 1 ? 's' : ''} it out before the final ball.` : `No defence cuts it out: it reaches the final ball against all ${N}.`;
+    const cutLine = cuts ? `${cuts === N ? 'Every one' : cuts} of the ${N} defences cut${cuts === 1 || cuts === N ? 's' : ''} it out before the final ball.` : `No defence cuts it out: it reaches the final ball against all ${N}.`;
     $('vsHead').textContent = `${MG[aid].name}’s ${mv.label.toLowerCase()} against ${MG[did].name}’s defence`;
     $('vsBig').textContent = pctOf(mine);
     $('vsVerdict').textContent = mine.cut
@@ -444,7 +444,7 @@ function boot(D) {
     $('tForm').innerHTML = FORMS.map((f, i) => `<button class="btn" data-f="${i}" aria-pressed="${i === T.f}">${f.name}</button>`).join('');
     $('tPh').innerHTML = PHASES.map((p, n) => `<li><button data-ph="${p.k}"${p.k === tPh ? ' aria-current="step"' : ''}${PHASES.findIndex(q => q.k === tPh) > n ? ' class="past"' : ''}><span>${String(n + 1).padStart(2, '0')}</span><em>${p.t}</em></button></li>`).join('');
     const Y = myProfile(T), half = v => v % 1 ? `${Math.floor(v)}½` : v;
-    const rd = { build: Y.back % 1 ? `From your roles: ${half(Y.back)} in your first line. The keeper counts as half a player: with the team pushed up he stands further from the centre-backs, so he is a passing option less often.` : `From your roles: ${Y.back} in your first line, counting the keeper.`, attack: `From your roles: about ${Math.round(Y.arrive)} arrive in the box and ${Math.round(Y.rest)} stay behind the ball.`, press: '', block: '', trans: `From your roles: ${Math.round(Y.rest)} stay behind the ball when you attack, and ${half(Y.outlets)} ${Y.outlets === 1 ? 'is' : 'are'} left up for counters${Y.outlets % 1 ? ': the forwards left up, plus half for each fast runner' : ''}.` }[tPh];
+    const rd = { build: Y.back % 1 ? `From your roles: ${half(Y.back)} in your first line. The keeper counts as half a player: with the team pushed up he stands further from the centre-backs, so he is a passing option less often.` : `From your roles: ${Y.back} in your first line, counting the keeper.`, attack: `From your roles: about ${Math.round(Y.arrive)} ${Math.round(Y.arrive) === 1 ? 'arrives' : 'arrive'} in the box and ${Math.round(Y.rest)} ${Math.round(Y.rest) === 1 ? 'stays' : 'stay'} behind the ball.`, press: '', block: '', trans: `From your roles: ${Math.round(Y.rest)} ${Math.round(Y.rest) === 1 ? 'stays' : 'stay'} behind the ball when you attack, and ${half(Y.outlets)} ${Y.outlets === 1 ? 'is' : 'are'} left up for counters${Y.outlets % 1 ? ': the forwards left up, plus half for each fast runner' : ''}.` }[tPh];
     $('tPhD').innerHTML = esc(PHASES.find(p => p.k === tPh).d) + (rd ? `<span class="rd">${esc(rd)}</span>` : '');
     const list = INSTR.filter(i => i.ph === tPh);
     $('tIns').innerHTML = list.map((i, n) => {
@@ -574,7 +574,7 @@ function boot(D) {
   function scout(m) {
     const t = managerTactics(m, D.SEQ), c = t.c, sl = slots(m.fam), lab = D.FAM[m.fam].lab;
     const grp = {}; sl.filter(s => s.i && ['inv', 'half', 'f9', 'tm', 'bpd', 'ocb', 'if', 'mez', 'ss', 'dlp', 'over', 'att'].includes(t.r[s.i])).forEach(s => { const k = lab[s.i] + '|' + t.r[s.i]; (grp[k] ||= { lab: lab[s.i], name: ROLE_NAME(s.t, t.r[s.i]).toLowerCase(), n: 0 }).n++; });
-    const key = Object.values(grp).slice(0, 4).map(g => g.n > 1 ? `both ${g.lab}s as ${g.name}s` : `the ${g.lab} as ${/^[aeiou]/.test(g.name) ? 'an' : 'a'} ${g.name}`);
+    const key = Object.values(grp).slice(0, 4).map(g => g.n > 1 ? `both ${g.lab}s as ${g.name.replace(/man$/, 'men').replace(/([^n])$/, '$1s')}` : `the ${g.lab} as ${/^[aeiou]/.test(g.name) ? 'an' : 'a'} ${g.name}`);
     const press = c.press.height === 'low' ? 'no press' : `${c.press.height === 'high' ? 'a press in your box' : 'a press outside your box'}${c.press.how === 'man' ? ', man for man' : c.press.how === 'outside' ? ', showing you the touchline' : ', forcing you inside'}`;
     return `${D.FAM[m.fam].name}${key.length ? ` with ${key.join(', ')}` : ''}. Builds ${c.build.route === 'long' ? 'long' : c.build.route === 'wide' ? 'down the touchline' : 'through midfield'}; attacks ${c.attack.focus === 'centre' ? 'through the middle' : 'down the ' + c.attack.focus} with ${c.attack.final === 'cutback' ? 'cut-backs' : c.attack.final === 'cross' ? 'crosses' : 'through balls'}; ${press}; a ${c.block.line === 'mid' ? 'mid' : c.block.line} block that ${c.block.behave === 'stepup' ? 'steps up' : 'drops off'}${c.block.mark === 'man' ? ', marking man to man' : ''}; ${c.trans.lose === 'counterpress' ? 'counter-presses' : 'regroups'} and ${c.trans.win === 'counter' ? 'counters' : 'keeps the ball'}.`;
   }

@@ -11,7 +11,7 @@ The result is a game of territory. Kompany’s teams try to keep the opponent in
 
 ## Where it comes from
 
-Kompany was a commanding centre-back for City from 2008 to 2019, winning four Premier League titles, the last ones under Guardiola. He returned to Anderlecht, his boyhood club, as player-manager and then coach.
+Kompany was a commanding centre-back for City from 2008 to 2019, winning four Premier League titles, the last two under Guardiola. He returned to Anderlecht, his boyhood club, as player-manager and then coach.
 
 At Burnley in 2022–23 he won the Championship with 101 points, playing possession football unusual in that division. Burnley were relegated the following season, but Bayern Munich appointed him in 2024.
 

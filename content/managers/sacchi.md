@@ -11,9 +11,9 @@ That was a revolution in Italy, where the tradition was *catenaccio*: man-markin
 
 ## Where it comes from
 
-Sacchi was a shoe salesman before he became a coach, and he never played professionally. When people questioned his credentials, he answered that a jockey does not need to have been a horse. He coached youth teams and lower-league sides, then took Parma to promotion, where a famous win over Milan caught the eye of Silvio Berlusconi. He was appointed Milan coach in 1987.
+Sacchi was a shoe salesman before he became a coach, and he never played professionally. When people questioned his credentials, he answered that a jockey does not need to have been a horse. He coached youth teams and lower-league sides, then took Parma to promotion. A famous win over Milan with Parma caught the eye of Silvio Berlusconi. He was appointed Milan coach in 1987.
 
-He was influenced by the [[total-football|Total Football]] of Michels' Netherlands and by Valeriy Lobanovskyi's scientific Dynamo Kyiv.
+He was influenced by the [[total-football|Total Football]] of Michels’ Netherlands and by Valeriy Lobanovskyi’s scientific Dynamo Kyiv.
 
 ## Without the ball
 
@@ -41,8 +41,8 @@ Milan won Serie A in 1988 and the European Cup in 1989 and 1990, beating Real Ma
 
 ## How teams beat it
 
-The system was physically and mentally exhausting, and Sacchi's cycles were short. Teams that could pass through the press, or play long balls behind the high line with perfect timing, could hurt it. Sacchi won only one league title.
+The system was physically and mentally exhausting, and Sacchi’s cycles were short. Teams that could pass through the press, or play long balls behind the high line with perfect timing, could hurt it. Sacchi won only one league title.
 
 ## There is no Real move
 
-Sacchi's Milan are not in StatsBomb's free data. For his ideas in a modern Real move, look at the pressing goals of Klopp or Alonso.
+Sacchi’s Milan are not in StatsBomb’s free data. For his ideas in a modern Real move, look at the pressing goals of Klopp or Alonso.

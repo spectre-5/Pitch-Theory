@@ -5,7 +5,7 @@ dek: Wiegman has won the European Championship three times in a row, once with t
 
 ## The idea
 
-Sarina Wiegman's teams are built on clear roles and repetition. At Euro 2022 she named the same starting eleven in all six games, and used her substitutes the same way, bringing on Alessia Russo and Ella Toone to change games late. England won the tournament without losing a game, scoring 22 goals and conceding two.
+Sarina Wiegman’s teams are built on clear roles and repetition. At Euro 2022 she named the same starting eleven in all six games, and used her substitutes the same way, bringing on Alessia Russo and Ella Toone to change games late. England won the tournament without losing a game, scoring 22 goals and conceding two.
 
 The shape was a 4-3-3 that often became a 4-2-3-1. A deep 6 started the build-up, the wingers attacked their full-backs one against one, a 10 drifted between the lines, and the 9 attacked crosses.
 
@@ -44,4 +44,4 @@ The best possession teams, such as Spain in the 2023 World Cup final, could keep
 
 ## What to watch in the Real moves
 
-The third goal against Sweden in the Euro 2022 semi-final comes after patient build-up: Russo's first shot is saved, and she backheels the rebound through the keeper's legs. The equaliser against Spain, with 360 data, shows England keeping the ball under pressure before Toone scores.
+The third goal against Sweden in the Euro 2022 semi-final comes after patient build-up: Russo’s first shot is saved, and she backheels the rebound through the keeper’s legs. The equaliser against Spain, with 360 data, shows England keeping the ball under pressure before Toone scores.

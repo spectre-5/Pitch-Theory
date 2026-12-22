@@ -13,7 +13,7 @@ The result is a record no coach has matched: five Champions Leagues, two with Mi
 
 ## Where it comes from
 
-As a player Ancelotti was a midfielder for Roma and then for Arrigo Sacchi’s great Milan, which won two European Cups in 1989 and 1990. Sacchi’s zonal 4-4-2, with its compact pressing and high line, was the most influential team of its era, and Ancelotti was Sacchi’s assistant with Italy.
+As a player Ancelotti was a midfielder for Roma and then for Arrigo Sacchi’s great Milan, which won the European Cup in 1989 and 1990. Sacchi’s zonal 4-4-2, with its compact pressing and high line, was the most influential team of its era, and Ancelotti was Sacchi’s assistant with Italy.
 
 His first jobs showed a Sacchi disciple: at Parma he famously turned down the chance to sign Roberto Baggio because there was no place for a number 10 in his 4-4-2. He later said that was one of his biggest mistakes. From then on he became the most flexible of coaches, adapting to his players rather than forcing them into a shape.
 

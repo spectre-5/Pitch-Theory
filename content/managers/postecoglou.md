@@ -11,7 +11,7 @@ The fans’ name for it, *Angeball*, describes an identity more than a system: b
 
 ## Where it comes from
 
-Postecoglou was born in Greece and grew up in Melbourne. He played for and then coached South Melbourne, winning national titles, before building his reputation with Brisbane Roar, whose possession football won back-to-back A-League titles and set a long unbeaten record.
+Postecoglou was born in Greece and grew up in Melbourne. He played for and then coached South Melbourne, winning national titles, before building his reputation with Brisbane Roar, whose possession football won back-to-back A-League titles and went on a record unbeaten run.
 
 He coached Australia from 2013 to 2017, winning the Asian Cup in 2015, then won the J1 League with Yokohama F. Marinos in 2019. At Celtic from 2021 he won the Scottish title twice and a domestic treble in 2023. He joined Tottenham in 2023.
 

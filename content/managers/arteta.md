@@ -13,7 +13,7 @@ The trade-off is a team that can look controlled rather than spectacular, and th
 
 ## Where it comes from
 
-As a player Arteta came through Barcelona’s academy, then played in Paris, Glasgow, San Sebastián, Everton and finally Arsenal, where he was captain. He was known as a tidy, intelligent deep midfielder rather than a star.
+As a player Arteta came through Barcelona’s academy, then played in Paris, Glasgow and San Sebastián, then for Everton and finally Arsenal, where he was captain. He was known as a tidy, intelligent deep midfielder rather than a star.
 
 His time at City shaped him most. Guardiola gave him real responsibility, especially working with individual players such as Raheem Sterling and Leroy Sané on their movement in the final third. Arteta has often credited those years with making him a head coach. He also absorbed Guardiola’s obsession with detail, and has added a strong emphasis on culture: shared values and standards that players must meet before tactics even come into it.
 
@@ -72,7 +72,7 @@ No modern team has invested more in set pieces. Nicolas Jover, Arsenal’s set-p
 ## How teams beat it
 
 - **Defend deep and narrow.** Arsenal’s attack relies heavily on the right side. Teams that double up on Saka and protect the half-spaces can leave Arsenal circulating the ball without a way through.
-- **Press the 4+2 zonally.** Opponents who press high with a zonal shape, rather than man to man, have forced Arsenal into long balls and lost possessions.
+- **Press the 4+2 zonally.** Opponents who press high with a zonal shape, rather than man to man, have forced Arsenal into playing long and losing possession.
 - **Win the set-piece battle.** Opponents who neutralise Arsenal’s corners take away one of their main sources of goals.
 
 ## What to watch for

@@ -15,7 +15,7 @@ The criticism is the mirror image: against teams that defend deep, his sides can
 
 Maresca was a midfielder who played in England, Italy, Spain and Greece, winning two UEFA Cups with Sevilla and playing at Málaga under Manuel Pellegrini, whom he later assisted at West Ham.
 
-He then coached Manchester City’s elite development squad, winning the under-23 league, and had a short spell in charge of Parma before returning to City as Guardiola’s assistant. Juanma Lillo, another of Guardiola’s mentors, was Guardiola’s assistant while Maresca ran the development squad, though he had left by the time Maresca joined the first-team staff.
+He then coached Manchester City’s elite development squad, winning the under-23 league, and had a short spell in charge of Parma before returning to City as Guardiola’s assistant. Juanma Lillo, one of Guardiola’s mentors, was Guardiola’s assistant while Maresca ran the development squad, though he had left by the time Maresca joined the first-team staff.
 
 ## Building from the back
 
@@ -33,7 +33,7 @@ The point of the box is control of the centre. Against a two-man press there is 
 
 In the final third the shape becomes a 2-3-5: the wingers wide, a striker pinning the centre-backs, and two attacking midfielders in the [[half-spaces|half-spaces]].
 
-At Chelsea one of those was Cole Palmer, who was given far more freedom than anyone else in the structure. He drifted to find the right half-space, dropped deep to collect the ball, and decided games with passes and shots that no pattern would have produced. In the 2025 Club World Cup final against PSG, he scored twice and set up the third in a 3–0 win.
+At Chelsea one of those was Cole Palmer, who was given far more freedom than anyone else in the structure. He drifted into the right half-space, dropped deep to collect the ball, and decided games with passes and shots that no pattern would have produced. In the 2025 Club World Cup final against PSG, he scored twice and set up the third in a 3–0 win.
 
 Chelsea also became more direct in Maresca’s time there, attacking quickly through the wingers when the opponent left space rather than always building patiently.
 

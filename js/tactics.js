@@ -47,11 +47,11 @@ export const ROLES = {
   dm: [
     { v: 'anchor', t: 'Anchor', x: 'Holds the space in front of the defence. Always one man screening behind the ball.' },
     { v: 'dlp', t: 'Deep-lying playmaker', x: 'Drops to collect from the defenders and sets the tempo. An extra creator, and he moves about, which drags markers.' },
-    { v: 'half', t: 'Half-back', x: 'Drops between the centre-backs, who split wide. Three at the back to beat a two-man press, one fewer in midfield.' }],
+    { v: 'half', t: 'Half-back', x: 'Drops between the centre-backs, who split wide. Three at the back to beat a two-man press, but one fewer in midfield.' }],
   cm: [
     { v: 'b2b', t: 'Box-to-box midfielder', x: 'Arrives late in the box when you attack, which beats an offside trap, and runs back when you lose it. Midfield is thinner on the break.' },
     { v: 'mez', t: 'Mezzala', x: 'Drifts wide into the gap between their full-back and centre-back to receive between the lines. Hard to mark man to man.' },
-    { v: 'hold', t: 'Holding midfielder', x: 'Stays in midfield as a second screen. Safer, one fewer runner forward.' }],
+    { v: 'hold', t: 'Holding midfielder', x: 'Stays in midfield as a second screen. Safer, but one fewer runner forward.' }],
   am: [
     { v: 'ten', t: 'Number 10', x: 'Finds space between their midfield and defence, turns and plays the final pass.' },
     { v: 'ss', t: 'Shadow striker', x: 'Runs past the striker into the box from deep, which beats an offside trap. More goals from midfield, less link play.' }],
@@ -115,7 +115,7 @@ export const INSTR = [
     { v: 'always', t: 'Straight away', x: 'Press every pass with an extra man. The most pressure, but against more men at the back it leaves gaps.' }] },
   { ph: 'press', id: 'how', t: 'How you press', o: [
     { v: 'inside', t: 'Force them inside', x: 'The presser comes from the outside and shows the ball inside, where your midfield waits. Beaten by teams with extra men in midfield.' },
-    { v: 'outside', t: 'Force them wide', x: 'The presser comes from the inside and shows the ball the touchline, which becomes an extra defender. Beaten by teams who play through the middle.' },
+    { v: 'outside', t: 'Force them wide', x: 'The presser comes from the inside and shows the ball the touchline, which becomes an extra defender. Beaten by teams that play through the middle.' },
     { v: 'man', t: 'Man for man', x: 'Everyone picks up a man all over the pitch. Nobody is free, but players who drop and swap positions drag your men away, and a long ball beats it.' }] },
   { ph: 'block', id: 'shape', t: 'Shape without the ball', o: [
     { v: 'two', t: 'Two up front', x: 'Two forwards screen their midfield. Two outlets when you win the ball, but their midfield can have an extra man.' },
@@ -413,7 +413,7 @@ export function attackSeq(T) {
     if (c.final === 'cutback') {
       const late = box.find(i => LATE.includes(T.r[i])) ?? box[0] ?? sl[9].i;
       const runs = boxRuns(T, box, side, { [late]: 'back' });
-      steps.push({ b: [100, Y(14)], mv: mvs({ ...runs, [cr]: R(100, Y(13)) }), beat: 'To the byline', cap: `The ${nm(T, cr)} gets to the byline while ${box.length} ${box.length === 1 ? 'player attacks' : 'players attack'} the box and pin their defenders on the goal line.` });
+      steps.push({ b: [100, Y(14)], mv: mvs({ ...runs, [cr]: R(100, Y(13)) }), beat: 'To the byline', cap: `The ${nm(T, cr)} gets to the byline while ${box.length} ${box.length === 1 ? 'player attacks' : 'players attack'} the box and ${box.length === 1 ? 'pins' : 'pin'} their defenders on the goal line.` });
       steps.push({ b: late, beat: 'Cut-back', cap: `Pulled back to the ${nm(T, late)}, arriving late between the penalty spot and the six-yard box.` });
     } else {
       const runs = boxRuns(T, box, side), tgt = box.find(i => T.r[i] === 'tm') ?? box.find(i => ['run', 'if', 'ss'].includes(T.r[i])) ?? box[0] ?? sl[9].i;
@@ -774,7 +774,7 @@ function duelAttack(A, B, who) {
     if (b.behave === 'stepup') add(A.late >= 1 ? 0.1 : -0.22, A.late >= 1 ? `${who.B} step up for offside, but ${who.ap} runners arrive from deep and stay onside.` : `${who.B} step up together and catch ${who.ap} lone runner offside.`);
     if (a.tempo === 'quick') add(b.line === 'deep' ? 0 : 0.1, `${who.a} play the ball early, before the line is set.`);
   } else if (a.final === 'cross') {
-    add(-0.14 + 0.04 * Math.min(4, A.arrive) + 0.13 * Math.min(1, A.aerial), A.aerial ? `${who.a} cross for the target man with ${Math.round(A.arrive)} players arriving.` : `${who.a} cross with ${Math.round(A.arrive)} players arriving but no target man.`);
+    add(-0.14 + 0.04 * Math.min(4, A.arrive) + 0.13 * Math.min(1, A.aerial), A.aerial ? `${who.a} cross for the target man with ${Math.round(A.arrive)} ${Math.round(A.arrive) === 1 ? 'player' : 'players'} arriving.` : `${who.a} cross with ${Math.round(A.arrive)} ${Math.round(A.arrive) === 1 ? 'player' : 'players'} arriving but no target man.`);
     add(A.wFocus >= 1 ? 0.05 : -0.2, A.wFocus >= 1 ? '' : `${who.a} have nobody wide on the side ${who.a} attack, so the crosses come from the half-space.`);
     add({ narrow: 0.12, balanced: 0, wide: -0.1 }[b.compact], b.compact === 'narrow' ? `${who.Bp} narrow block gives ${who.ap} crossers all the time they want.` : b.compact === 'wide' ? `${who.B} cover the width, so the crossers are pressed.` : '');
     add(b.line === 'deep' ? -0.1 : b.line === 'high' ? 0.08 : 0, b.line === 'deep' ? `${who.Bp} deep line has bodies in the box to head the crosses away.` : '');
@@ -833,7 +833,7 @@ function duelTrans(A, B, who) {
     const space = { high: 1.15, mid: 1, deep: 0.95 }[A.c.block.line] * { deep: 0.75, mid: 1, high: 1.1 }[B.c.block.line];
     const threat = clamp(0.12 * (B.outlets * 1.15 + 0.5 * Math.min(2, B.pace / 2) - R0 + 2.4), 0, 0.7) * space;
     d = (1 - cp) * threat; a = cp * 0.24;
-    why.push([d + 0.01, d > 0.2 ? `When ${who.a} lose the ball, ${who.B} counter at once with ${B.outlets >= 2.5 ? 'fast forwards' : 'their forwards'} against only ${Math.round(A.rest)} of ${who.ap} players behind it.` : `When ${who.a} lose the ball, ${who.Bp} counters meet ${Math.round(A.rest)} players behind it.`]);
+    why.push([d + 0.01, d > 0.2 ? `When ${who.a} lose the ball, ${who.B} counter at once with ${B.outlets >= 2.5 ? 'fast forwards' : 'their forwards'} against only ${Math.round(A.rest)} of ${who.ap} players behind it.` : `When ${who.a} lose the ball, ${who.Bp} counters meet ${Math.round(A.rest)} ${Math.round(A.rest) === 1 ? 'player' : 'players'} behind it.`]);
     if (cp > 0.25) why.push([cp * 0.5, `${who.ap} counter-press wins the ball straight back from ${who.Bp} quick forward passes.`]);
   } else {
     d = 0.04; a = cp * 0.1; keep = 0.12;
@@ -936,13 +936,13 @@ const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight
 export function summary(T) {
   const g = (ph, id) => SAY[ph + '.' + id][T.c[ph][id]], c = T.c, b = c.block, Y = myProfile(T);
   const roles = S(T).filter(s => s.i).map(s => roleOf(T, s.i).t), count = {}; roles.forEach(r => { count[r] = (count[r] || 0) + 1; });
-  const WORD = ['', 'one', 'two', 'three', 'four', 'five'], plural = r => r.replace(/man$/, 'men').replace(/(back|forward|midfielder|winger|striker|maker|anchor|mezzala)$/, '$1s');
+  const WORD = ['', 'one', 'two', 'three', 'four', 'five'], plural = r => r.replace(/man$/, 'men').replace(/(back|forward|midfielder|winger|striker|maker|anchor|mezzala|10)$/, '$1s');
   const items = Object.entries(count).map(([r, n]) => n > 1 ? `${WORD[n] || n} ${plural(r.toLowerCase())}` : `${/^[aeiou]/i.test(r) ? 'an' : 'a'} ${r.toLowerCase()}`);
   const list = items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items[0];
   return [
     `You play a ${FORMS[T.f].name} with ${list}.`,
     `You ${g('build', 'height')}, with ${Y.back % 1 ? NUM[Math.floor(Y.back)] + ' and a half' : NUM[Y.back]} players in your first line counting the keeper, ${g('build', 'route')}`,
-    `${g('attack', 'focus')} ${g('attack', 'tempo')}, ${g('attack', 'final')}, with about ${NUM[Math.round(Y.arrive)]} players arriving in the box and ${NUM[Math.round(Y.rest)]} staying behind the ball.`,
+    `${g('attack', 'focus')} ${g('attack', 'tempo')}, ${g('attack', 'final')}, with about ${NUM[Math.round(Y.arrive)]} ${Math.round(Y.arrive) === 1 ? 'player' : 'players'} arriving in the box and ${NUM[Math.round(Y.rest)]} staying behind the ball.`,
     `${g('press', 'height')}${c.press.height === 'low' ? '.' : g('press', 'trigger') + g('press', 'how')} Your block has ${g('block', 'shape')}, ${g('block', 'line')} ${g('block', 'behave')}, ${g('block', 'compact')}, with ${b.mark === 'man' ? 'man-to-man marking' : 'zonal marking'}.`,
     `${g('trans', 'lose')}, ${g('trans', 'win')}`
   ];

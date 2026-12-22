@@ -72,6 +72,9 @@ function runWords(a, z) {
   return inside ? 'moves inside' : wide ? 'moves out wide' : 'shifts across';
 }
 
+/* the same, for the player carrying the ball: “carries it inside”, “carries it into the box” */
+const carryWords = (a, z) => ({ 'attacks the box': 'into the box', 'drops to come short': 'back', 'shifts across': 'across' })[runWords(a, z)] ?? runWords(a, z).replace(/^runs |^moves /, '');
+
 /* a point half way along a stroke, by length, so the engine's curve can pass through it */
 function midOf(pts) {
   let L = 0; for (let k = 1; k < pts.length; k++) L += dist(pts[k - 1], pts[k]);
@@ -107,12 +110,12 @@ export function readStrokes(strokes, start, snaps = {}) {
     if (s.kind === 'run') {
       const { i, d } = nearest(a, 0);
       if (i < 1 || d > NEAR_RUN) { notes.push({ ok: false, t: 'Start a run on one of your players.' }); return; }
-      if (dist(pos[i], z) > MAX_RUN) warns.push({ k, t: `The ${nm(i)}'s run is ${Math.round(dist(pos[i], z))} m: further than a player can sprint in one move.` });
+      if (dist(pos[i], z) > MAX_RUN) warns.push({ k, t: `The ${nm(i)}’s run is ${Math.round(dist(pos[i], z))} m: further than a player can sprint in one move.` });
       pendingK.push(k);
       if (holder === i) { /* the man on the ball carries it: his run is a step of its own */
         if (Object.keys(pending).length) { const k0 = pendingK.pop(); flush(holder, 'Off the ball', ''); pendingK.push(k0); }
         run(i, s, z); ball = { ...z };
-        flush(i, 'Carry', `The ${nm(i)} carries it ${runWords(a, z).replace(/^runs |^moves /, '')}.`, { carry: i });
+        flush(i, 'Carry', `The ${nm(i)} carries it ${carryWords(a, z)}.`, { carry: i });
         notes.push({ ok: true, t: `${nm(i)} carries the ball` });
       } else if (holder == null && dist(z, ball) <= MEET) { /* the ball is loose and this run ends beside it: he gets there */
         const zz = { ...ball };
@@ -221,7 +224,7 @@ export function mountWhiteboard(o) {
     }).join('');
     const best = store['best:' + key()] || 0;
     let head, foot = '';
-    if (r.failed) { const f = r.actions.find(x => x.p < 0.5) || {}; head = `<div class="wbr-head bad"><h4>Defended<span class="sub">${f.what === 'offside' ? 'Flagged offside.' : 'The defence wins the ball.'}</span></h4></div>`; foot = 'The defence stops a move where the chance of an action coming off drops below even. Try a different pass, a run to drag a defender away, or play it earlier.'; }
+    if (r.failed) { const f = r.actions.find(x => x.p < 0.5) || {}; head = `<div class="wbr-head bad"><h4>Defended<span class="sub">${f.what === 'offside' ? 'Flagged offside.' : 'The defence wins the ball.'}</span></h4></div>`; foot = 'The defence stops a move where the chance of an action coming off drops below even. Try a different pass, a run to drag a defender away, or an earlier ball.'; }
     else if (r.shot) { head = `<div class="wbr-head"><h4>${r.shot.scored ? 'Goal! ' : ''}${esc(r.grade.t)}<span class="pips" role="img" aria-label="${r.grade.stars} out of 3">${[1, 2, 3].map(q => `<i class="${q <= r.grade.stars ? 'on' : ''}"></i>`).join('')}</span><span class="sub">xG ${r.shot.xg.toFixed(2)}: the shot goes in ${pct(r.shot.xg)} of the time. The whole move scores ${pct(r.pGoal)} of the time.</span></h4></div>`; foot = `Getting to that shot comes off ${pct(r.reach)} of the time${r.shot.pBlock > 0.25 ? `, and ${pct(r.shot.pBlock)} of shots from there are blocked` : ''}.${r.bypassed ? ` Your passes took ${r.bypassed} defender${r.bypassed > 1 ? 's' : ''} out of the game.` : ''}`; }
     else { head = `<div class="wbr-head"><h4>No shot yet<span class="sub">It comes off ${pct(r.reach)} of the time.</span></h4></div>`; foot = `A shot from where it ends would go in ${pct(r.threat)} of the time. Draw a pass into the goal to shoot.`; }
     if (record) foot += ' That is your best move in this phase so far.'; else if (best) foot += ` Your best move in this phase scores ${pct(best)} of the time.`;
@@ -290,7 +293,7 @@ export function mountWhiteboard(o) {
     if (notice) return say(notice, 'warn');
     if (verdict) { const bad = verdict.filter(v => !v.ok); return say(bad.length ? bad.map(v => (v.stop ? '' : 'Careful: ') + v.t).join(' ') : 'Played. The match report is below.', bad.length ? 'warn' : 'ok'); }
     const n = strokes().length, mine = inMove().length;
-    if (!n) return say(pen === 'run' ? 'Run pen: drag from one of your players to where he should run, then switch to the Pass pen to move the ball.' : 'Pass pen: drag from the circled player to a team-mate, into space, or into the goal to shoot.');
+    if (!n) return say(pen === 'run' ? 'Run pen: drag from one of your players to where he should run, then switch to the Pass pen to move the ball.' : 'Pass pen: drag from the circled player to a teammate, into space, or into the goal to shoot.');
     if (!mine) return say(`Move ${moves() + 1}: the board shows where everyone ended up. Draw the next runs and passes from here, then press Next move.`);
     const read = readAll(), last = read.notes[n - 1], passes = inMove().filter(x => x.kind === 'pass').length, runs = mine - passes;
     say(`Move ${moves() + 1}: ${runs} run${runs === 1 ? '' : 's'} and ${passes} pass${passes === 1 ? '' : 'es'}${last ? ', last: ' + last.t : ''}. Press Next move to play it and carry on from there.`);
