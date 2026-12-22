@@ -75,6 +75,6 @@ When? That graphic before kick-off is one photograph from a very long film. If s
 
 ## In the next match you watch {Watch for this}
 
-Choose one team and count its back row twice. Once when they have the ball and are settled in the other half. Once when they are defending near their own goal. If the two numbers are different, find the player who moved. You have just found one of the most important people on the pitch.
+Choose one team and count its back row twice: once when they have the ball and are settled in the other half, and once when they are defending near their own goal. If the two numbers are different, find the player who moved. You have just found one of the most important people on the pitch.
 
 ::pic countback | A back row of three with the ball, and a back row of four without it.

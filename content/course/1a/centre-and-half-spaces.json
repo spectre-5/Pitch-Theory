@@ -97,7 +97,7 @@
     },
     {
       "id": "hs3", "q": "Some teams add a third centre-back against players like this. How does that help?",
-      "opts": [["One can step out to the half-space while two stay to guard the middle", 2, "Stepping out stops being a gamble. The price is a player fewer further up the pitch."], ["With five at the back there is no room left between the lines", 0, "The strip is still there. It lies in front of the defenders, however many of them there are."], ["The attacker has to go and play somewhere else", 0, "The gap is still worth standing in. It is just easier for the defenders to answer."]]
+      "opts": [["One can step out to the half-space while two stay to guard the middle", 2, "Stepping out stops being a gamble. The price is one player fewer further up the pitch."], ["With five at the back there is no room left between the lines", 0, "The strip is still there. It lies in front of the defenders, however many of them there are."], ["The attacker has to go and play somewhere else", 0, "The gap is still worth standing in. It is just easier for the defenders to answer."]]
     }
   ],
   "fact": {

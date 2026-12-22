@@ -62,7 +62,7 @@ You are the 3. Your 11 has the ball out on the touchline, and their right-back h
 
 ::task run
 
-## “I passed it, my job is done” {Common mistake}
+## “I passed it. My job is done” {Common mistake}
 
 The pass is only the first half of the move. The defender follows the ball with their eyes, because everybody does, and for a second nobody is watching you. Stand still and you have wasted it. That second after you pass is the best one you will get.
 

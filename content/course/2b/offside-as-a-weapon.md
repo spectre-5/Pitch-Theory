@@ -24,7 +24,7 @@ Two details that settle most arguments. It is judged at the moment the pass is p
 
 ## The defenders decide where it is
 
-Look at that rule again. The line is not painted on the grass. It is wherever the second-last defender happens to be standing, so the defenders can move it.
+Look at that rule again. The line is not painted on the grass. It is wherever the second-last opponent happens to be standing, so the defenders can move it.
 
 A **[[t:high-line|high line]]** is a defence that stands far from its own goal. Stepping up together, just before the pass, to leave somebody offside is called an **[[t:offside-trap|offside trap]]**.
 

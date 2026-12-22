@@ -58,7 +58,7 @@
     {
       "id": "stn1", "q": "What has your team won here?",
       "board": { "alt": "Three attackers against two defenders in a tight area on the left wing. No attacker is more than about six metres from a defender.", "view": [50, 1, 88, 29], "T": { "a": [60, 12, "8"], "b": [67, 19, "10"], "c": [73, 10, "11"] }, "O": { "x": [64.5, 14], "y": [69.5, 15] }, "ball": "a", "facts": [["near", "a", 4.9], ["near", "b", 4.7], ["near", "c", 6.1]] },
-      "opts": [["Time", 0, "Not yet. Every one of them has a defender within about six metres, so whoever gets it must be quick."], ["Numbers", 2, "Three against two. Someone can be freed, but it is still tight, so nobody has much space or time until the ball moves quickly."], ["Nothing, it is too crowded", 0, "Crowded, yes, but count again. Three against two means there is a player to free, if they move the ball fast."]]
+      "opts": [["Time", 0, "Not yet. Every one of them has a defender within about six metres, so whoever gets it must be quick."], ["Numbers", 2, "Three against two. Someone can be freed, but it is still tight, so nobody has much space or time until the ball moves quickly."], ["Nothing: it is too crowded", 0, "Crowded, yes, but count again. Three against two means there is a player to free, if they move the ball fast."]]
     },
     {
       "id": "stn2", "q": "The player on the ball has a defender two metres away. The teammate behind them has nobody near. Why might a very good team pass backwards here?",
@@ -67,7 +67,7 @@
     },
     {
       "id": "stn3", "q": "Your team sends a fourth player over to the left and gets an overload there. What have you paid for it?",
-      "opts": [["You are one short somewhere else, so losing the ball is more dangerous", 2, "You did not gain a player. You moved one. Good teams know which part of the pitch they have left thin."], ["Nothing, that is why overloads are so popular", 0, "It feels free, because you are looking at the left. Look at the place that fourth player came from."], ["You have less of the ball", 0, "If anything you may keep it more easily over there. The cost is where that player used to be."]]
+      "opts": [["You are one short somewhere else, so losing the ball is more dangerous", 2, "You did not gain a player. You moved one. Good teams know which part of the pitch they have left thin."], ["Nothing: that is why overloads are so popular", 0, "It feels free, because you are looking at the left. Look at the place that fourth player came from."], ["You have less of the ball", 0, "If anything you may keep it more easily over there. The cost is where that player used to be."]]
     }
   ],
   "fact": {

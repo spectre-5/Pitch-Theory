@@ -42,7 +42,7 @@ If none of that is true, wait. An attacker with the ball under control is hoping
 + Waiting costs them time, and time brings your teammates back.
 + With cover, the first defender can get close without gambling.
 - If you only ever wait, a good player will walk you back into your own penalty area. Near goal, somebody has to step up.
-- Two players on one ball leaves another attacker with more room. Cover, do not crowd.
+- Two players on one ball leave another attacker with more room. Cover, do not crowd.
 
 ## One against two {In real football: Liverpool v Tottenham, 2019}
 

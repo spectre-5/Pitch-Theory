@@ -7,7 +7,7 @@
     {
       "id": "q1", "idea": "space-time-numbers", "q": "It is two against one, and you are dribbling. But this defender does not come to you. They back away to cover your teammate. What now?",
       "board": { "alt": "You have the ball with fifteen metres to the defender, who is standing close to your teammate on the left.", "view": [40, 8, 88, 44], "T": { "a": [50, 32, "You"], "b": [54, 18, "8"] }, "O": { "x": [60, 21] }, "ball": "a", "facts": [["near", "a", 14.9], ["near", "b", 6.7]] },
-      "opts": [["Pass anyway, that is what the extra player is for", 0, "The defender has already taken that away. The extra player is free only while the defender is busy with you."], ["Stop and wait for a third attacker", 0, "By then there will be more defenders too. You have what you need already."], ["Keep going, the space in front of you is yours", 2, "The defender chose your teammate, so the free player is you. In a two against one, watch the defender and take what they leave."]]
+      "opts": [["Pass anyway: that is what the extra player is for", 0, "The defender has already taken that away. The extra player is free only while the defender is busy with you."], ["Stop and wait for a third attacker", 0, "By then there will be more defenders too. You have what you need already."], ["Keep going: the space in front of you is yours", 2, "The defender chose your teammate, so the free player is you. In a two against one, watch the defender and take what they leave."]]
     },
     {
       "id": "q2", "idea": "pitch-as-a-map", "type": "zone", "q": "The other team has the ball and is attacking to the left. Tap their left half-space, in their final third.",
@@ -46,7 +46,7 @@
     },
     {
       "id": "q6", "idea": "centre-and-half-spaces", "q": "Your 10, your winger and your left-back are all standing in the left half-space. What has gone wrong?",
-      "opts": [["Nothing, three there gives you numbers", 0, "Numbers, yes, but no space. With three of you in one strip, a few defenders can watch you all."], ["They will be offside", 0, "Offside depends on how close to goal you are, compared with the defenders and the ball. The lane has nothing to do with it."], ["Nobody is holding the wing, so the defenders can all squeeze in", 2, "The gap only exists because the full-back is worried about the wing. Take that worry away and the door shuts."]]
+      "opts": [["Nothing: three there gives you numbers", 0, "Numbers, yes, but no space. With three of you in one strip, a few defenders can watch you all."], ["They will be offside", 0, "Offside depends on how close to goal you are, compared with the defenders and the ball. The lane has nothing to do with it."], ["Nobody is holding the wing, so the defenders can all squeeze in", 2, "The gap only exists because the full-back is worried about the wing. Take that worry away and the door shuts."]]
     }
   ]
 }
