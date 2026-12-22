@@ -1,80 +1,109 @@
-// Goes through the whole course in a browser on a desktop, a phone (touch) and with the keyboard only: steps every board, answers every
-// question once wrongly and once rightly, drags the player, opens a term, and checks saved progress and the refresher.
-// SITE_URL=https://… runs it against a deployed site instead of a local server.
+// Checks the course on the built site, at desktop and phone width: the way in from the homepage, every course page, and each level's
+// challenge played twice (six right, then nine right) by mouse, touch and keyboard.
+//
+//   node tests/course.mjs              SITE_URL=<address> tests a deployed copy, SHOTS=<folder> also saves pictures
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { join, extname, normalize } from 'node:path';
+import { readFile, readdir } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const root = fileURLToPath(new URL('..', import.meta.url)), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const server = createServer(async (q, r) => { let u = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (u.endsWith('/')) u += 'index.html'; try { const b = await readFile(join(root, normalize(u))); r.writeHead(200, { 'content-type': TYPES[extname(u)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(0);
+const root = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const server = createServer(async (req, res) => {
+  let path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^([/\\])+/, ''); if (!path || path.endsWith('/')) path += 'index.html';
+  try { const body = await readFile(join(root, path)); res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+}).listen(0);
 const base = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/?$/, '') : `http://localhost:${server.address().port}`;
-const C = JSON.parse(await readFile(join(root, 'data/course.json'), 'utf8')), errs = [], br = await chromium.launch();
-/* animations and reading pauses run twelve times faster */
-const fast = () => { const p = performance.now.bind(performance), s = window.setTimeout, r = window.requestAnimationFrame; performance.now = () => p() * 12; window.requestAnimationFrame = f => r.call(window, t => f(t * 12)); window.setTimeout = (f, t, ...a) => s(f, (t || 0) / 12, ...a); };
-const okOf = o => Array.isArray(o) ? o[1] : o.ok, VERD = ['Not this one', 'A reasonable choice', 'The strongest choice'];
+const QS = {}; for (const n of [1, 2, 3]) QS[n] = JSON.parse(await readFile(join(root, `content/course/questions${n > 1 ? n : ''}.json`), 'utf8'));
+const pages = (await readdir(join(root, 'course'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 
-async function walk(name, opts, mode) {
-  const cx = await br.newContext(opts), pg = await cx.newPage(); let at = ''; const bad = m => errs.push(`${name} ${at}: ${m}`);
-  await pg.addInitScript(fast); pg.on('pageerror', e => bad(e.message)); pg.setDefaultTimeout(8000);
-  const settled = async el => { await el.scrollIntoViewIfNeeded(); await el.evaluate(e => new Promise(done => { let y = -1; const f = () => { const t = e.getBoundingClientRect().top; if (t === y) done(); else { y = t; setTimeout(f, 900); } }; f(); })); };
-  const press = async el => { if (mode === 'key') { await el.focus(); await pg.keyboard.press('Enter'); } else if (mode === 'touch') { await settled(el); await el.tap(); } else await el.click(); };
-  /* a lesson shows one thing at a time: go on until it is there */
-  const turn = async el => { for (let i = 0; i < 80 && !(await el.isVisible()); i++) { const c = pg.locator('[data-a=pnext]'); if (!(await c.count()) || !(await c.isVisible())) return bad('something is never shown'); await press(c); } };
-  const verdict = async (b, ok) => { await b.locator('.why').waitFor(); const v = await b.locator('.why-v').first().textContent(); if (v !== VERD[ok]) bad(`"${v}" instead of "${VERD[ok]}"`); };
-  /* one question, right or wrong first */
-  const answer = async (b, q, right) => {
-    await b.locator('.ask-q', { hasText: q.q.slice(0, 40) }).waitFor();
-    if (q.right) {
-      const good = Object.keys(q.right).find(c => q.right[c][0] === 2), wrong = Object.keys(q.wrong).find(Boolean);
-      if (!right) { await press(b.locator(`[data-k="${wrong}"]`)); await verdict(b, 0); }
-      await press(b.locator(`[data-k="${good}"]`)); await b.locator('.why.good').waitFor(); return;
-    }
-    const i = q.opts.findIndex(o => okOf(o) === (right ? 2 : 0)); await press(right && q.type === 'tap' ? b.locator(`[data-k="${q.opts[i].on}"]`) : b.locator(`.opt[data-i="${i}"]`)); await verdict(b, right ? 2 : 0);
-  };
-  const series = async (b, qs, right) => { for (const [i, q] of qs.entries()) { await answer(b, q, right); const t = i < qs.length - 1 ? 'Next question' : 'Finish', nx = pg.locator('[data-a=pnext]'); if (await nx.count()) { if ((await nx.textContent()) !== t) bad(`the main button does not say "${t}"`); await press(nx); } else await press(b.locator('.ask-m button', { hasText: t })); } };
-
-  const lessons = Object.entries(C.L).filter(([, l]) => l.kind === 'lesson');
-  for (const [n, [id, l]] of lessons.entries()) {
-    at = id; const right = n > 0; await pg.goto(`${base}/course/${id}/`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, 'l-' + id);
-    for (const bl of l.body.filter(b => ['guess', 'board', 'explore', 'task', 'check'].includes(b.k))) {
-      const b = pg.locator(`.b-${bl.k}[data-b="${bl.id || ''}"]`); await turn(b);
-      if (bl.k === 'guess') { await press(b.locator('.opt').nth(1)); if (!(await pg.locator(`[data-ans="${id}:${bl.id}"]`).textContent()).length) bad('the guess is never answered'); }
-      else if (bl.k === 'board') { const N = l.boards[bl.id].steps.length; for (let i = 1; i < N; i++) await press(pg.locator('[data-a=pnext]')); const at = async k => { if (!(await b.locator('.cb-n').textContent()).startsWith(`Step ${k} of ${N}`)) bad(`the board is not on step ${k}`); }; await at(N); await press(pg.locator('[data-a=pback]')); await at(N - 1); }
-      else if (bl.k === 'explore') { for (let i = 0; i < l.explore[bl.id].opts.length; i++) { await press(b.locator(`.opt[data-i="${i}"]`)); await b.locator(`.opt.seen[data-i="${i}"]`).waitFor(); } if ((await b.locator('.ask-n').textContent()) !== l.explore[bl.id].done) bad('explore never finishes'); }
-      else if (bl.k === 'check') await series(b, l.check, right);
-      else {
-        const t = l.task[bl.id];
-        if (t.type === 'zones') await series(b, t.rounds, right); else if (t.type === 'tap') { for (const o of t.opts) { await press(b.locator(`[data-k="${o.on}"]`)); await verdict(b, o.ok); } }
-        else for (const s of t.spots) {
-          const g = b.locator('.cb-grab'), pos = () => b.locator('.cb-svg').evaluate((e, p) => { const m = e.getScreenCTM(), t = e.querySelector('.cb-grab').getAttribute('transform').match(/[\d.]+/g).map(Number); return [[t[0] * m.a + m.e, t[1] * m.d + m.f], [p[0] * m.a + m.e, p[1] * m.d + m.f], t]; }, s.at);
-          await settled(b.locator('.cb-svg')); const [f, z, now] = await pos();
-          if (mode === 'key') { await g.focus(); const dx = Math.round((s.at[0] - now[0]) / 1.5), dy = Math.round((s.at[1] - now[1]) / 1.5); for (let i = 0; i < Math.abs(dx); i++) await pg.keyboard.press(dx > 0 ? 'ArrowRight' : 'ArrowLeft'); for (let i = 0; i < Math.abs(dy); i++) await pg.keyboard.press(dy > 0 ? 'ArrowDown' : 'ArrowUp'); if (!dx && !dy) { await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowLeft'); } await pg.keyboard.press('Enter'); }
-          else if (mode === 'touch') { const cd = await cx.newCDPSession(pg), T = (type, p) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }), y0 = await pg.evaluate(() => scrollY); await T('touchStart', f); for (let i = 1; i <= 6; i++) await T('touchMove', [f[0] + (z[0] - f[0]) * i / 6, f[1] + (z[1] - f[1]) * i / 6 + (i < 6 ? 3 : 0)]); await T('touchEnd'); if (Math.abs(await pg.evaluate(() => scrollY) - y0) > 2) bad('dragging scrolls the page'); /* then the same finger presses the button: a quick drag must not swallow that tap */ const st = b.locator('.ask-m button', { hasText: 'Stand here' }); await st.evaluate(e => window.scrollBy(0, Math.max(0, e.getBoundingClientRect().bottom - innerHeight + 120))); await settled(st); const bb = await st.boundingBox(), m = [bb.x + bb.width / 2, bb.y + bb.height / 2]; await T('touchStart', m); await T('touchEnd'); await cd.detach(); }
-          else { await pg.mouse.move(...f); await pg.mouse.down(); await pg.mouse.move((f[0] + z[0]) / 2, (f[1] + z[1]) / 2); await pg.mouse.move(...z); await pg.mouse.up(); await b.locator('.ask-m button', { hasText: 'Stand here' }).click(); }
-          await verdict(b, s.ok); await press(b.locator('[data-a=again]'));
-        }
-      }
-    }
-    const last = await pg.evaluate(() => [...document.querySelectorAll('#lesson section')].pop().className); if (last !== 'lx-src') bad('the sources are not at the end'); { await turn(pg.locator('.lx-src')); if (await pg.locator('[data-a=pnext]').isVisible()) bad('the end has a Continue button'); await pg.reload(); await pg.waitForFunction(k => document.documentElement.dataset.view === k && document.querySelector('.lx[data-at=start]'), 'l-' + id); }
-    if (mode === 'key') { await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowLeft'); if (await pg.locator('.pn:not([hidden])').count() < 1) bad('the arrow keys do not turn the page'); }
-    const term = pg.locator('.term').first(); await turn(term); await press(term); if (!(await pg.locator('.termpop').isVisible())) bad('a term does not open'); const pb = await pg.locator('.termpop').boundingBox(); if (pb.x < 0 || pb.x + pb.width > opts.viewport.width) bad('a term opens off the screen'); await pg.keyboard.press('Escape'); if (await pg.locator('.termpop').count()) bad('Escape leaves the term open');
-    if (await pg.locator('.lx-toc li').count() < 3) bad('the contents do not list the topics'); if (/undefined|NaN|\[\[|\{\{|\*\*/.test(await pg.locator('#lesson').innerText())) bad('bad text');
-    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > opts.viewport.width) bad(`scrolls sideways (${sw})`);
-  }
-  for (const [id, l] of Object.entries(C.L).filter(([, l]) => l.kind === 'check')) { at = id; await pg.goto(`${base}/course/${id}/`); const b = pg.locator('#clQ'); await b.locator('.ask-q').waitFor(); await series(b, l.qs, true); if (!(await b.textContent()).startsWith(`${l.qs.length} of ${l.qs.length}`)) bad('full marks are not full'); }
-  at = 'progress'; const p = await pg.evaluate(() => JSON.parse(localStorage.getItem('pt-learn')));
-  Object.entries(C.L).filter(([, l]) => l.kind === 'lesson' || l.kind === 'check').forEach(([id]) => { if (!p.done[id]) bad(`${id} is not saved as done`); }); if (Object.keys(p.miss).join() !== lessons[0][0]) bad(`missed ideas: ${Object.keys(p.miss)}`);
-  /* four days on, the missed idea is back; answered well, it waits ten days */
-  await pg.evaluate(() => { const p = JSON.parse(localStorage.getItem('pt-learn')); Object.values(p.miss).forEach(m => { m.due -= 4 * 864e5; }); localStorage.setItem('pt-learn', JSON.stringify(p)); });
-  await pg.goto(`${base}/course/`); await press(pg.locator('.co-due a')); const b = pg.locator('#clQ'); await b.locator('.ask-q').waitFor(); const txt = await b.locator('.ask-q').textContent(), q = Object.values(C.L).flatMap(l => l.check || l.qs || []).find(x => x.q === txt); if (q.idea !== lessons[0][0]) bad('the refresher asks about another idea');
-  await answer(b, q, true); await press(b.locator('.ask-m button')); const days = await pg.evaluate(() => (Object.values(JSON.parse(localStorage.getItem('pt-learn')).miss)[0].due - Date.now()) / 864e5); if (Math.round(days) !== 10) bad(`comes back in ${days} days`);
-  at = 'glossary'; await pg.goto(`${base}/course/glossary/`); await pg.fill('#glQ', 'overlo'); if (await pg.locator('.gl dl>div:visible').count() !== 1) bad('search'); await pg.fill('#glQ', 'zzz'); if (!(await pg.textContent('#glN')).startsWith('No term')) bad('an empty search says nothing');
-  await cx.close();
+const errs = [], br = await chromium.launch();
+const SIZES = { desktop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, hasTouch: true } };
+async function visit(name, setup = {}) {
+  const cx = await br.newContext(SIZES[name]), p = await cx.newPage(); p.setDefaultTimeout(9000);
+  p.on('pageerror', e => errs.push(`${name} ${new URL(p.url()).pathname}: ${e.message}`));
+  p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) errs.push(`${name}: ${r.status()} ${r.url()}`); });
+  await p.addInitScript(({ fast, dark }) => {
+    if (dark) localStorage.setItem('pt-theme', 'dark');
+    if (!fast) return; /* animations at six times the speed */
+    const pn = performance.now.bind(performance), s = setTimeout, r = requestAnimationFrame;
+    performance.now = () => pn() * 6; window.requestAnimationFrame = f => r(t => f(t * 6)); window.setTimeout = (f, t, ...a) => s(f, (t || 0) / 6, ...a);
+  }, setup);
+  const shot = (f, full) => process.env.SHOTS && p.screenshot({ path: join(process.env.SHOTS, `${name}-${f}.png`), fullPage: !!full });
+  const fits = async () => { const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > p.viewportSize().width) errs.push(`${name} ${new URL(p.url()).pathname} scrolls sideways (${w}px)`); };
+  const at = async want => { await p.waitForURL(base + want); await p.waitForTimeout(250); await fits(); };
+  return { cx, p, shot, fits, at };
 }
-const only = process.argv[2] === 'all' ? '' : process.argv[2], runs = [['desktop', { viewport: { width: 1366, height: 768 } }, 'mouse'], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, 'touch'], ['keyboard', { viewport: { width: 1280, height: 800 } }, 'key'], ['reduced motion', { viewport: { width: 390, height: 700 }, reducedMotion: 'reduce' }, 'mouse']].filter(r => !only || r[0] === only);
-await Promise.all(runs.map(r => walk(...r).catch(e => errs.push(`${r[0]}: ${e.message.split('\n').slice(0, 3).join(' ')}`))));
+
+for (const name of Object.keys(SIZES)) {
+  /* the way in: homepage, course, first lesson, next lesson, and back to the course with one lesson marked as read */
+  {
+    const { cx, p, shot, at } = await visit(name);
+    await p.goto(base + '/'); await p.waitForTimeout(900); await shot('1-home');
+    await p.click('.hero a[href="/course/"]'); await at('/course/'); await p.waitForTimeout(400); await shot('2-course'); await shot('2-course-all', true);
+    if (await p.locator('.now span').textContent() !== 'Start here') errs.push(`${name}: a new reader is not told to start`);
+    await p.click('.now'); await at('/course/space-time-numbers/'); await shot('3-lesson');
+    await p.locator('.next').scrollIntoViewIfNeeded(); await p.waitForTimeout(300); await shot('4-lesson-end');
+    await p.click('.next'); await at('/course/pitch-map/'); await p.click('#back'); await at('/course/');
+    if (!/pitch-map/.test(await p.getAttribute('.now', 'href')) || await p.locator('.pick a.done').count() !== 1) errs.push(`${name}: the lesson just read is not marked`);
+    await shot('5-carry-on');
+    /* the menu leads in and out */
+    const menu = name === 'phone' ? '.tabbar' : 'nav.main'; await p.click(`${menu} a[href="/managers/"]`); await at('/managers/'); await p.click(`${menu} a[href="/course/"]`); await at('/course/');
+    await p.goto(base + '/tactics/rest-defence/'); await p.click('.inco a'); await at('/course/rest-defence/');
+    await cx.close();
+  }
+  /* every page opens, draws its boards and goes somewhere real; dark and easy read hold together */
+  {
+    const { cx, p, shot, fits } = await visit(name, { dark: name === 'phone' });
+    for (const k of pages) {
+      await p.goto(`${base}/course/${k}/`); await p.waitForTimeout(80); await fits();
+      const bad = await p.evaluate(() => [...document.querySelectorAll('[data-p]')].filter(e => !e.querySelector('svg')).length); if (bad) errs.push(`${name} ${k}: ${bad} boards missing`);
+      const to = await p.evaluate(() => [...document.querySelectorAll('main a[href^="/"], header a, .tabbar a')].map(a => a.getAttribute('href')));
+      for (const h of new Set(to)) if (!process.env.SITE_URL && !(await readFile(join(root, h, 'index.html')).catch(() => 0))) errs.push(`${name} ${k}: no page at ${h}`);
+      if (/challenge|glossary|sources/.test(k)) await shot(k); else { await p.click('#easy'); await fits(); await p.click('#easy'); }
+    }
+    await p.goto(base + '/course/glossary/'); await p.fill('#find', 'offside'); if (await p.locator('.list dl>div:visible').count() < 2) errs.push(`${name}: glossary search`);
+    await p.click('#themeBtn'); const t = await p.evaluate(() => localStorage['pt-theme']); if (t !== (name === 'phone' ? 'light' : 'dark')) errs.push(`${name}: theme ${t}`);
+    await cx.close();
+  }
+  for (const n of [1, 2, 3]) {
+    const { cx, p, shot, at, fits } = await visit(name, { fast: true }), seen = [], keys = name === 'desktop' && n === 3;
+    await p.goto(base + '/course/'); await p.click(`.chal[data-lv="${n}"]`); await at(`/course/level-${n}-challenge/`);
+    const play = async rights => {
+      await p.click('.test button.big');
+      for (let i = 0; i < 10; i++) {
+        const h = (await p.textContent('.t-q h2')).trim(), q = QS[n].find(q => q.q === h), ok = i < rights; if (!q) throw new Error('unknown question: ' + h); seen.push(q.id);
+        if (q.watch) await p.waitForSelector('.t-again'); await fits();
+        if (q.type === 'zone') await p.locator(`.cb-cell[data-k="${Object.keys(ok ? q.right : q.wrong)[0]}"]`).click({ position: { x: 12, y: 12 } });
+        else if (q.type === 'drag') {
+          const to = (ok ? q.spots.find(s => s.ok === 2) : q.spots.find(s => !s.ok) || { at: [50, 34] }).at;
+          if (keys) {
+            await p.locator('.cb-grab').focus(); const f = q.board.T[q.who], step = async (d, a, b) => { for (let k = 0; k < Math.abs(Math.round(d / 1.5)); k++) await p.keyboard.press(d > 0 ? a : b); };
+            await step(to[0] - f[0], 'ArrowRight', 'ArrowLeft'); await step(to[1] - f[1], 'ArrowDown', 'ArrowUp');
+          } else {
+            const [a, b] = await p.locator('.cb-svg').evaluate((e, to) => { const m = e.getScreenCTM(), t = e.querySelector('.cb-grab').getAttribute('transform').match(/[\d.]+/g).map(Number); return [[t[0] * m.a + m.e, t[1] * m.d + m.f], [to[0] * m.a + m.e, to[1] * m.d + m.f]]; }, to);
+            await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); await p.mouse.move(...b); await p.mouse.up();
+          }
+          await p.locator('.t-ids button').click();
+        } else if (q.type === 'tap') {
+          const k = q.opts.find(x => ok ? x.ok === 2 : !x.ok).on;
+          if (keys) { await p.locator(`.cb-tap[data-k="${k}"]`).focus(); await p.keyboard.press('Enter'); } else await p.click(`.t-ids [data-b="${k}"]`);
+        } else await p.click(`.t-opts [data-b="${q.opts.findIndex(x => ok ? x[1] === 2 : !x[1])}"]`);
+        const v = await p.textContent('.t-why b'); if ((v === 'Yes.') !== ok) errs.push(`${name} ${q.id}: "${v}" to a ${ok ? 'right' : 'wrong'} answer`);
+        if (i === 3) { await p.waitForTimeout(200); await p.reload(); await p.waitForTimeout(200); if (!/5 of 10/.test(await p.textContent('.big'))) errs.push(`${name} level ${n}: does not carry on after a reload`); await p.click('.big'); }
+        else await p.click('.t-out .big');
+      }
+    };
+    await play(6); if (!/Six out of ten/.test(await p.textContent('.test h1'))) errs.push(`${name} level ${n}: six right should not pass`);
+    const first = seen.splice(0); if (n === 1) await shot('6-missed', true);
+    await play(9); await p.waitForTimeout(700); await fits(); if (seen.some(x => first.includes(x))) errs.push(`${name} level ${n}: the second try repeats a question`);
+    await shot(`7-badge-${n}`); const won = await p.evaluate(() => Object.keys(JSON.parse(localStorage['pt-learn']).badges).join()); if (won !== String(n)) errs.push(`${name} level ${n}: badge ${won}`);
+    await p.click('#back'); await at('/course/'); if (n === 1) await shot('8-course-badge', true);
+    await cx.close();
+  }
+}
 await br.close(); server.close();
-if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-console.log('Course: every lesson works by mouse, touch and keyboard, and progress is kept.');
+if (errs.length) { console.error([...new Set(errs)].join('\n')); process.exit(1); }
+console.log(`The course works at both sizes: the way in, ${pages.length + 1} pages and three challenges.`);

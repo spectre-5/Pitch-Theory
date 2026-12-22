@@ -1,0 +1,76 @@
+// Checks the football in the course's challenges: npm run course does this before it writes the pages.
+//
+//   node tools/check_course.mjs [questions.json ...]      (all of content/course/questions*.json when none is named)
+//
+// It stops on: a player off the pitch, out of view or on top of another; a pass that runs through an opponent or goes to a player who is
+// offside; a run nobody could make; a question without exactly one best answer, or without a reason for every answer.
+import { readFile, readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { gap, start, states, run, zone, inZone, nearest, CELLS } from '../js/board-core.js';
+
+const dir = fileURLToPath(new URL('../content/course/', import.meta.url)), errs = [], r1 = v => Math.round(v * 10) / 10;
+const named = process.argv.slice(2), files = named.length ? named : (await readdir(dir)).filter(f => /^questions\d*\.json$/.test(f)).map(f => dir + f);
+
+/* ---------- the football ---------- */
+function facts(w, st, list) {
+  (list || []).forEach(([k, a, b, c]) => {
+    if (k === 'near') { const d = nearest(st, a); if (Math.abs(d - b) > .5) errs.push(`${w}: ${a}'s nearest opponent is ${r1(d)} m away, the text says ${b}`); }
+    else if (k === 'dist') { const d = gap(st.P[a].p, st.P[b].p); if (Math.abs(d - c) > .5) errs.push(`${w}: ${a} to ${b} is ${r1(d)} m, the text says ${c}`); }
+    else if (k === 'in') { if (!inZone(st.P[a].p, zone(b))) errs.push(`${w}: ${a} is not in ${b}`); }
+    else errs.push(`${w}: fact ${k}`);
+  });
+}
+function football(w, sc, list, steps) {
+  const [x0, y0, x1, y1] = sc.view;
+  list.forEach((st, n) => {
+    const e = Object.entries(st.P).filter(([, q]) => q.from <= st.n), at = `${w} step ${n}`;
+    e.forEach(([id, { p }]) => { if (p[0] < 0 || p[0] > 105 || p[1] < 0 || p[1] > 68) errs.push(`${at}: ${id} is off the pitch`); if (p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1) errs.push(`${at}: ${id} is out of view`); });
+    for (let i = 0; i < e.length; i++) for (let j = i + 1; j < e.length; j++) { const d = gap(e[i][1].p, e[j][1].p); if (d < 1.9) errs.push(`${at}: ${e[i][0]} and ${e[j][0]} overlap (${r1(d)} m)`); }
+    if (st.hold && !st.P[st.hold]) errs.push(`${at}: nobody called ${st.hold}`);
+    st.zones.forEach(z => { if (!zone(z, sc)) errs.push(`${at}: zone ${z}`); }); (st.focus || []).forEach(id => { if (!st.P[id]) errs.push(`${at}: focus ${id}`); });
+    const s = steps && steps[n]; if (s) facts(at, st, s.facts);
+    if (!n) return;
+    const a = list[n - 1]; for (const id in st.P) { const d = gap(a.P[id].p, st.P[id].p); if (d > 15) errs.push(`${at}: ${id} runs ${r1(d)} m in one step`); }
+    if (!st.passed) return;
+    const from = a.P[a.hold], to = st.P[st.hold]; if (from.s !== to.s) return;
+    Object.entries(st.P).filter(([, q]) => q.s !== from.s).forEach(([id, q]) => { let m = 99; for (let k = 1; k < 20; k++) { const u = k / 20, o = a.P[id].p; m = Math.min(m, gap([o[0] + (q.p[0] - o[0]) * u, o[1] + (q.p[1] - o[1]) * u], [from.p[0] + (to.p[0] - from.p[0]) * u, from.p[1] + (to.p[1] - from.p[1]) * u])); } if (m < 1.6) errs.push(`${at}: the pass to ${st.hold} runs through ${id} (${r1(m)} m)`); });
+    if (st.P.g) { const xs = Object.values(a.P).filter(q => q.s === 'O').map(q => q.p[0]).sort((p, q) => q - p), x = a.P[st.hold].p[0], lim = Math.max(xs[1], from.p[0], 52.5); if (x > lim + .1) errs.push(`${at}: ${st.hold} is offside by ${r1(x - lim)} m`); }
+  });
+}
+function board(w, sc) {
+  if (!sc) { errs.push(`${w}: no board`); return; }
+  if (!sc.alt) errs.push(`${w}: no text description`); if (!sc.view) errs.push(`${w}: no view`);
+  const ids = [...Object.keys(sc.T || {}), ...Object.keys(sc.O || {})]; if (new Set(ids).size !== ids.length) errs.push(`${w}: an id is used by both teams`);
+  football(w, sc, states(sc), sc.steps); facts(w, start(sc), sc.facts); delete sc.facts; (sc.steps || []).forEach(s => { delete s.facts; });
+}
+const plays = (w, sc, steps, from) => { if (!steps) return; football(w, sc, run(sc, steps, from), [null, ...steps]); steps.forEach(s => { delete s.facts; }); };
+
+/* ---------- the questions ---------- */
+function question(w, q) {
+  if (!q.q) errs.push(`${w}: no question`); if (q.board) board(w, q.board);
+  if (q.type === 'zone' || q.right) { if (Object.values(q.right).filter(x => x[0] === 2).length !== 1) errs.push(`${w}: needs one best answer`); if (!q.wrong['']) errs.push(`${w}: no default reason`); [...Object.keys(q.right), ...Object.keys(q.wrong).filter(Boolean)].forEach(c => { if (!CELLS.includes(c)) errs.push(`${w}: cell ${c}`); }); Object.entries(q.right).forEach(([c, x]) => plays(`${w} ${c}`, q.board, x[2])); return; }
+  const o = q.opts, ok = o.map(x => Array.isArray(x) ? x[1] : x.ok), why = o.map(x => Array.isArray(x) ? x[2] : x.why);
+  if (ok.filter(v => v === 2).length !== 1) errs.push(`${w}: needs exactly one best answer`); if (o.length < 3) errs.push(`${w}: fewer than three answers`); if (why.some(t => !t)) errs.push(`${w}: an answer has no reason`);
+  if (q.type === 'tap') o.forEach(x => { if (!q.board.T[x.on]) errs.push(`${w}: no player ${x.on}`); plays(`${w} ${x.on}`, q.board, x.play); });
+}
+/* discs must not touch on a phone, where they are drawn largest: 11.5 px on a board 340 px wide */
+const phone = (w, sc, P) => { const all = Object.entries(P), need = 23 * .95 * (sc.view[2] - sc.view[0] + 2.6) / 340; all.forEach(([a, p], i) => all.slice(i + 1).forEach(([b, s]) => { const d = gap(p.p, s.p); if (d < need) errs.push(`${w}: ${a} and ${b} touch on a phone (${d.toFixed(1)} m, need ${need.toFixed(1)})`); })); };
+
+let n = 0;
+for (const file of files) {
+  const qs = JSON.parse(await readFile(file, 'utf8')); n += qs.length;
+  for (const q of qs) {
+    if (/—|TODO/.test(JSON.stringify(q))) errs.push(q.id + ': dash or filler');
+    let b = q.board; if (b) phone(q.id, b, start(b).P);
+    if (q.watch) { /* the question is asked about the picture at the end */
+      const list = run(b, q.watch); football(q.id + ' watch', b, list, null); const end = list.at(-1), put = s => Object.fromEntries(Object.entries(end.P).filter(([, v]) => v.s === s).map(([k, v]) => [k, [...v.p, v.t]]));
+      phone(q.id + ' after', b, end.P); b = { ...b, T: put('T'), O: put('O'), ball: end.hold };
+    }
+    if (q.type === 'drag') {
+      board(q.id, b); if (!b.T[q.who]) errs.push(`${q.id}: nobody called ${q.who}`); if (!q.miss) errs.push(q.id + ': no hint'); if (!q.spots.some(s => s.ok === 2)) errs.push(q.id + ': no right place');
+      if (q.spots.some(s => s.ok === 2 && gap(s.at, b.T[q.who]) <= s.r)) errs.push(q.id + ': starts in the right place');
+      q.spots.forEach((s, i) => { if (!s.why) errs.push(`${q.id} spot ${i}: no reason`); if (!s.play) return; const st = start(b); st.P = { ...st.P, [q.who]: { ...st.P[q.who], p: s.at } }; plays(`${q.id} spot ${i}`, b, s.play, st); });
+    } else question(q.id, { ...q, board: b });
+  }
+}
+console.log(errs.length ? errs.join('\n') : `${n} situations, no problems.`); process.exit(errs.length ? 1 : 0);

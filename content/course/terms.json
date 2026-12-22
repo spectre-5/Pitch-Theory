@@ -1,60 +1,450 @@
 {
-  "space": ["Space", "Grass you can use before an opponent gets there.", "space-time-numbers"],
-  "time-on-the-ball": ["Time on the ball", "How long a player has before an opponent can reach them. More space usually means more time.", "space-time-numbers"],
-  "pressure": ["Pressure", "Having an opponent close enough to hurry you. A player under pressure may only get one touch.", "space-time-numbers"],
-  "overload": ["Overload", "Having more players than the opponent in one part of the pitch, such as two against one.", "space-time-numbers", { "also": "numerical superiority, extra player" }],
-  "free-player": ["Free player", "A player with no opponent close enough to stop them receiving the ball and using it.", "space-time-numbers", { "also": "free man, spare player" }],
-  "scanning": ["Scanning", "Turning your head to check what is around you before the ball arrives.", "space-time-numbers", { "also": "checking your shoulder" }],
-  "thirds": ["Thirds", "The pitch divided into three across its length: your own third, the middle third and the final third.", "pitch-as-a-map"],
-  "final-third": ["Final third", "The third of the pitch nearest the goal a team is attacking. For the other team, it is their own third.", "pitch-as-a-map", { "also": "attacking third" }],
-  "lane": ["Lane", "A strip running the length of the pitch. This course uses five: two wings, two half-spaces and the centre.", "pitch-as-a-map", { "also": "corridor, channel", "note": "Some coaches use three or four lanes, and others divide the pitch into more zones. “Channel” is also used for the gap between two defenders." }],
-  "wing": ["Wing", "The lane beside the touchline, outside the line of the penalty area.", "pitch-as-a-map", { "also": "flank, wide area" }],
-  "centre": ["Centre", "The lane down the middle of the pitch, as wide as the six-yard box.", "pitch-as-a-map"],
-  "half-space": ["Half-space", "The lane between the centre and the wing. Roughly, the strip between the side of the six-yard box and the side of the penalty area.", "centre-and-half-spaces", { "also": "inside channel", "note": "Not everyone fixes the edges. Some say the half-space shifts with the defenders." }],
-  "line": ["Line", "A row of players in a team’s shape. A team might have a line of four defenders and a line of four midfielders.", "centre-and-half-spaces"],
-  "between-the-lines": ["Between the lines", "The space behind the opponent’s midfield and in front of their defence.", "centre-and-half-spaces", { "also": "the pocket" }],
-  "back-four": ["Back four", "A defence with four players in a row: two centre-backs and two full-backs.", "centre-and-half-spaces"],
-  "centre-back": ["Centre-back", "A defender who looks after the middle, in front of goal.", "centre-and-half-spaces", { "also": "centre-half, central defender" }],
-  "full-back": ["Full-back", "The defender on the outside of a back four, who looks after the wing.", "centre-and-half-spaces"],
-  "winger": ["Winger", "An attacker who starts out wide, close to the touchline.", "centre-and-half-spaces", { "also": "wide player" }],
-  "position": ["Position", "The place on the pitch where a player starts, such as left-back or striker.", "positions-and-roles"],
-  "role": ["Role", "The job a coach gives a player from their position. Two players in the same position can have different roles.", "positions-and-roles"],
-  "midfielder": ["Midfielder", "A player who works between the defence and the attack, and helps with both.", "positions-and-roles", {"note": "A “6” is the one nearest the defence, an “8” goes back and forth, and a “10” plays nearest the striker."}],
-  "striker": ["Striker", "The attacker who plays furthest forward, in the middle.", "positions-and-roles", {"also": "centre-forward, number 9"}],
-  "overlap": ["Overlap", "A run from behind a teammate and past them on the outside, usually by a full-back going past a winger.", "positions-and-roles"],
-  "inverted-full-back": ["Inverted full-back", "A full-back who moves into midfield when their team has the ball, instead of staying on the wing.", "positions-and-roles"],
-  "formation": ["Formation", "A team’s rows counted from the back, without the goalkeeper. A 4-3-3 has four defenders, three midfielders and three forwards.", "reading-a-formation", {"also": "shape, system"}],
-  "wing-back": ["Wing-back", "The wide player on each side of a team with three centre-backs. They defend and attack the whole wing.", "reading-a-formation"],
-  "double-pivot": ["Double pivot", "Two midfielders side by side in front of the defence.", "reading-a-formation"],
-  "in-possession": ["In possession", "When your team has the ball.", "why-the-shape-keeps-changing"],
-  "out-of-possession": ["Out of possession", "When the other team has the ball.", "why-the-shape-keeps-changing"],
-  "transition": ["Transition", "The few seconds after the ball changes hands, before either team is organised again.", "the-four-moments"],
-  "counter-attack": ["Counter-attack", "A quick attack straight after winning the ball, while the other team is still out of position.", "the-four-moments", {"also": "counter, break"}],
-  "counter-press": ["Counter-press", "Chasing the ball together as soon as you lose it, instead of running back.", "the-four-moments", {"also": "gegenpress"}],
-  "off-the-ball": ["Off the ball", "What a player does while somebody else has the ball.", "how-to-watch-a-match"],
-  "switch-of-play": ["Switch of play", "A long pass, or a few quick ones, that moves the ball from one side of the pitch to the other.", "how-to-watch-a-match"],
-  "width": ["Width", "Using the whole pitch from one touchline to the other, so that the defenders have to spread out.", "make-the-pitch-big"],
-  "depth": ["Depth", "Having players both far forward and behind the ball, so that the defence is stretched from front to back.", "make-the-pitch-big"],
-  "support": ["Support", "Being somewhere the player on the ball can actually pass to you.", "help-the-player-on-the-ball"],
-  "passing-angle": ["Passing angle", "A clear straight line between the player on the ball and a teammate.", "help-the-player-on-the-ball", {"also": "passing lane"}],
-  "triangle": ["Triangle", "Three teammates who can all pass to each other, so that the one on the ball always has two options.", "help-the-player-on-the-ball"],
-  "rondo": ["Rondo", "A training game where players in a ring keep the ball away from one or two in the middle.", "help-the-player-on-the-ball", {"also": "piggy in the middle"}],
-  "break-a-line": ["Break a line", "To pass or dribble past a whole row of opponents.", "when-to-go-forward", {"also": "line-breaking pass"}],
-  "through-ball": ["Through ball", "A pass into the space behind the defenders, for a teammate to run on to.", "when-to-go-forward"],
-  "delay": ["Delay", "To slow an attack down without trying to win the ball, so that teammates have time to get back.", "press-delay-cover"],
-  "jockey": ["Jockey", "To stay in front of an attacker, side on and a couple of metres away, moving backwards as they come forward.", "press-delay-cover"],
-  "cover": ["Cover", "Standing behind and to the side of a teammate who is pressing, ready if they are beaten.", "press-delay-cover"],
-  "compact": ["Compact", "When a team’s players are close together, from side to side and from front to back.", "compact-and-balanced"],
-  "balance": ["Balance", "Keeping somebody in reach of the far side while the rest of the team moves towards the ball.", "compact-and-balanced"],
-  "low-block": ["Low block", "Defending close together near your own goal. A mid-block is the same thing further up the pitch.", "compact-and-balanced", {"also": "deep block, mid-block"}],
-  "offside": ["Offside position", "Being in the other team’s half and closer to their goal line than both the ball and the second-last opponent. Level is onside.", "offside-as-a-weapon", {"note": "It is only an offence if you then get involved in play. You cannot be offside straight from a goal kick, throw-in or corner."}],
-  "high-line": ["High line", "A defence that stands far from its own goal.", "offside-as-a-weapon", {"also": "high defensive line"}],
-  "offside-trap": ["Offside trap", "When defenders step up together just before a pass, to leave an attacker offside.", "offside-as-a-weapon"],
-  "numerical-advantage": ["Numerical advantage", "More of your players than theirs in one area.", "more-better-placed-or-better", {"also": "numerical superiority"}],
-  "positional-advantage": ["Positional advantage", "A player standing where defenders cannot easily deal with them, such as behind a row or between two opponents.", "more-better-placed-or-better", {"also": "positional superiority"}],
-  "individual-advantage": ["Individual advantage", "A player who is better than the opponent in front of them.", "more-better-placed-or-better", {"also": "qualitative superiority"}],
-  "false-nine": ["False nine", "A striker who drops back into midfield instead of staying with the centre-backs.", "more-better-placed-or-better"],
-  "wall-pass": ["Wall pass", "A pass to a teammate who gives it straight back while you run past the defender.", "two-against-one", {"also": "one-two, give and go"}],
-  "underlap": ["Underlap", "A run from behind a teammate and past them on the inside.", "two-against-one"],
-  "third-man": ["Third man", "The player who becomes free because of a pass between two others, and gets the next one.", "the-third-man"]
+ "space": [
+  "Space",
+  "Grass you can use before an opponent gets there.",
+  "space-time-numbers"
+ ],
+ "time-on-the-ball": [
+  "Time on the ball",
+  "How long a player has before an opponent can reach them. More space usually means more time.",
+  "space-time-numbers"
+ ],
+ "pressure": [
+  "Pressure",
+  "Having an opponent close enough to hurry you. A player under pressure may only get one touch.",
+  "space-time-numbers"
+ ],
+ "overload": [
+  "Overload",
+  "Having more players than the opponent in one part of the pitch, such as two against one.",
+  "space-time-numbers",
+  {
+   "also": "numerical superiority, extra player"
+  }
+ ],
+ "free-player": [
+  "Free player",
+  "A player with no opponent close enough to stop them receiving the ball and using it.",
+  "space-time-numbers",
+  {
+   "also": "free man, spare player"
+  }
+ ],
+ "scanning": [
+  "Scanning",
+  "Turning your head to check what is around you before the ball arrives.",
+  "space-time-numbers",
+  {
+   "also": "checking your shoulder"
+  }
+ ],
+ "thirds": [
+  "Thirds",
+  "The pitch divided into three across its length: your own third, the middle third and the final third.",
+  "pitch-map"
+ ],
+ "final-third": [
+  "Final third",
+  "The third of the pitch nearest the goal a team is attacking. For the other team, it is their own third.",
+  "pitch-map",
+  {
+   "also": "attacking third"
+  }
+ ],
+ "lane": [
+  "Lane",
+  "A strip running the length of the pitch. This course uses five: two wings, two half-spaces and the centre.",
+  "pitch-map",
+  {
+   "also": "corridor, channel",
+   "note": "Some coaches use three or four lanes, and others divide the pitch into more zones. “Channel” is also used for the gap between two defenders."
+  }
+ ],
+ "wing": [
+  "Wing",
+  "The lane beside the touchline, outside the line of the penalty area.",
+  "pitch-map",
+  {
+   "also": "flank, wide area"
+  }
+ ],
+ "centre": [
+  "Centre",
+  "The lane down the middle of the pitch, as wide as the six-yard box.",
+  "pitch-map"
+ ],
+ "half-space": [
+  "Half-space",
+  "The lane between the centre and the wing. Roughly, the strip between the side of the six-yard box and the side of the penalty area.",
+  "centre-and-half-spaces",
+  {
+   "also": "inside channel",
+   "note": "Not everyone fixes the edges. Some say the half-space shifts with the defenders."
+  }
+ ],
+ "line": [
+  "Line",
+  "A row of players in a team’s shape. A team might have a line of four defenders and a line of four midfielders.",
+  "centre-and-half-spaces"
+ ],
+ "between-the-lines": [
+  "Between the lines",
+  "The space behind the opponent’s midfield and in front of their defence.",
+  "centre-and-half-spaces",
+  {
+   "also": "the pocket"
+  }
+ ],
+ "back-four": [
+  "Back four",
+  "A defence with four players in a row: two centre-backs and two full-backs.",
+  "centre-and-half-spaces"
+ ],
+ "centre-back": [
+  "Centre-back",
+  "A defender who looks after the middle, in front of goal.",
+  "centre-and-half-spaces",
+  {
+   "also": "centre-half, central defender"
+  }
+ ],
+ "full-back": [
+  "Full-back",
+  "The defender on the outside of a back four, who looks after the wing.",
+  "centre-and-half-spaces"
+ ],
+ "winger": [
+  "Winger",
+  "An attacker who starts out wide, close to the touchline.",
+  "centre-and-half-spaces",
+  {
+   "also": "wide player"
+  }
+ ],
+ "position": [
+  "Position",
+  "The place on the pitch where a player starts, such as left-back or striker.",
+  "positions-and-roles"
+ ],
+ "role": [
+  "Role",
+  "The job a coach gives a player from their position. Two players in the same position can have different roles.",
+  "positions-and-roles"
+ ],
+ "midfielder": [
+  "Midfielder",
+  "A player who works between the defence and the attack, and helps with both.",
+  "positions-and-roles",
+  {
+   "note": "A “6” is the one nearest the defence, an “8” goes back and forth, and a “10” plays nearest the striker."
+  }
+ ],
+ "striker": [
+  "Striker",
+  "The attacker who plays furthest forward, in the middle.",
+  "positions-and-roles",
+  {
+   "also": "centre-forward, number 9"
+  }
+ ],
+ "overlap": [
+  "Overlap",
+  "A run from behind a teammate and past them on the outside, usually by a full-back going past a winger.",
+  "positions-and-roles"
+ ],
+ "inverted-full-back": [
+  "Inverted full-back",
+  "A full-back who moves into midfield when their team has the ball, instead of staying on the wing.",
+  "positions-and-roles"
+ ],
+ "formation": [
+  "Formation",
+  "A team’s rows counted from the back, without the goalkeeper. A 4-3-3 has four defenders, three midfielders and three forwards.",
+  "reading-a-formation",
+  {
+   "also": "shape, system"
+  }
+ ],
+ "wing-back": [
+  "Wing-back",
+  "The wide player on each side of a team with three centre-backs. They defend and attack the whole wing.",
+  "reading-a-formation"
+ ],
+ "double-pivot": [
+  "Double pivot",
+  "Two midfielders side by side in front of the defence.",
+  "reading-a-formation"
+ ],
+ "in-possession": [
+  "In possession",
+  "When your team has the ball.",
+  "why-the-shape-keeps-changing"
+ ],
+ "out-of-possession": [
+  "Out of possession",
+  "When the other team has the ball.",
+  "why-the-shape-keeps-changing"
+ ],
+ "transition": [
+  "Transition",
+  "The few seconds after the ball changes hands, before either team is organised again.",
+  "the-four-moments"
+ ],
+ "counter-attack": [
+  "Counter-attack",
+  "A quick attack straight after winning the ball, while the other team is still out of position.",
+  "the-counter-attack",
+  {
+   "also": "counter, break"
+  }
+ ],
+ "counter-press": [
+  "Counter-press",
+  "Chasing the ball together as soon as you lose it, instead of running back.",
+  "counter-press-or-drop",
+  {
+   "also": "gegenpress"
+  }
+ ],
+ "off-the-ball": [
+  "Off the ball",
+  "What a player does while somebody else has the ball.",
+  "how-to-watch-a-match"
+ ],
+ "switch-of-play": [
+  "Switch of play",
+  "A long pass, or a few quick ones, that moves the ball from one side of the pitch to the other.",
+  "how-to-watch-a-match"
+ ],
+ "width": [
+  "Width",
+  "Using the whole pitch from one touchline to the other, so that the defenders have to spread out.",
+  "make-the-pitch-big"
+ ],
+ "depth": [
+  "Depth",
+  "Having players both far forward and behind the ball, so that the defence is stretched from front to back.",
+  "make-the-pitch-big"
+ ],
+ "support": [
+  "Support",
+  "Being somewhere the player on the ball can actually pass to you.",
+  "help-the-player-on-the-ball"
+ ],
+ "passing-angle": [
+  "Passing angle",
+  "A clear straight line between the player on the ball and a teammate.",
+  "help-the-player-on-the-ball",
+  {
+   "also": "passing lane"
+  }
+ ],
+ "triangle": [
+  "Triangle",
+  "Three teammates who can all pass to each other, so that the one on the ball always has two options.",
+  "help-the-player-on-the-ball"
+ ],
+ "rondo": [
+  "Rondo",
+  "A training game where players in a ring keep the ball away from one or two in the middle.",
+  "help-the-player-on-the-ball",
+  {
+   "also": "piggy in the middle"
+  }
+ ],
+ "break-a-line": [
+  "Break a line",
+  "To pass or dribble past a whole row of opponents.",
+  "when-to-go-forward",
+  {
+   "also": "line-breaking pass"
+  }
+ ],
+ "through-ball": [
+  "Through ball",
+  "A pass into the space behind the defenders, for a teammate to run on to.",
+  "when-to-go-forward"
+ ],
+ "delay": [
+  "Delay",
+  "To slow an attack down without trying to win the ball, so that teammates have time to get back.",
+  "press-delay-cover"
+ ],
+ "jockey": [
+  "Jockey",
+  "To stay in front of an attacker, side on and a couple of metres away, moving backwards as they come forward.",
+  "press-delay-cover"
+ ],
+ "cover": [
+  "Cover",
+  "Standing behind and to the side of a teammate who is pressing, ready if they are beaten.",
+  "press-delay-cover"
+ ],
+ "compact": [
+  "Compact",
+  "When a team’s players are close together, from side to side and from front to back.",
+  "compact-and-balanced"
+ ],
+ "balance": [
+  "Balance",
+  "Keeping somebody in reach of the far side while the rest of the team moves towards the ball.",
+  "compact-and-balanced"
+ ],
+ "low-block": [
+  "Low block",
+  "Defending close together near your own goal.",
+  "high-mid-or-low",
+  {
+   "also": "deep block"
+  }
+ ],
+ "offside": [
+  "Offside position",
+  "Being in the other team’s half and closer to their goal line than both the ball and the second-last opponent. Level is onside.",
+  "offside-as-a-weapon",
+  {
+   "note": "It is only an offence if you then get involved in play. You cannot be offside straight from a goal kick, throw-in or corner."
+  }
+ ],
+ "high-line": [
+  "High line",
+  "A defence that stands far from its own goal.",
+  "offside-as-a-weapon",
+  {
+   "also": "high defensive line"
+  }
+ ],
+ "offside-trap": [
+  "Offside trap",
+  "When defenders step up together just before a pass, to leave an attacker offside.",
+  "offside-as-a-weapon"
+ ],
+ "numerical-advantage": [
+  "Numerical advantage",
+  "More of your players than theirs in one area.",
+  "more-better-placed-or-better",
+  {
+   "also": "numerical superiority"
+  }
+ ],
+ "positional-advantage": [
+  "Positional advantage",
+  "A player standing where defenders cannot easily deal with them, such as behind a row or between two opponents.",
+  "more-better-placed-or-better",
+  {
+   "also": "positional superiority"
+  }
+ ],
+ "individual-advantage": [
+  "Individual advantage",
+  "A player who is better than the opponent in front of them.",
+  "more-better-placed-or-better",
+  {
+   "also": "qualitative superiority"
+  }
+ ],
+ "false-nine": [
+  "False nine",
+  "A striker who drops back into midfield instead of staying with the centre-backs.",
+  "more-better-placed-or-better"
+ ],
+ "wall-pass": [
+  "Wall pass",
+  "A pass to a teammate who gives it straight back while you run past the defender.",
+  "two-against-one",
+  {
+   "also": "one-two, give and go"
+  }
+ ],
+ "underlap": [
+  "Underlap",
+  "A run from behind a teammate and past them on the inside.",
+  "two-against-one"
+ ],
+ "third-man": [
+  "Third man",
+  "The player who becomes free because of a pass between two others, and gets the next one.",
+  "third-man"
+ ],
+ "build-up": [
+  "Build-up",
+  "How a team starts an attack from its own goalkeeper and defenders.",
+  "the-spare-player"
+ ],
+ "press": [
+  "Press",
+  "To close down the player on the ball quickly, usually several players together.",
+  "through-around-or-over"
+ ],
+ "long-ball": [
+  "Long ball",
+  "A high pass that goes over the opponents who are pressing.",
+  "through-around-or-over"
+ ],
+ "overload-to-isolate": [
+  "Overload to isolate",
+  "Bringing opponents to one side of the pitch, then moving the ball to a teammate who is alone against one defender on the other.",
+  "overload-and-switch"
+ ],
+ "cutback": [
+  "Cutback",
+  "A low pass back from near the goal line to a teammate arriving in front of goal.",
+  "cutbacks-and-crosses"
+ ],
+ "cross": [
+  "Cross",
+  "A pass from the wing into the penalty area.",
+  "cutbacks-and-crosses"
+ ],
+ "high-block": [
+  "High block",
+  "Defending as a group in the opponents’ half, close to their goal.",
+  "high-mid-or-low"
+ ],
+ "mid-block": [
+  "Mid-block",
+  "Defending as a group around the middle of the pitch, and leaving the opponents’ centre-backs some time.",
+  "high-mid-or-low"
+ ],
+ "pressing-trigger": [
+  "Pressing trigger",
+  "Something that tells the whole team to press now, such as a bad touch or a pass to the touchline.",
+  "triggers-and-traps"
+ ],
+ "pressing-trap": [
+  "Pressing trap",
+  "Leaving one pass open on purpose, then closing in on the player who gets it.",
+  "triggers-and-traps"
+ ],
+ "man-marking": [
+  "Man-marking",
+  "Each defender follows one opponent, wherever they go.",
+  "man-or-zone",
+  {
+   "also": "man-to-man, man-oriented defending"
+  }
+ ],
+ "zonal-marking": [
+  "Zonal marking",
+  "Each defender looks after a part of the pitch, and whoever comes into it.",
+  "man-or-zone"
+ ],
+ "rest-defence": [
+  "Rest defence",
+  "The players who stay behind the ball, ready to defend, while the others attack.",
+  "rest-defence"
+ ],
+ "set-play": [
+  "Set play",
+  "A corner, free kick, throw-in or any other restart that a team can plan in advance.",
+  "attacking-set-plays",
+  {
+   "also": "set piece, dead ball"
+  }
+ ],
+ "second-ball": [
+  "Second ball",
+  "The loose ball after a header, a tackle or a clearance.",
+  "defending-set-plays"
+ ]
 }

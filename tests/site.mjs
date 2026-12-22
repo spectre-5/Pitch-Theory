@@ -52,7 +52,7 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
       }
     }
   }
-  for (const v of ['/versus/', '/build-your-tactics/', '/how-it-works/', '/tactics/', '/tactics/half-spaces/', '/course/', '/course/space-time-numbers/', '/course/pitch-as-a-map/', '/course/centre-and-half-spaces/', '/course/the-pitch-check/', '/course/glossary/', '/course/refresher/']) {
+  for (const v of ['/versus/', '/build-your-tactics/', '/how-it-works/', '/tactics/', '/tactics/half-spaces/']) {
     await go(v, 1200);
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > w) errs.push(`${v} scrolls sideways at ${w}px (${sw}px wide)`);

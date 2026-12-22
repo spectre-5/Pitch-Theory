@@ -1,84 +1,455 @@
 {
-  "xavi": ["Irish Times: interview with Xavi Hernández, 12 February 2011", "https://www.irishtimes.com/sport/romantic-who-makes-love-to-a-football-1.570228"],
-  "scanStudy": ["Study of scanning at one Premier League club, 2017–18", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7573254"],
-  "bonmati": ["FIFA Training Centre: Aitana Bonmatí, the art of scanning", "https://fifatrainingcentre.com/en/game/individual-qualities/world-class-skills/aitana-bonmati-the-art-of-scanning.php"],
-  "law1": ["The FA: Law 1, the field of play, 2026–27", "https://www.thefa.com/football-rules-governance/lawsandrules/laws/football-11-11/law-1---the-field-of-play"],
-  "faGoals": ["England Football Learning: goalscoring at Euro 2025", "https://community.thefa.com/coaching/b/insights-analysis-blogs/posts/goalscoring-at-euro-2025-from-pitch-to-practice"],
-  "burnley": ["Training Ground Guru: Kompany explains Burnley’s pitch markings, August 2022", "https://archive.trainingground.guru/articles/reading-between-the-lines-kompany-explains-burnley-pitch-markings"],
-  "posBayern": ["Spielverlagerung: positional play under Guardiola at Bayern, December 2014", "https://spielverlagerung.com/2014/12/25/juego-de-posicion-under-pep-guardiola/"],
-  "zones20": ["Irish Times: how Manchester City control the zones, April 2018", "https://www.irishtimes.com/sport/soccer/english-soccer/controlling-the-zones-is-key-to-city-s-success-and-downfall-1.3463883"],
-  "cooper": ["UEFA: unlocking the centre, November 2026", "https://www.uefa.com/uefachampionsleague/news/02ab-222392aed279-483f242b8f47-1000--champions-league-performance-insights-unlocking-the-centra/"],
-  "hsGlossary": ["Spielverlagerung: what is a half-space?", "https://spielverlagerung.com/glossary/pitch-zones/half-space/"],
-  "cvHalf": ["Coaches’ Voice: half-spaces explained", "https://learning.coachesvoice.com/?p=57163"],
-  "spainFa": ["England Football Learning: Spain’s central play at the 2023 Women’s World Cup", "https://community.thefa.com/coaching/b/insights-analysis-blogs/posts/unlocking-success-spain-s-central-play-at-the-women-s-world-cup"],
-  "j1": ["Study of how long players keep the ball, Japan’s J1 League, 2020 and 2021", "https://arxiv.org/pdf/2308.05460"],
-  "narrow": ["When football teams reduce their pitch size to counter opponents", "https://www.inkl.com/news/when-football-teams-reduce-their-pitch-size-to-counter-opponents"],
-  "bumps": ["Rob Eastaway: the history of the six-yard box", "https://robeastaway.com/a"],
-  "wembley": ["Wikipedia: England v Hungary, 25 November 1953", "https://en.wikipedia.org/wiki/Match_of_the_Century_(1953_England_v_Hungary_football_match)"],
-  "dalyEngland": ["Wikipedia: Rachel Daly", "https://en.wikipedia.org/wiki/Rachel_Daly"],
-  "dalyVilla": ["Aston Villa: Daly wins the WSL Golden Boot, 2022–23", "https://www.avfc.co.uk/news/2023/may/28/daly-wins-barclays-wsl-s-golden-boot-award-"],
-  "numbers1928": ["Arsenal: the first numbered shirts, 25 August 1928", "https://arsenal.com/node/23854"],
-  "squadNumbers": ["Wikipedia: squad numbers in association football", "https://en.wikipedia.org/wiki/Squad_number_(association_football)"],
-  "cvInverted": ["The Coaches’ Voice: inverted full-backs explained", "https://learning.coachesvoice.com/cv/inverted-full-backs-guardiola-cancelo-trent-alexander-arnold-lahm-football-tactics/"],
-  "zinchenko": ["Sky Sports: how Oleksandr Zinchenko is helping transform Arsenal, January 2023", "https://www.skysports.com/amp/football/news/12040/12788709/oleksandr-zinchenko-helping-transform-arsenal-and-bringing-the-best-out-of-granit-xhaka-and-gabriel-martinelli"],
-  "scot1872": ["Wikipedia: Scotland v England, 30 November 1872", "https://en.wikipedia.org/wiki/1872_Scotland_v_England_football_match"],
-  "wikiFormation": ["Wikipedia: formation (association football)", "https://en.wikipedia.org/wiki/Formation_(association_football)"],
-  "offside1925": ["FourFourTwo: the rule change of 1925 and the goals that followed", "https://www.fourfourtwo.com/features/the-one-rule-change-that-saw-the-birth-of-40-goal-a-season-strikers-like-dixie-dean-guy-whittingham-and-aleksandar-mitrovic"],
-  "cvEngland": ["The Coaches’ Voice: England 2 Germany 1, Women’s Euro 2022 final", "https://learning.coachesvoice.com/cv/england-2-germany-1-womens-euro-2022-final-tactics/"],
-  "uefaEngland": ["UEFA: England’s record-breaking feats at Women’s Euro 2022", "https://www.uefa.com/womenseuro/news/0277-15a38b3000a2-7c8cde8ab88a-1000--england-s-record-breaking-feats-at-women-s-euro-2022/"],
-  "stones": ["Opta Analyst: John Stones and his hybrid role", "https://theanalyst.com/articles/john-stones-centre-midfield-centre-back-hybrid-role/"],
-  "cvCity": ["The Coaches’ Voice: how Manchester City won the treble", "https://learning.coachesvoice.com/cv/manchester-city-pep-guardiola-treble-tactics-haaland/"],
-  "lahmSI": ["Sports Illustrated: inside Bayern Munich, November 2014", "https://www.si.com/soccer/2014/11/17/bayern-munich-inside-superclubs-philipp-lahm-pep-guardiola"],
-  "faTransition": ["England Football Learning: what is transition?", "https://www.thefa.com/bootroom/resources/coaching/what-is-transition"],
-  "wwcTimes": ["The Irish Times: Spain win the Women’s World Cup, August 2023", "https://www.irishtimes.com/sport/soccer/2023/08/20/spain-win-the-womens-world-cup-after-final-win-over-england"],
-  "cvFinal23": ["The Coaches’ Voice: Spain 1 England 0, 2023 World Cup final", "https://learning.coachesvoice.com/cv/2023-world-cup-final-tactics-spain-england/"],
-  "fifaTurnovers": ["FIFA Training Centre: direct pressure and forced turnovers, Women’s World Cup 2023", "https://www.fifatrainingcentre.com/en/game/tournaments/fifa-womens-world-cup/2023/post-tournament-analysis/the-significance-of-direct-pressure-and-forced-turnovers.php"],
-  "cvTransition": ["The Coaches’ Voice: defensive transitions explained", "https://learning.coachesvoice.com/cv/defensive-transitions-football-tactics-explained-chelsea-barcelona/"],
-  "kloppPlay": ["Empire of the Kop: Jürgen Klopp explains counter-pressing, September 2016", "https://www.empireofthekop.com/2016/09/27/klopp-wonderfully-explains-why-gegenpressing-is-such-an-incredible-tactic/"],
-  "inPlay": ["Opta Analyst: how long the ball is in play in the Premier League", "https://theanalyst.com/articles/premier-league-ball-in-play-are-we-seeing-less-football-2025-26"],
-  "recall": ["Laird and Waters: eyewitness recollection of sport coaches, 2008", "https://napier-repository.worktribe.com/output/813804/eyewitness-recollection-of-sport-coaches"],
-  "cruyff3": ["Paste: 25 Johan Cruyff quotes", "https://www.pastemagazine.com/soccer/football/25-johan-cruyff-quotes"],
-  "cvFinal22": ["The Coaches’ Voice: Argentina 3 France 3, 2022 World Cup final", "https://learning.coachesvoice.com/cv/world-cup-final-2022-tactics-argentina-messi-france-mbappe/"],
-  "goalSubs": ["Goal: why Didier Deschamps made two changes before half-time", "https://www.goal.com/en/news/explained-why-deschamps-subbed-giroud-dembele-before-half-time-2022-world-cup-final/blt791a5d2152939603"],
-  "barcaBayern": ["UEFA: tactical analysis of width and timing in the Women’s Champions League semi-finals, 2026", "https://www.uefa.com/womenschampionsleague/news/02a5-208b743b86c0-9c3c37271473-1000--women-s-champions-league-tactical-analysis-width-timing-and/"],
-  "stokeSmall": ["Arsenal Arsenal: Stoke City’s 100 by 64 metre pitch, 2012", "https://arsenalarsenal.net/2012/08/22/rule-change-will-stymie-stoke-in-arsenals-favour"],
-  "stokeBig": ["Sky Sports: Stoke move to a full-size pitch, 2015", "https://www.skysports.com/football/news/11701/9797999/mark-hughes-bigger-pitch-wont-hamper-my-stoke-side"],
-  "cvPositional": ["The Coaches’ Voice: positional play explained", "https://learning.coachesvoice.com/cv/positional-play-football-tactics-explained-guardiola-cruyff-manchester-city/"],
-  "rondoWiki": ["Wikipedia: Rondo, with the Cruyff quote", "https://en.wikipedia.org/wiki/Rondo_(game)"],
-  "rondoRuiz": ["The Coaching Manual: history of the rondo", "https://dt5602vnjxv0c.cloudfront.net/portals/10530/docs/history%20of%20the%20rondo%20-%20the%20coaching%20manual.pdf"],
-  "wolfsburgReport": ["UEFA: report, Barcelona 3–2 Wolfsburg, 2023", "https://www.uefa.com/womenschampionsleague/news/0282-182b4140bb7a-236b592b0666-1000--report-barcelona-comeback-seals-second-title/"],
-  "wolfsburgUefa": ["UEFA: final analysis, Barcelona 3–2 Wolfsburg", "https://www.uefa.com/womenschampionsleague/news/0282-183f240eab11-54aa4f117b32-1000--final-analysis-barcelona-3-2-wolfsburg"],
-  "kdbRisk": ["Football FanCast: De Bruyne’s passing in City 5–0 Liverpool, 2017", "https://www.footballfancast.com/features/fixture-in-focus/kevin-de-bruynes-new-role-shows-why-guardiola-allows-him-to-do-the-risky-jobs"],
-  "kdbCity": ["Manchester City: De Bruyne’s 2019–20 passing in numbers", "https://www.mancity.com/news/mens/kevin-de-bruyne-201920-passing-stats-63731545"],
-  "kdbLost": ["Khel Now: possession lost against Real Madrid, April 2024", "https://khelnow.com/football/world-football-kevin-de-bruyne-record-most-possession-lost-champions-league-match-real-madrid-202404"],
-  "vvdSi": ["Sports Illustrated: Van Dijk talks through his two-against-one", "https://www.si.com/soccer/2019/04/01/virgil-van-dijk-talks-through-incredible-2-1-defending-stop-spurs-dramatic-liverpool-win"],
-  "vvdEotk": ["Empire of the Kop: Van Dijk on defending Sissoko and Son", "https://www.empireofthekop.com/2019/04/01/vvd-explains-his-thought-process-for-his-defending-on-sissoko-son/"],
-  "vvdStreak": ["Goal: Pépé ends Van Dijk’s run at 50 games", "https://www.goal.com/en/news/pepe-snaps-van-dijk-dribble-streak-at-50-game-mark-as/5v89sodtufkk15le1kpf6tsff"],
-  "faRoles": ["The FA: how to defend like England, roles and responsibilities", "https://www.thefa.com/bootroom/resources/coaching/how-to-defend-like-england-roles-and-responsibilities"],
-  "coverScw": ["Soccer Coach Weekly: what is covering?", "https://www.soccercoachweekly.net/coaching-advice/what-is-covering"],
-  "fifaMorocco": ["FIFA Training Centre: the mid-block and compactness, World Cup 2022", "https://www.fifatrainingcentre.com/en/fwc2022/technical-and-tactical-analysis/controlling-the-game-without-the-ball--the-mid-block-and-compactness.php"],
-  "aljMorocco": ["Al Jazeera: Morocco’s road to the semi-final", "https://www.aljazeera.com/sports/2022/12/10/world-cup-2022-moroccos-road-to-the-semi-final"],
-  "sacchiFa": ["The FA: the philosophy of Arrigo Sacchi", "https://www.thefa.com/bootroom/resources/coaching/the-philosophy-of-arrigo-sacchi"],
-  "sacchiFft": ["FourFourTwo: the inside story of Sacchi’s Milan", "https://www.fourfourtwo.com/features/milan-88-inside-story-sacchis-all-conquering-kings-told-them"],
-  "law11": ["The FA: Law 11, offside", "https://www.thefa.com/football-rules-governance/lawsandrules/laws/football-11-11/law-11---offside"],
-  "clasicoOffside": ["The Analyst: Barcelona’s high line in the Clásico, October 2024", "https://theanalyst.com/articles/barcelona-high-line-el-clasico-stats-offside"],
-  "barcaTrap": ["The Analyst: Barcelona’s offside trap, 2024–25", "https://theanalyst.com/articles/barcelona-high-line-offside-trap-stats"],
-  "interUefa": ["UEFA: how Inter breached Barcelona’s high line", "https://www.uefa.com/uefachampionsleague/news/0299-1db7aad3c91c-255987cfa940-1000--champions-league-performance-insights-how-inter-breached-b"],
-  "interReport": ["UEFA: report, Inter 4–3 Barcelona after extra time", "https://www.uefa.com/uefachampionsleague/news/0299-1db1e0d054c8-02dafe0b7237-1000--inter-4-3-barcelona-aet-agg-7-6-davide-frattesi-settles"],
-  "nasl": ["Society for American Soccer History: the 35-yard line", "https://www.ussoccerhistory.org/the-35-yard-line/"],
-  "messiBesoccer": ["BeSoccer: the birth of Messi as a false nine", "https://www.besoccer.com/new/amp/the-birth-of-the-best-false-nine-of-all-time-421245"],
-  "messiGms": ["GiveMeSport: how Messi and Guardiola changed that Clásico, 2009", "https://www.givemesport.com/1673078-barcelona-lionel-messi-and-pep-guardiola-changed-football-forever-vs-real-madrid-in-2009"],
-  "dokuPl": ["Premier League: Doku’s dribbling, 2024–25", "https://www.premierleague.com/en/news/4293725"],
-  "fftOverlap": ["FourFourTwo: the overlap and the underlap explained", "https://www.fourfourtwo.com/features/football-tactics-overlap"],
-  "albaUefa": ["UEFA: Jordi Alba on his goal in the 2012 final", "https://uefa.com/european-qualifiers/news/0253-0d8077f73326-6bcf0a6ae918-1000--magic-moments-alba-on-2012-final-goal"],
-  "albaHero": ["UEFA: Euro 2012 cult hero Jordi Alba", "https://www.uefa.com/uefaeuro/history/news/0253-0d8140a9c476-dc3346b8d148-1000--euro-cult-heroes-jordi-alba-2012"],
-  "rowe": ["Tottenham Hotspur: Arthur Rowe and push and run", "https://www.tottenhamhotspur.com/news/1015578/history-arthur-rowe-and-the-hungarian-influence-on-our-push-and-run-football"],
-  "cvThird": ["The Coaches’ Voice: third-man runs explained", "https://learning.coachesvoice.com/?p=53456"],
-  "uefaSpain": ["UEFA: how Spain’s co-ordinated attack works, Euro 2025", "https://www.uefa.com/womenseuro/news/029b-1e51df1c1e48-8db3ef6a58b7-1000--women-s-euro-2025-analysis-how-spain-s-co-ordinated-attac"],
-  "arg42": ["The 42: Argentina’s second goal in the 2022 final", "https://the42.ie/5950489"],
-  "cvFormations": ["The Coaches’ Voice: the most used formations explained", "https://learning.coachesvoice.com/cv/formations-football-tactics-explained-best-most-used/"],
-  "plFourFourTwo": ["Premier League: the 4-4-2 explained", "https://www.premierleague.com/en/news/4243787"],
-  "mouBr": ["Bleacher Report: Mourinho’s tactical evolution", "https://bleacherreport.com/articles/1441406-jose-mourinhos-tactical-evolution-from-porto-to-chelsea-to-inter-to-real-madrid"],
-  "mouWst": ["World Soccer Talk: Chelsea 2004–06", "https://worldsoccertalk.com/news/the-greatest-teams-chelsea-fc-2004-2006-20150225-CMS-131260.html"],
-  "formationWiki": ["Wikipedia: Formation, with the WM", "https://en.wikipedia.org/wiki/Formation_(association_football)"]
+ "list": {
+  "xavi": [
+   "Irish Times: interview with Xavi Hernández, 12 February 2011",
+   "https://www.irishtimes.com/sport/romantic-who-makes-love-to-a-football-1.570228"
+  ],
+  "scanStudy": [
+   "Study of scanning at one Premier League club, 2017–18",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7573254"
+  ],
+  "bonmati": [
+   "FIFA Training Centre: Aitana Bonmatí, the art of scanning",
+   "https://fifatrainingcentre.com/en/game/individual-qualities/world-class-skills/aitana-bonmati-the-art-of-scanning.php"
+  ],
+  "law1": [
+   "The FA: Law 1, the field of play, 2026–27",
+   "https://www.thefa.com/football-rules-governance/lawsandrules/laws/football-11-11/law-1---the-field-of-play"
+  ],
+  "faGoals": [
+   "England Football Learning: goalscoring at Euro 2025",
+   "https://community.thefa.com/coaching/b/insights-analysis-blogs/posts/goalscoring-at-euro-2025-from-pitch-to-practice"
+  ],
+  "burnley": [
+   "Training Ground Guru: Kompany explains Burnley’s pitch markings, August 2022",
+   "https://archive.trainingground.guru/articles/reading-between-the-lines-kompany-explains-burnley-pitch-markings"
+  ],
+  "posBayern": [
+   "Spielverlagerung: positional play under Guardiola at Bayern, December 2014",
+   "https://spielverlagerung.com/2014/12/25/juego-de-posicion-under-pep-guardiola/"
+  ],
+  "zones20": [
+   "Irish Times: how Manchester City control the zones, April 2018",
+   "https://www.irishtimes.com/sport/soccer/english-soccer/controlling-the-zones-is-key-to-city-s-success-and-downfall-1.3463883"
+  ],
+  "cooper": [
+   "UEFA: unlocking the centre, November 2026",
+   "https://www.uefa.com/uefachampionsleague/news/02ab-222392aed279-483f242b8f47-1000--champions-league-performance-insights-unlocking-the-centra/"
+  ],
+  "hsGlossary": [
+   "Spielverlagerung: what is a half-space?",
+   "https://spielverlagerung.com/glossary/pitch-zones/half-space/"
+  ],
+  "cvHalf": [
+   "Coaches’ Voice: half-spaces explained",
+   "https://learning.coachesvoice.com/?p=57163"
+  ],
+  "spainFa": [
+   "England Football Learning: Spain’s central play at the 2023 Women’s World Cup",
+   "https://community.thefa.com/coaching/b/insights-analysis-blogs/posts/unlocking-success-spain-s-central-play-at-the-women-s-world-cup"
+  ],
+  "j1": [
+   "Study of how long players keep the ball, Japan’s J1 League, 2020 and 2021",
+   "https://arxiv.org/pdf/2308.05460"
+  ],
+  "narrow": [
+   "When football teams reduce their pitch size to counter opponents",
+   "https://www.inkl.com/news/when-football-teams-reduce-their-pitch-size-to-counter-opponents"
+  ],
+  "bumps": [
+   "Rob Eastaway: the history of the six-yard box",
+   "https://robeastaway.com/a"
+  ],
+  "wembley": [
+   "Wikipedia: England v Hungary, 25 November 1953",
+   "https://en.wikipedia.org/wiki/Match_of_the_Century_(1953_England_v_Hungary_football_match)"
+  ],
+  "dalyEngland": [
+   "Wikipedia: Rachel Daly",
+   "https://en.wikipedia.org/wiki/Rachel_Daly"
+  ],
+  "dalyVilla": [
+   "Aston Villa: Daly wins the WSL Golden Boot, 2022–23",
+   "https://www.avfc.co.uk/news/2023/may/28/daly-wins-barclays-wsl-s-golden-boot-award-"
+  ],
+  "numbers1928": [
+   "Arsenal: the first numbered shirts, 25 August 1928",
+   "https://arsenal.com/node/23854"
+  ],
+  "squadNumbers": [
+   "Wikipedia: squad numbers in association football",
+   "https://en.wikipedia.org/wiki/Squad_number_(association_football)"
+  ],
+  "cvInverted": [
+   "The Coaches’ Voice: inverted full-backs explained",
+   "https://learning.coachesvoice.com/cv/inverted-full-backs-guardiola-cancelo-trent-alexander-arnold-lahm-football-tactics/"
+  ],
+  "zinchenko": [
+   "Sky Sports: how Oleksandr Zinchenko is helping transform Arsenal, January 2023",
+   "https://www.skysports.com/amp/football/news/12040/12788709/oleksandr-zinchenko-helping-transform-arsenal-and-bringing-the-best-out-of-granit-xhaka-and-gabriel-martinelli"
+  ],
+  "scot1872": [
+   "Wikipedia: Scotland v England, 30 November 1872",
+   "https://en.wikipedia.org/wiki/1872_Scotland_v_England_football_match"
+  ],
+  "wikiFormation": [
+   "Wikipedia: formation (association football)",
+   "https://en.wikipedia.org/wiki/Formation_(association_football)"
+  ],
+  "offside1925": [
+   "FourFourTwo: the rule change of 1925 and the goals that followed",
+   "https://www.fourfourtwo.com/features/the-one-rule-change-that-saw-the-birth-of-40-goal-a-season-strikers-like-dixie-dean-guy-whittingham-and-aleksandar-mitrovic"
+  ],
+  "cvEngland": [
+   "The Coaches’ Voice: England 2 Germany 1, Women’s Euro 2022 final",
+   "https://learning.coachesvoice.com/cv/england-2-germany-1-womens-euro-2022-final-tactics/"
+  ],
+  "uefaEngland": [
+   "UEFA: England’s record-breaking feats at Women’s Euro 2022",
+   "https://www.uefa.com/womenseuro/news/0277-15a38b3000a2-7c8cde8ab88a-1000--england-s-record-breaking-feats-at-women-s-euro-2022/"
+  ],
+  "stones": [
+   "Opta Analyst: John Stones and his hybrid role",
+   "https://theanalyst.com/articles/john-stones-centre-midfield-centre-back-hybrid-role/"
+  ],
+  "cvCity": [
+   "The Coaches’ Voice: how Manchester City won the treble",
+   "https://learning.coachesvoice.com/cv/manchester-city-pep-guardiola-treble-tactics-haaland/"
+  ],
+  "lahmSI": [
+   "Sports Illustrated: inside Bayern Munich, November 2014",
+   "https://www.si.com/soccer/2014/11/17/bayern-munich-inside-superclubs-philipp-lahm-pep-guardiola"
+  ],
+  "faTransition": [
+   "England Football Learning: what is transition?",
+   "https://www.thefa.com/bootroom/resources/coaching/what-is-transition"
+  ],
+  "wwcTimes": [
+   "The Irish Times: Spain win the Women’s World Cup, August 2023",
+   "https://www.irishtimes.com/sport/soccer/2023/08/20/spain-win-the-womens-world-cup-after-final-win-over-england"
+  ],
+  "cvFinal23": [
+   "The Coaches’ Voice: Spain 1 England 0, 2023 World Cup final",
+   "https://learning.coachesvoice.com/cv/2023-world-cup-final-tactics-spain-england/"
+  ],
+  "fifaTurnovers": [
+   "FIFA Training Centre: direct pressure and forced turnovers, Women’s World Cup 2023",
+   "https://www.fifatrainingcentre.com/en/game/tournaments/fifa-womens-world-cup/2023/post-tournament-analysis/the-significance-of-direct-pressure-and-forced-turnovers.php"
+  ],
+  "cvTransition": [
+   "The Coaches’ Voice: defensive transitions explained",
+   "https://learning.coachesvoice.com/cv/defensive-transitions-football-tactics-explained-chelsea-barcelona/"
+  ],
+  "kloppPlay": [
+   "Empire of the Kop: Jürgen Klopp explains counter-pressing, September 2016",
+   "https://www.empireofthekop.com/2016/09/27/klopp-wonderfully-explains-why-gegenpressing-is-such-an-incredible-tactic/"
+  ],
+  "inPlay": [
+   "Opta Analyst: how long the ball is in play in the Premier League",
+   "https://theanalyst.com/articles/premier-league-ball-in-play-are-we-seeing-less-football-2025-26"
+  ],
+  "recall": [
+   "Laird and Waters: eyewitness recollection of sport coaches, 2008",
+   "https://napier-repository.worktribe.com/output/813804/eyewitness-recollection-of-sport-coaches"
+  ],
+  "cruyff3": [
+   "Paste: 25 Johan Cruyff quotes",
+   "https://www.pastemagazine.com/soccer/football/25-johan-cruyff-quotes"
+  ],
+  "cvFinal22": [
+   "The Coaches’ Voice: Argentina 3 France 3, 2022 World Cup final",
+   "https://learning.coachesvoice.com/cv/world-cup-final-2022-tactics-argentina-messi-france-mbappe/"
+  ],
+  "goalSubs": [
+   "Goal: why Didier Deschamps made two changes before half-time",
+   "https://www.goal.com/en/news/explained-why-deschamps-subbed-giroud-dembele-before-half-time-2022-world-cup-final/blt791a5d2152939603"
+  ],
+  "barcaBayern": [
+   "UEFA: tactical analysis of width and timing in the Women’s Champions League semi-finals, 2026",
+   "https://www.uefa.com/womenschampionsleague/news/02a5-208b743b86c0-9c3c37271473-1000--women-s-champions-league-tactical-analysis-width-timing-and/"
+  ],
+  "stokeSmall": [
+   "Arsenal Arsenal: Stoke City’s 100 by 64 metre pitch, 2012",
+   "https://arsenalarsenal.net/2012/08/22/rule-change-will-stymie-stoke-in-arsenals-favour"
+  ],
+  "stokeBig": [
+   "Sky Sports: Stoke move to a full-size pitch, 2015",
+   "https://www.skysports.com/football/news/11701/9797999/mark-hughes-bigger-pitch-wont-hamper-my-stoke-side"
+  ],
+  "cvPositional": [
+   "The Coaches’ Voice: positional play explained",
+   "https://learning.coachesvoice.com/cv/positional-play-football-tactics-explained-guardiola-cruyff-manchester-city/"
+  ],
+  "rondoWiki": [
+   "Wikipedia: Rondo, with the Cruyff quote",
+   "https://en.wikipedia.org/wiki/Rondo_(game)"
+  ],
+  "rondoRuiz": [
+   "The Coaching Manual: history of the rondo",
+   "https://dt5602vnjxv0c.cloudfront.net/portals/10530/docs/history%20of%20the%20rondo%20-%20the%20coaching%20manual.pdf"
+  ],
+  "wolfsburgReport": [
+   "UEFA: report, Barcelona 3–2 Wolfsburg, 2023",
+   "https://www.uefa.com/womenschampionsleague/news/0282-182b4140bb7a-236b592b0666-1000--report-barcelona-comeback-seals-second-title/"
+  ],
+  "wolfsburgUefa": [
+   "UEFA: final analysis, Barcelona 3–2 Wolfsburg",
+   "https://www.uefa.com/womenschampionsleague/news/0282-183f240eab11-54aa4f117b32-1000--final-analysis-barcelona-3-2-wolfsburg"
+  ],
+  "kdbRisk": [
+   "Football FanCast: De Bruyne’s passing in City 5–0 Liverpool, 2017",
+   "https://www.footballfancast.com/features/fixture-in-focus/kevin-de-bruynes-new-role-shows-why-guardiola-allows-him-to-do-the-risky-jobs"
+  ],
+  "kdbCity": [
+   "Manchester City: De Bruyne’s 2019–20 passing in numbers",
+   "https://www.mancity.com/news/mens/kevin-de-bruyne-201920-passing-stats-63731545"
+  ],
+  "kdbLost": [
+   "Khel Now: possession lost against Real Madrid, April 2024",
+   "https://khelnow.com/football/world-football-kevin-de-bruyne-record-most-possession-lost-champions-league-match-real-madrid-202404"
+  ],
+  "vvdSi": [
+   "Sports Illustrated: Van Dijk talks through his two-against-one",
+   "https://www.si.com/soccer/2019/04/01/virgil-van-dijk-talks-through-incredible-2-1-defending-stop-spurs-dramatic-liverpool-win"
+  ],
+  "vvdEotk": [
+   "Empire of the Kop: Van Dijk on defending Sissoko and Son",
+   "https://www.empireofthekop.com/2019/04/01/vvd-explains-his-thought-process-for-his-defending-on-sissoko-son/"
+  ],
+  "vvdStreak": [
+   "Goal: Pépé ends Van Dijk’s run at 50 games",
+   "https://www.goal.com/en/news/pepe-snaps-van-dijk-dribble-streak-at-50-game-mark-as/5v89sodtufkk15le1kpf6tsff"
+  ],
+  "faRoles": [
+   "The FA: how to defend like England, roles and responsibilities",
+   "https://www.thefa.com/bootroom/resources/coaching/how-to-defend-like-england-roles-and-responsibilities"
+  ],
+  "coverScw": [
+   "Soccer Coach Weekly: what is covering?",
+   "https://www.soccercoachweekly.net/coaching-advice/what-is-covering"
+  ],
+  "fifaMorocco": [
+   "FIFA Training Centre: the mid-block and compactness, World Cup 2022",
+   "https://www.fifatrainingcentre.com/en/fwc2022/technical-and-tactical-analysis/controlling-the-game-without-the-ball--the-mid-block-and-compactness.php"
+  ],
+  "aljMorocco": [
+   "Al Jazeera: Morocco’s road to the semi-final",
+   "https://www.aljazeera.com/sports/2022/12/10/world-cup-2022-moroccos-road-to-the-semi-final"
+  ],
+  "sacchiFa": [
+   "The FA: the philosophy of Arrigo Sacchi",
+   "https://www.thefa.com/bootroom/resources/coaching/the-philosophy-of-arrigo-sacchi"
+  ],
+  "sacchiFft": [
+   "FourFourTwo: the inside story of Sacchi’s Milan",
+   "https://www.fourfourtwo.com/features/milan-88-inside-story-sacchis-all-conquering-kings-told-them"
+  ],
+  "law11": [
+   "The FA: Law 11, offside",
+   "https://www.thefa.com/football-rules-governance/lawsandrules/laws/football-11-11/law-11---offside"
+  ],
+  "clasicoOffside": [
+   "The Analyst: Barcelona’s high line in the Clásico, October 2024",
+   "https://theanalyst.com/articles/barcelona-high-line-el-clasico-stats-offside"
+  ],
+  "barcaTrap": [
+   "The Analyst: Barcelona’s offside trap, 2024–25",
+   "https://theanalyst.com/articles/barcelona-high-line-offside-trap-stats"
+  ],
+  "interUefa": [
+   "UEFA: how Inter breached Barcelona’s high line",
+   "https://www.uefa.com/uefachampionsleague/news/0299-1db7aad3c91c-255987cfa940-1000--champions-league-performance-insights-how-inter-breached-b"
+  ],
+  "interReport": [
+   "UEFA: report, Inter 4–3 Barcelona after extra time",
+   "https://www.uefa.com/uefachampionsleague/news/0299-1db1e0d054c8-02dafe0b7237-1000--inter-4-3-barcelona-aet-agg-7-6-davide-frattesi-settles"
+  ],
+  "nasl": [
+   "Society for American Soccer History: the 35-yard line",
+   "https://www.ussoccerhistory.org/the-35-yard-line/"
+  ],
+  "messiBesoccer": [
+   "BeSoccer: the birth of Messi as a false nine",
+   "https://www.besoccer.com/new/amp/the-birth-of-the-best-false-nine-of-all-time-421245"
+  ],
+  "messiGms": [
+   "GiveMeSport: how Messi and Guardiola changed that Clásico, 2009",
+   "https://www.givemesport.com/1673078-barcelona-lionel-messi-and-pep-guardiola-changed-football-forever-vs-real-madrid-in-2009"
+  ],
+  "dokuPl": [
+   "Premier League: Doku’s dribbling, 2024–25",
+   "https://www.premierleague.com/en/news/4293725"
+  ],
+  "fftOverlap": [
+   "FourFourTwo: the overlap and the underlap explained",
+   "https://www.fourfourtwo.com/features/football-tactics-overlap"
+  ],
+  "albaUefa": [
+   "UEFA: Jordi Alba on his goal in the 2012 final",
+   "https://uefa.com/european-qualifiers/news/0253-0d8077f73326-6bcf0a6ae918-1000--magic-moments-alba-on-2012-final-goal"
+  ],
+  "albaHero": [
+   "UEFA: Euro 2012 cult hero Jordi Alba",
+   "https://www.uefa.com/uefaeuro/history/news/0253-0d8140a9c476-dc3346b8d148-1000--euro-cult-heroes-jordi-alba-2012"
+  ],
+  "rowe": [
+   "Tottenham Hotspur: Arthur Rowe and push and run",
+   "https://www.tottenhamhotspur.com/news/1015578/history-arthur-rowe-and-the-hungarian-influence-on-our-push-and-run-football"
+  ],
+  "cvThird": [
+   "The Coaches’ Voice: third-man runs explained",
+   "https://learning.coachesvoice.com/?p=53456"
+  ],
+  "uefaSpain": [
+   "UEFA: how Spain’s co-ordinated attack works, Euro 2025",
+   "https://www.uefa.com/womenseuro/news/029b-1e51df1c1e48-8db3ef6a58b7-1000--women-s-euro-2025-analysis-how-spain-s-co-ordinated-attac"
+  ],
+  "arg42": [
+   "The 42: Argentina’s second goal in the 2022 final",
+   "https://the42.ie/5950489"
+  ],
+  "cvFormations": [
+   "The Coaches’ Voice: the most used formations explained",
+   "https://learning.coachesvoice.com/cv/formations-football-tactics-explained-best-most-used/"
+  ],
+  "plFourFourTwo": [
+   "Premier League: the 4-4-2 explained",
+   "https://www.premierleague.com/en/news/4243787"
+  ],
+  "mouBr": [
+   "Bleacher Report: Mourinho’s tactical evolution",
+   "https://bleacherreport.com/articles/1441406-jose-mourinhos-tactical-evolution-from-porto-to-chelsea-to-inter-to-real-madrid"
+  ],
+  "mouWst": [
+   "World Soccer Talk: Chelsea 2004–06",
+   "https://worldsoccertalk.com/news/the-greatest-teams-chelsea-fc-2004-2006-20150225-CMS-131260.html"
+  ],
+  "formationWiki": [
+   "Wikipedia: Formation, with the WM",
+   "https://en.wikipedia.org/wiki/Formation_(association_football)"
+  ]
+ },
+ "used": {
+  "the-four-moments": [
+   "faTransition",
+   "wwcTimes",
+   "cvFinal23",
+   "fifaTurnovers",
+   "cvTransition",
+   "kloppPlay",
+   "inPlay"
+  ],
+  "how-to-watch-a-match": [
+   "recall",
+   "cruyff3",
+   "cvFinal22",
+   "goalSubs"
+  ],
+  "centre-and-half-spaces": [
+   "hsGlossary",
+   "cvHalf",
+   "spainFa",
+   "zones20",
+   "wembley"
+  ],
+  "space-time-numbers": [
+   "xavi",
+   "scanStudy",
+   "bonmati",
+   "j1",
+   "narrow"
+  ],
+  "pitch-map": [
+   "law1",
+   "faGoals",
+   "burnley",
+   "posBayern",
+   "zones20",
+   "cooper",
+   "bumps"
+  ],
+  "help-the-player-on-the-ball": [
+   "rondoWiki",
+   "rondoRuiz",
+   "wolfsburgReport",
+   "wolfsburgUefa",
+   "cvPositional"
+  ],
+  "when-to-go-forward": [
+   "kdbRisk",
+   "kdbCity",
+   "kdbLost"
+  ],
+  "make-the-pitch-big": [
+   "barcaBayern",
+   "stokeSmall",
+   "stokeBig",
+   "cvPositional"
+  ],
+  "offside-as-a-weapon": [
+   "law11",
+   "clasicoOffside",
+   "barcaTrap",
+   "interUefa",
+   "interReport",
+   "nasl"
+  ],
+  "compact-and-balanced": [
+   "fifaMorocco",
+   "aljMorocco",
+   "sacchiFa",
+   "sacchiFft"
+  ],
+  "press-delay-cover": [
+   "vvdSi",
+   "vvdEotk",
+   "vvdStreak",
+   "faRoles",
+   "coverScw"
+  ],
+  "more-better-placed-or-better": [
+   "cvPositional",
+   "messiBesoccer",
+   "messiGms",
+   "dokuPl"
+  ],
+  "what-formations-give-and-cost": [
+   "cvFormations",
+   "plFourFourTwo",
+   "mouBr",
+   "mouWst",
+   "formationWiki"
+  ],
+  "two-against-one": [
+   "fftOverlap",
+   "albaUefa",
+   "albaHero",
+   "rowe"
+  ],
+  "third-man": [
+   "cvThird",
+   "uefaSpain",
+   "arg42"
+  ],
+  "positions-and-roles": [
+   "dalyEngland",
+   "dalyVilla",
+   "numbers1928",
+   "squadNumbers",
+   "cvInverted",
+   "zinchenko"
+  ],
+  "reading-a-formation": [
+   "scot1872",
+   "wikiFormation",
+   "offside1925",
+   "cvEngland",
+   "uefaEngland"
+  ],
+  "why-the-shape-keeps-changing": [
+   "stones",
+   "cvCity",
+   "lahmSI"
+  ]
+ }
 }

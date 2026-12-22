@@ -1,0 +1,37 @@
+
+/* the Level 1 challenge: the board on the left, the question and answers on the right */
+.test{display:grid;grid-template-columns:minmax(0,1fr)}
+.test .sheet{padding:44px 56px 40px}.test h1{border:0;padding:0;font-size:clamp(40px,7vw,64px)}
+.test h2{font-size:27px;font-weight:600;line-height:1.24;margin:0;letter-spacing:-.012em;text-wrap:pretty;outline:none}
+.t-top{display:flex;align-items:center;justify-content:space-between;gap:16px;font:500 15px var(--ui);color:var(--soft);margin-bottom:26px}
+.t-pips{display:flex;gap:6px}.t-pips i{width:14px;height:14px;border:1.5px solid var(--soft);border-radius:50%;position:relative}.t-pips i.y{background:var(--accent);border-color:var(--accent)}.t-pips i.n{border-color:var(--red)}.t-pips i.n::after{content:"";position:absolute;left:1.5px;right:1.5px;top:4.7px;border-top:1.6px solid var(--red);transform:rotate(-45deg)}.t-pips i.now{border-color:var(--ink);border-width:3px}
+.t-q{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);grid-template-areas:"b q" "b a";grid-template-rows:auto 1fr;gap:20px 36px;min-height:470px}.t-q.solo{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "a";max-width:620px}
+.t-q>h2{grid-area:q}.t-bd{grid-area:b}.t-a{grid-area:a}.t-bd .t-key{margin:8px 0 0}
+.t-opts{display:grid;gap:10px}.t-opts button{text-align:left;font:500 16.5px/1.4 var(--ui);padding:13px 16px;min-height:52px;white-space:normal}:is(.t-opts,.t-ids) button:disabled{opacity:1}.t-opts button:disabled:not(.right,.wrong){color:var(--soft);border-color:var(--line)}
+.t-ids{display:flex;flex-wrap:wrap;gap:8px}.t-ids button{min-width:52px;min-height:46px}
+.t-why{margin-top:18px;border-top:3px solid var(--accent);padding-top:14px}.t-why.n{border-color:var(--red)}.t-why b{display:block;font-size:21px}.t-why p{margin:4px 0 0;font-size:18px;line-height:1.5}.t-why p+p{margin-top:12px}.t-q.solo{min-height:0}
+button.big,a.big{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;font:600 17px var(--ui);background:var(--accent);border:1px solid var(--accent);color:var(--on);border-radius:4px;text-decoration:none}button.big:hover,a.big:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.t-a .big{margin-top:20px}.t-hint{font:400 15px/1.5 var(--ui);color:var(--soft);margin:0 0 10px}
+.test .cb-tap.yes .ring{stroke-width:4;stroke-dasharray:none}.test .cb-tap.no .ring{stroke:var(--red);stroke-width:3;stroke-dasharray:5 3}
+.t-in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}.t-in p{font-size:20px;line-height:1.5;margin:16px 0 0}.t-in .big{margin-top:26px}
+/* a situation that plays first */
+.t-say{font:500 16px/1.45 var(--ui);margin:10px 0 8px;min-height:1.45em}.t-again{min-height:44px}.test .cb-grab .ring{stroke-width:2.5}
+/* badges keep their own lettering */
+.bdg{display:block}.bdg svg{display:block;width:100%;height:auto;overflow:visible}.bdg svg text{font-family:"Public Sans",sans-serif}.bdg .rib text{font-family:Shrikhand,Georgia,serif}.bdg .tiny .rib{display:none}
+.bdg.off svg{filter:grayscale(1) contrast(.55) brightness(1.1);opacity:.5}:root[data-theme=dark] .bdg.off svg{filter:grayscale(1) contrast(.6) brightness(.75)}
+@keyframes b-drop{from{opacity:0;transform:translateY(-70px) rotate(-9deg) scale(1.12)}65%{transform:translateY(4px) rotate(1deg)}}@keyframes b-roll{from{transform:scaleX(0)}}@keyframes b-ink{from{opacity:0}}@keyframes b-sway{from{transform:skewY(-6deg)}to{transform:skewY(7deg) scaleX(.94)}}@keyframes b-steam{0%{opacity:0;transform:translateY(5px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-9px)}}
+.earn{animation:b-drop .8s cubic-bezier(.2,.8,.3,1) both}.earn .scene{animation:b-ink .8s .6s both}.earn .rib{animation:b-roll .55s 1.2s cubic-bezier(.2,.9,.3,1.1) both}.rib{transform-origin:0 0}
+/* the moment you earn it */
+.won{background:light-dark(#17432e,#1f3b2c);color:#f4f6ef;padding:52px 56px 48px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:52px;align-items:center}
+.won small{font:500 16px var(--ui);color:#bfe0cd}.won h1{font-size:clamp(52px,8vw,80px);margin:6px 0 0;outline:none}.won .say2{font-size:22px;line-height:1.42;margin:18px 0 0}.won .can{font-size:19px;line-height:1.5;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(244,246,239,.35)}
+.won button{color:#f4f6ef;border-color:#bfe0cd;margin-top:22px}.won button:hover{background:rgba(244,246,239,.14);border-color:#fff}
+.t-two{display:grid;grid-template-columns:1fr 1fr;gap:40px 56px}.t-two h2,.t-back h2{font-size:28px;margin:0 0 8px}.t-two p,.t-back p{margin:0 0 14px;line-height:1.5}
+.t-back ul{list-style:none;margin:14px 0 24px;padding:0}.t-back li{border-top:1px solid var(--line);padding:12px 0}.t-back li a{color:var(--ink);font-weight:650;font-size:21px;text-underline-offset:4px}.t-back li span{display:block;color:var(--soft);font-size:17.5px;line-height:1.45;margin-top:2px}
+/* on the lesson picker */
+.pick a.chal{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:30px;align-items:center;margin-top:20px;padding:24px 28px}.pick .chal div,.pick .mine,.pick .mine div{display:block}.chal h3{margin:0 0 6px;font-size:29px}.chal p{max-width:32em}.chal .bdg{width:150px}.chal .go2{font:600 16px var(--ui);color:var(--accent);white-space:nowrap}
+.pick .mine{border-top:3px solid var(--ink);margin-top:48px;padding-top:4px}.pick .mine h2{margin-top:22px}.pick .mine>p{margin:0 0 20px;color:var(--soft);font-size:18px}.pick .mine ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.mine li{text-align:center;line-height:1.3;font-size:18px;font-weight:600}.mine li small{display:block;font:400 14px/1.4 var(--ui);color:var(--soft)}.mine .bdg{margin-bottom:8px}
+.pick a{position:relative}.pick a .read{display:none;position:absolute;right:14px;top:14px;font:600 13.5px var(--ui);color:var(--accent)}.pick a.done .read{display:block}
+.easy .test,.easy .t-in p,.easy .won p,.easy .t-back p,.easy .t-back li span,.easy .t-two p{font-family:var(--clear)}.easy .test h2{font-family:var(--clear);font-weight:700;font-size:27px}.easy .t-opts button,.easy .t-ids button{font-family:var(--clear);font-size:19px}.easy .t-why p{font-size:20px}.easy .t-back li a{font-family:var(--clear)}
+@media(max-width:760px){.test .sheet{padding:22px 20px 28px}.t-top{margin-bottom:16px}.t-pips{gap:4px}.t-pips i{width:12px;height:12px}.t-pips i.n::after{top:3.7px}.t-q,.t-q.solo{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "b" "a";grid-template-rows:none;gap:14px;min-height:0}.test h2,.easy .test h2{font-size:22px}.t-opts button{font-size:16px}.t-in,.won,.t-two{grid-template-columns:minmax(0,1fr);gap:24px}.t-in .bdg,.won .bdg{width:min(76vw,300px);margin:auto}.won{padding:34px 20px 32px}.t-in>.bdg{order:-1}.big{width:100%;justify-content:center}
+.pick a.chal{grid-template-columns:92px minmax(0,1fr);gap:18px;padding:18px}.chal .bdg{width:92px}.chal .go2{grid-column:2}.chal h3{font-size:24px}.pick .mine ul{gap:8px}.mine li{font-size:13.5px}.mine li small{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.earn,.earn *{animation:none!important}}
