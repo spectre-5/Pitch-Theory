@@ -12,7 +12,7 @@ You have the ball in midfield. Three teammates want it, and somebody in the crow
 
 ::guess who
 
-Keep that choice in your head. By the end of this page you will be able to say exactly why it was a good one or a bad one.
+Keep that choice in your head. By the end of this lesson you will be able to say exactly why it was a good one or a bad one.
 
 ## Start with an empty patch of grass
 

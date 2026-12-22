@@ -4,6 +4,7 @@ import { $, esc, reduce, href } from './util.js';
 import { inline as rich, slug } from './read.js';
 import { start, run, states, spotFor } from './board-core.js';
 import { Board, still } from './board.js';
+import { fieldArt } from './field-art.js';
 
 /* ---------- progress, kept on this device ---------- */
 const KEY = 'pt-learn', DAY = 864e5, WAIT = [3, 10]; /* a missed idea comes back after about three days, then about ten */
@@ -172,10 +173,10 @@ export function renderLesson(course, id, D, A, MG) {
   const tops = []; pages.forEach((g, i) => { const k = pan[g[g.length - 1]].sec; if (!tops.length || tops[tops.length - 1].k !== k) tops.push({ k, t: k < 0 ? 'First thought' : secs[k], at: i, n: 0 }); tops[tops.length - 1].n++; });
   const more = [...l.managers.map(m => [href('m-' + m), MG[m].name, 'Manager']), ...l.articles.map(a => [href('c-' + a), A.C[a].name, 'Article']), [href('builder'), 'Tactic builder', 'Try it yourself']];
   const cover = Object.values(l.boards).find(b => b.steps && Object.keys(b.T).length > 1) || l.boards.thumb || Object.values(l.boards)[0];
-  const num = i => tops[0].k < 0 ? i : i + 1, wbox = p => p.words ? `<div class="words"><h3>${p.words.length > 1 ? 'New words' : 'New word'}</h3><dl>${p.words.map(k => `<div><dt>${esc(C.terms[k][0])}</dt><dd>${esc(C.terms[k][1])}</dd></div>`).join('')}</dl></div>` : '';
-  $('lesson').innerHTML = `<div class="lx" data-at="start"><div class="lx-lines" aria-hidden="true"><svg viewBox="0 0 68 60"><path d="M0 52H68M13.84 52V35.5H54.16V52M24.84 52V46.500H43.16V52M26.700 35.500A9.150 9.150 0 0 1 41.300 35.500M0 -.500H68M-6 0V52M66 0V52"/><circle cx="34" cy="-.5" r="9.15"/></svg></div><div class="lx-wrap">
+  const wbox = p => p.words ? `<div class="words"><h3>${p.words.length > 1 ? 'New words' : 'New word'}</h3><dl>${p.words.map(k => `<div><dt>${esc(C.terms[k][0])}</dt><dd>${esc(C.terms[k][1])}</dd></div>`).join('')}</dl></div>` : '';
+  $('lesson').innerHTML = `<div class="lx" data-at="start"><canvas class="lx-bg" aria-hidden="true"></canvas><div class="lx-wrap">
     <nav class="lx-side" id="lxSide" aria-label="In this lesson"><a href="${href('course')}">← All lessons</a><h2>${esc(l.title)}</h2>
-      <ol class="lx-toc">${tops.map((t, i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true">${num(i) || '?'}</i><span>${esc(t.t)}</span></button></li>`).join('')}</ol></nav>
+      <ol class="lx-toc">${tops.map((t, i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${esc(t.t)}</span></button></li>`).join('')}</ol></nav>
     <div class="lx-main"><div class="lx-bar"><button type="button" class="lx-list" aria-expanded="false" aria-controls="lxSide">Contents</button><div class="lx-prog" aria-hidden="true">${tops.map(t => `<i style="flex-grow:${t.n}"></i>`).join('')}</div></div>
     <div class="lx-sheet">
     <header class="lx-cover"><div><h1>${esc(l.title)}</h1><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out"><b>What you will be able to do</b>${esc(l.outcome[0].toUpperCase() + l.outcome.slice(1))}.</p><p class="lx-lev">About ${l.minutes} minutes. Level ${lev.lev.n}: ${esc(lev.lev.name)}</p></div><div class="lx-art" aria-hidden="true"></div></header>
@@ -193,6 +194,7 @@ export function renderLesson(course, id, D, A, MG) {
     else if (k === 'check') series(e, l.check, { label: i => `Question ${i + 1} of ${l.check.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) missed(id); }, end: got => { write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length; e.innerHTML = `<div class="ask"><p class="why-v">${s} of ${got.length}${s === got.length ? '. You have got this.' : ''}</p>${s < got.length ? '<p>Worth reading the part you missed once more while it is fresh.</p>' : ''}</div>`; end(got); } });
   });
   end(null);
+  live.push({ host: $('lesson'), stop: fieldArt($('lesson').querySelector('.lx-bg'), all.indexOf(id) + 1) });
   /* the cover plays one move from the lesson, once */
   const art = $('lesson').querySelector('.lx-art'), show = new Board(art, cover, { max: phone() ? innerHeight * .3 : innerHeight * .46 }); live.push(show); art.querySelectorAll('[role]').forEach(e => e.removeAttribute('role'));
   if (cover.steps && !reduce) setTimeout(() => { if (live.includes(show)) show.play(states(cover).slice(1), () => {}); }, 900);
@@ -201,7 +203,7 @@ export function renderLesson(course, id, D, A, MG) {
 
 /* one page at a time. The bar above has a piece for each topic, and it fills as the topic's pages go by. */
 function paged(id, pan, pages, tops) {
-  const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...body.querySelectorAll('.pn')], bs = [...root.querySelectorAll('.lx-toc button')], pg = root.querySelector('.lx-pg'), list = root.querySelector('.lx-list'), tick0 = bs.map(b => b.firstChild.innerHTML), now = root.querySelector('.lx-now'), [bk, nx] = root.querySelectorAll('.lx-ctl button'), N = pages.length; let i = -1;
+  const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...body.querySelectorAll('.pn')], bs = [...root.querySelectorAll('.lx-toc button')], pg = root.querySelector('.lx-pg'), list = root.querySelector('.lx-list'), now = root.querySelector('.lx-now'), [bk, nx] = root.querySelectorAll('.lx-ctl button'), N = pages.length; let i = -1;
   const kept = () => { const p = read(); return p.done[id] ? 0 : (p.at || {})[id] || 0; };
   const steps = () => { const e = body.querySelector('.pn-board:not([hidden]) .blk'); return i >= 0 && i < N && e && e.step ? e : null; }, asked = () => i >= 0 && i < N ? [...body.querySelectorAll('.pn:not([hidden]) .blk')].find(e => 'on' in e) : null, label = () => { const e = steps(), q = asked(); return q ? q.on ? q.on.t : q.over ? 'Continue' : 'Skip the questions' : e && e.step(1, true) ? 'Next step' : 'Continue'; };
   body.querySelectorAll('.blk').forEach(e => { e.moved = () => { nx.textContent = label(); }; });
@@ -209,7 +211,7 @@ function paged(id, pan, pages, tops) {
   const go = (k, quiet) => {
     i = k; const on = pages[i] || [], first = i < 0, end = i >= N; root.dataset.at = first ? 'start' : end ? 'end' : pan[on[on.length - 1]].k; root.classList.toggle('named', on.some(n => pan[n].h && !pan[n].again && !pan[n].key)); body.classList.toggle('show', on.length > 0); body.classList.toggle('two', on.some(n => pan[n].with)); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
     const T = tops.filter(t => t.at <= i).length - 1; root.querySelectorAll('.lx-prog i').forEach((e, n) => e.style.setProperty('--p', Math.max(0, Math.min(1, (i - tops[n].at + 1) / tops[n].n)))); open(false);
-    bs.forEach((b, n) => { const past = n < T || end; b.classList.toggle('past', past); b.firstChild.innerHTML = past ? tick : tick0[n]; if (n === T && !end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = first || end ? '' : tops[T].t; pg.textContent = first || end ? '' : `Page ${i + 1} of ${N}`;
+    bs.forEach((b, n) => { const past = n < T || end; b.classList.toggle('past', past); b.firstChild.innerHTML = past ? tick : ''; if (n === T && !end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = first || end ? '' : tops[T].t; pg.textContent = first || end ? '' : `Page ${i + 1} of ${N}`;
     const back = first && kept() > 0; bk.hidden = first && !back; nx.hidden = end; bk.textContent = back ? 'Start again' : 'Back'; nx.textContent = !first ? label() : back ? 'Carry on where you stopped' : 'Start the lesson';
     if (quiet) return;
     if (!first && !end) write(p => { p.at = { ...p.at, [id]: i }; });
