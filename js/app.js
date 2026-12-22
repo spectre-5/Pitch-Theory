@@ -27,8 +27,11 @@ const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); 
 let cLoad = null; const mLoad = {};
 const loadC = () => cLoad || (cLoad = getJSON(BASE + 'data/concepts.json').then(c => { A.C = c; }, () => { A.C = {}; }));
 const loadM = id => mLoad[id] || (mLoad[id] = getJSON(BASE + `data/m/${id}.json`).then(a => { A.M[id] = a; }, () => { A.M[id] = null; }));
-const needs = k => k.startsWith('m-') ? [loadC(), loadM(k.slice(2))] : k === 'learn' || k.startsWith('c-') ? [loadC()] : [];
-const hasData = k => k.startsWith('m-') ? A.C && k.slice(2) in A.M : k === 'learn' || k.startsWith('c-') ? !!A.C : true;
+/* the course brings its own code and lessons (~40 KB compressed), only when one of its pages is opened */
+let kLoad = null; const isCourse = k => k === 'course' || k.startsWith('l-');
+const loadK = () => kLoad || (kLoad = Promise.all([import('./course.js'), getJSON(BASE + 'data/course.json')]).then(([m, c]) => { A.K = m; A.L = c; }, () => { A.K = false; }));
+const needs = k => isCourse(k) ? [loadC(), loadK()] : k.startsWith('m-') ? [loadC(), loadM(k.slice(2))] : k === 'learn' || k.startsWith('c-') ? [loadC()] : [];
+const hasData = k => isCourse(k) ? !!A.C && A.K !== undefined : k.startsWith('m-') ? A.C && k.slice(2) in A.M : k === 'learn' || k.startsWith('c-') ? !!A.C : true;
 /* start the fetches for the page being opened now, alongside site.json instead of after it */
 { const k = !window.PT_HASH && keyOf(location.pathname); if (k) needs(k); }
 
@@ -593,13 +596,14 @@ function boot(D) {
 
 
   /* ---------- router ---------- */
-  const VIEWS = ['home', 'managers', 'profile', 'versus', 'builder', 'learn', 'concept', 'method', 'lost'];
+  const VIEWS = ['home', 'managers', 'profile', 'versus', 'builder', 'learn', 'concept', 'course', 'lesson', 'method', 'lost'];
   const HOME_TITLE = 'Pitch Theory: how the best coaches really play';
   const FIXED_META = {
     home: [HOME_TITLE, 'Watch how 26 of today’s best football managers and 10 legends really play, phase by phase, put them against each other, build your own tactics and learn the ideas behind them.'],
     managers: ['Football managers’ playing styles · Pitch Theory', 'Watch the teams of 26 of today’s best football managers and 10 legends move, phase by phase, on a 3D match camera or a coach’s whiteboard, with real goals from match data and in-depth guides.'],
     versus: ['Manager vs Manager · Pitch Theory', 'Pick any manager’s attacking move and any manager’s defence, and watch them play out on the pitch with the space each side wins.'],
     builder: ['Build your tactics · Pitch Theory', 'Build your own football tactics phase by phase, watch your team play the moves, find your coaching DNA and play your team against 36 of the best managers.'],
+    course: ['Learn football tactics: the course · Pitch Theory', 'Thirty short interactive lessons in football tactics. Read the situation, make the decision, see what happens, and learn the idea behind it.'],
     learn: ['Tactics explained · Pitch Theory', 'Football tactics explained one idea at a time: half-spaces, rest defence, the third man, pressing traps and more, with diagrams and the managers who use them.'],
     method: ['How it works · Pitch Theory', 'How Pitch Theory animates managers’ playing styles, where the data comes from, and what the site can and cannot use.'],
     lost: ['Page not found · Pitch Theory', 'There is no page at this address on Pitch Theory.']
@@ -608,9 +612,11 @@ function boot(D) {
   function metaFor(k) {
     if (k.startsWith('m-')) { const m = MG[k.slice(2)]; return [`${m.name}’s tactics and playing style · Pitch Theory`, clip(`How ${m.name}’s teams play, phase by phase: ${m.thesis || m.idea}`)]; }
     if (k.startsWith('c-')) { const c = A.C[k.slice(2)]; return [`${c.name}: football tactics explained · Pitch Theory`, clip(c.sum)]; }
+    if (k === 'l-plan-sheet') return ['Your match plan · Pitch Theory', 'A one-page match plan to fill in: read an opponent, choose three changes, and review them after the match.'];
+    if (k.startsWith('l-')) { const l = A.L.L[k.slice(2)]; return l.test ? [`${l.name}: ${A.L.parts[l.part - 1].name} · Pitch Theory`, clip(l.dek)] : [`${l.name}: a football tactics lesson · Pitch Theory`, clip(`${l.dek} ${l.idea[0]}`)]; }
     return FIXED_META[k];
   }
-  const ogImg = k => `${SITE}/img/og/${k.startsWith('m-') || k.startsWith('c-') ? k : 'home'}.jpg`;
+  const ogImg = k => `${SITE}/img/og/${k.startsWith('m-') || k.startsWith('c-') ? k : isCourse(k) ? 'course' : 'home'}.jpg`;
   function setMeta(k) {
     const [t, d] = metaFor(k), url = SITE + (k === 'lost' ? location.pathname : pathOf(k));
     document.title = t;
@@ -631,7 +637,7 @@ function boot(D) {
   /* an address that names no page (/managers/nope/, /anything) gets the "Off the pitch" page; the server answers it
      with 404.html, which is that same page baked */
   const LOST = HASHMODE ? 'home' : 'lost';
-  const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || !A.C || A.C[k.slice(2)]);
+  const valid = k => KEY_RE.test(k) && (!k.startsWith('m-') || MG[k.slice(2)]) && (!k.startsWith('c-') || !A.C || A.C[k.slice(2)]) && (!isCourse(k) || A.K !== false) && (!k.startsWith('l-') || !A.L || k === 'l-plan-sheet' || A.L.L[k.slice(2)]);
   function go(k) {
     if (!valid(k)) k = 'home';
     if (HASHMODE) { if (location.hash.slice(1) === k) route(); else location.hash = k; return; }
@@ -663,15 +669,18 @@ function boot(D) {
     else show(h);
   }
   function show(h) {
-    let v = h.startsWith('m-') ? 'profile' : h.startsWith('c-') ? 'concept' : h;
+    let v = h.startsWith('m-') ? 'profile' : h.startsWith('c-') ? 'concept' : h.startsWith('l-') ? 'lesson' : h;
     setMeta(h);
     if (v === 'learn') renderLearn();
     if (v === 'concept') renderConcept(h.slice(2));
+    if (A.K) A.K.leave();
+    if (v === 'course') A.K.renderCourse(A.L);
     VIEWS.forEach(k => { $('v-' + k).hidden = k !== v; });
-    document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === (v === 'profile' ? 'managers' : v === 'concept' ? 'learn' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === (v === 'profile' ? 'managers' : v === 'concept' ? 'learn' : v === 'lesson' ? 'course' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     onHome = v === 'home'; onP = v === 'profile'; onV = v === 'versus';
     if (!onHome) pH.stop(); if (!onP) { pP.stop(); repStop(); } if (!onV) pV.stop();
     if (onHome && !pH.playing) loadFeat();
+    if (v === 'lesson') A.K.renderLesson(A.L, h.slice(2), D, A, MG); /* after the view is visible: the board measures itself */
     if (onP) renderProfile(MG[h.slice(2)]);
     if (onV && !bootedV) { bootedV = true; vsRun(true); }
     tOn = v === 'builder'; if (tOn) renderBuilder(); else { tpl.stop(); mpl.stop(); clearTimeout(tAuto); }

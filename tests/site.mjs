@@ -27,7 +27,7 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   const go = async (path, wait = 600) => { await pg.goto(base + path); await pg.waitForTimeout(wait); };
   await go('/', 1500);
   const home = await pg.evaluate(() => ({ view: document.documentElement.dataset.view, doors: document.querySelectorAll('.doors[data-var=rows] a').length, strip: document.querySelectorAll('#hgrid .card').length, grid: !document.getElementById('v-managers').hidden }));
-  if (home.view !== 'home' || home.doors !== 3 || home.strip !== 4 || home.grid) errs.push(`${w}px homepage: ${JSON.stringify(home)}`);
+  if (home.view !== 'home' || home.doors !== 4 || home.strip !== 4 || home.grid) errs.push(`${w}px homepage: ${JSON.stringify(home)}`);
   await go('/managers/', 1200);
   const ids = await pg.evaluate(() => [...document.querySelectorAll('#grid .card, #lgrid .card')].map(a => a.getAttribute('href').split('/')[2]));
   if (ids.length !== 36) errs.push(`expected 36 managers and legends, found ${ids.length}`);
@@ -52,7 +52,7 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
       }
     }
   }
-  for (const v of ['/versus/', '/build-your-tactics/', '/how-it-works/', '/tactics/', '/tactics/half-spaces/']) {
+  for (const v of ['/versus/', '/build-your-tactics/', '/how-it-works/', '/tactics/', '/tactics/half-spaces/', '/course/', '/course/moments/', '/course/with-the-ball/', '/course/part-1-test/', '/course/plan-sheet/']) {
     await go(v, 1200);
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > w) errs.push(`${v} scrolls sideways at ${w}px (${sw}px wide)`);

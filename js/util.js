@@ -22,13 +22,13 @@ export const lum = h => { const [r, g, b] = hex(h); return (0.2126 * r + 0.7152 
 export const SITE = 'https://pitch-theory.spectre-dev-9.workers.dev';
 export const HASHMODE = typeof window !== 'undefined' && !!window.PT_HASH;
 export const BASE = HASHMODE ? '' : '/';
-const FIXED = { home: '/', managers: '/managers/', versus: '/versus/', compare: '/compare/', builder: '/build-your-tactics/', learn: '/tactics/', method: '/how-it-works/' };
-export const KEY_RE = /^(home|managers|versus|compare|builder|learn|method|m-[a-z0-9-]+|c-[a-z0-9-]+)$/;
-export const pathOf = k => FIXED[k] || (k.startsWith('m-') ? `/managers/${k.slice(2)}/` : k.startsWith('c-') ? `/tactics/${k.slice(2)}/` : '/');
+const FIXED = { home: '/', managers: '/managers/', versus: '/versus/', compare: '/compare/', builder: '/build-your-tactics/', learn: '/tactics/', course: '/course/', method: '/how-it-works/' };
+export const KEY_RE = /^(home|managers|versus|compare|builder|learn|course|method|m-[a-z0-9-]+|c-[a-z0-9-]+|l-[a-z0-9-]+)$/;
+export const pathOf = k => FIXED[k] || (k.startsWith('m-') ? `/managers/${k.slice(2)}/` : k.startsWith('c-') ? `/tactics/${k.slice(2)}/` : k.startsWith('l-') ? `/course/${k.slice(2)}/` : '/');
 export const keyOf = p => {
   p = p.replace(/index\.html$/, '').replace(/\/?$/, '/');
   for (const k in FIXED) if (FIXED[k] === p) return k;
-  const m = p.match(/^\/(managers|tactics)\/([a-z0-9-]+)\/$/);
-  return m ? (m[1] === 'managers' ? 'm-' : 'c-') + m[2] : null;
+  const m = p.match(/^\/(managers|tactics|course)\/([a-z0-9-]+)\/$/);
+  return m ? ({ managers: 'm-', tactics: 'c-', course: 'l-' })[m[1]] + m[2] : null;
 };
 export const href = k => HASHMODE ? '#' + k : pathOf(k);

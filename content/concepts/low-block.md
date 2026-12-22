@@ -16,12 +16,12 @@ A *block* is a team defending as a compact unit, without pressing high. The name
 Blocks are usually described by where they sit:
 
 - **High block:** the defensive line near halfway, pressing from the front. This shades into [[pressing-traps|pressing]].
-- **Mid block:** the forwards around the halfway line, the defence around 35 to 40 metres from goal. The most common default shape in modern football.
+- **Mid block:** the forwards around the halfway line, the defence some way outside its own box. The most common default shape in modern football.
 - **Low block:** the whole team in its own half, the defence on the edge of its penalty area or deeper.
 
 ## The principles
 
-**Compactness.** The distance between the forwards and the defence is kept short, often 25 to 35 metres, so there is no space between the lines for opponents to receive. The lines are also close sideways, so there are no gaps between players.
+**Compactness.** The distance between the forwards and the defence is kept short, so there is no space between the lines for opponents to receive. The lines are also close sideways, so there are no gaps between players.
 
 **Protect the centre.** The most dangerous areas are in front of goal: the centre and the [[half-spaces|half-spaces]]. A block is designed to deny those first and accept that the opponent will have the ball out wide.
 

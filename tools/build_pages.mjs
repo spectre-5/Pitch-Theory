@@ -29,11 +29,12 @@ const local = `http://localhost:${server.address().port}`;
 
 const D = JSON.parse(await readFile(join(root, 'data/site.json'), 'utf8'));
 const A = JSON.parse(await readFile(join(root, 'data/articles.json'), 'utf8'));
-const KEYS = ['home', 'managers', 'learn', 'method', 'versus', 'builder', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id)];
+const LESSONS = JSON.parse(await readFile(join(root, 'data/course.json'), 'utf8')).L;
+const KEYS = ['home', 'managers', 'learn', 'course', 'method', 'versus', 'builder', ...D.M.map(m => 'm-' + m.id), ...Object.keys(A.C).map(id => 'c-' + id), ...Object.keys(LESSONS).map(id => 'l-' + id), 'l-plan-sheet'];
 /* views whose content is the same for everyone get their text baked in; the others (live pickers) only get their head tags */
-const BAKE = k => /^(home|managers|learn|method)$|^[mc]-/.test(k);
-const VIEW = k => k.startsWith('m-') ? 'profile' : k.startsWith('c-') ? 'concept' : k;
-const NAV = k => k.startsWith('m-') ? 'managers' : k.startsWith('c-') ? 'learn' : k;
+const BAKE = k => /^(home|managers|learn|course|method)$|^[mcl]-/.test(k);
+const VIEW = k => k.startsWith('m-') ? 'profile' : k.startsWith('c-') ? 'concept' : k.startsWith('l-') ? 'lesson' : k;
+const NAV = k => k.startsWith('m-') ? 'managers' : k.startsWith('c-') ? 'learn' : k.startsWith('l-') ? 'course' : k;
 
 const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const br = await chromium.launch();
@@ -51,6 +52,7 @@ for (const k of KEYS) {
       const m = document.getElementById('v-' + view).cloneNode(true);
       m.removeAttribute('hidden');
       m.querySelectorAll('#stHome,#stP,#stV,#stCA,#stCB,#stZ').forEach(h => { h.innerHTML = '<p class="loading">Setting out the cones…</p>'; h.className = ''; });
+      m.querySelectorAll('#clStage').forEach(h => { h.innerHTML = '<p class="loading">Setting out the cones…</p>'; });
       main = m.outerHTML;
     }
     return { title: document.title, desc: q('meta[name="description"]').content, canon: q('link[rel="canonical"]').href, ogt: q('meta[property="og:title"]').content, ogd: q('meta[property="og:description"]').content, ogi: q('meta[property="og:image"]').content, main };
@@ -117,6 +119,10 @@ const shot = async (name, html) => {
 await mkdir(join(root, 'img/og'), { recursive: true });
 const pitchBox = svg => `<div style="width:100%;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px #000">${svg.replace('<svg ', '<svg style="display:block;width:100%;height:auto" ')}</div>`;
 const four = ['guardiola', 'klopp', 'simeone', 'arteta'].filter(id => thumbs[id]);
+await open('course');
+const lessonArt = await pg.evaluate(() => document.querySelector('.co-th svg').outerHTML);
+await shot('course', card('The course', 'Learn how football works', 'Thirty short lessons. Read the situation, make the call, and see what happens.', pitchBox(lessonArt), '30 lessons · 6 tests'));
+await open('managers');
 await shot('home', card('26 managers · 10 legends', 'How the best coaches really play', 'Watch elite managers’ teams move on a 3D match camera or a coach’s whiteboard, then read how each one plays.', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%">${four.map(id => pitchBox(thumbs[id])).join('')}</div>`, 'Managers · Tactics explained'));
 const SCH = D.SCHOOLS;
 for (const m of D.M) {

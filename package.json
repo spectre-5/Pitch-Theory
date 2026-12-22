@@ -7,9 +7,10 @@
   "scripts": {
     "start": "python3 -m http.server 8000",
     "check": "node tests/check-engine.mjs",
-    "test": "node tests/check-engine.mjs && node tests/site.mjs",
+    "test": "node tests/check-engine.mjs && node tests/site.mjs && node tests/course.mjs",
     "test:live": "node tests/site.mjs",
-    "pages": "node tools/build_pages.mjs"
+    "pages": "node tools/build_pages.mjs",
+    "course": "node tools/build_course.mjs"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

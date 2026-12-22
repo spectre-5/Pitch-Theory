@@ -11,7 +11,7 @@ fig: {"T": [[104.4,0.8,"C"],[101.8,30.6,"S"],[100.2,37.6,"S"],[85,26,"R"],[86,41
 
 ## Why they matter
 
-Somewhere between a quarter and a third of goals in top-level football come from set pieces, depending on the league and how they are counted. Against well-organised defences, a corner or a free kick may be the best chance a team gets in a whole match.
+How many goals come from set pieces depends on the competition and on how they are counted. In Europe’s top five leagues in 2024–25 it was 19%, leaving out penalties. At the 2014, 2018 and 2022 World Cups it ranged from 24% to 43%. Against well-organised defences, a corner or a free kick may be the best chance a team gets in a whole match.
 
 For a long time set pieces were treated as an afterthought. That has changed. Clubs now employ specialist set-piece coaches, and the best routines are rehearsed in as much detail as open play.
 
@@ -20,7 +20,7 @@ For a long time set pieces were treated as an afterthought. That has changed. Cl
 Modern corner routines borrow heavily from basketball:
 
 - **Screens.** Attackers stand in the path of defenders, blocking their runs, without fouling. The most valuable screen is often on the goalkeeper, stopping him from coming to claim the ball.
-- **Blocks.** A runner’s marker is impeded by a teammate stepping across his path, freeing the runner.
+- **Blocks.** A runner’s marker is impeded by a teammate stepping across his path, freeing the runner. The Premier League’s 2026–27 guidance allows a player to stand in an opponent’s way, but not to move into it or hold them.
 - **Decoy runs.** Several players run at once, so the defence cannot cover everyone.
 - **Delivery to a zone.** The kicker aims at a specific area, often in front of the goalkeeper or at the near post, and the runners are timed to arrive there.
 
