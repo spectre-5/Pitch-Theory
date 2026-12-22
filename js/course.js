@@ -5,6 +5,7 @@ import { inline as rich, slug } from './read.js';
 import { start, run, states, spotFor } from './board-core.js';
 import { Board, still } from './board.js';
 import { fieldArt } from './field-art.js';
+import { looks } from './looks.js';
 
 /* ---------- progress, kept on this device ---------- */
 const KEY = 'pt-learn', DAY = 864e5, WAIT = [3, 10]; /* a missed idea comes back after about three days, then about ten */
@@ -194,7 +195,7 @@ export function renderLesson(course, id, D, A, MG) {
     else if (k === 'check') series(e, l.check, { label: i => `Question ${i + 1} of ${l.check.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) missed(id); }, end: got => { write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length; e.innerHTML = `<div class="ask"><p class="why-v">${s} of ${got.length}${s === got.length ? '. You have got this.' : ''}</p>${s < got.length ? '<p>Worth reading the part you missed once more while it is fresh.</p>' : ''}</div>`; end(got); } });
   });
   end(null);
-  live.push({ host: $('lesson'), stop: fieldArt($('lesson').querySelector('.lx-bg'), all.indexOf(id) + 1) });
+  const back = fieldArt($('lesson').querySelector('.lx-bg'), all.indexOf(id) + 1); live.push({ host: $('lesson'), stop: back.stop }); looks($('lesson').querySelector('.lx'), back);
   /* the cover plays one move from the lesson, once */
   const art = $('lesson').querySelector('.lx-art'), show = new Board(art, cover, { max: phone() ? innerHeight * .3 : innerHeight * .46 }); live.push(show); art.querySelectorAll('[role]').forEach(e => e.removeAttribute('role'));
   if (cover.steps && !reduce) setTimeout(() => { if (live.includes(show)) show.play(states(cover).slice(1), () => {}); }, 900);

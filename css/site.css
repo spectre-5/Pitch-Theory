@@ -984,8 +984,8 @@ header.top{view-transition-name:site-head}
    One topic or task to a page. The contents list sits straight on the background artwork (drawn by js/field-art.js: the ground each of two
    teams controls, as a contour map); the page itself is a plain full-height column. Everything lines up on one grid: words in the wide
    column, whatever explains them in the narrow one. Boxes are kept for boards, answers and trade-offs; the rest is type, space and thin rules. */
-.lx{--paper:#fff;--ground:#e9eeea;--mark:rgba(24,70,46,.17);--glow:rgba(24,96,58,.13);--ink:#14201a;--soft:#3b4a42;--muted:#4f5d55;--line:#dbe2dd;--line-strong:#a3b1a8;--accent:#17693f;--accent-hover:#0f4f2f;--accent-ink:#fff;--accent-soft:#edf5f0;--panel:#fff;--panel2:#f4f6f4;--btn:#14392a;--btn-h:#0c281d;--btn-ink:#fff;
-  --blue:#23589a;--blue-soft:#eef3f9;--red:#a63a20;--red-soft:#fbf1ed;--good:#17693f;--bad:#a63a20;--board:#123826;
+.lx{--paper:#f4f8f3;--ground:#e7ede7;--mark:rgba(24,70,46,.17);--glow:rgba(24,96,58,.13);--ink:#14201a;--soft:#3b4a42;--muted:#4f5d55;--line:#d6dfd8;--line-strong:#a3b1a8;--accent:#17693f;--accent-hover:#0f4f2f;--accent-ink:#fff;--accent-soft:#e6f1e9;--panel:#fbfdfa;--panel2:#eaf1ea;--btn:#14392a;--btn-h:#0c281d;--btn-ink:#fff;
+  --blue:#23589a;--blue-soft:#e8eff6;--red:#a63a20;--red-soft:#f9ebe5;--good:#17693f;--bad:#a63a20;--board:#123826;
   --head:"Schibsted Grotesk",system-ui,sans-serif;--ui:"Schibsted Grotesk",system-ui,sans-serif;--read:"Source Serif 4",Georgia,serif;--hw:700;--ls:-.022em;--ls2:-.01em;--body:var(--ui);
   --hd:67px;--pad:clamp(28px,4vw,72px);--t:clamp(1.1875rem,.98rem + .3vw,1.5rem);--gap:clamp(32px,3.6vw,64px);--r:6px;
   position:relative;margin-inline:calc(50% - 50vw);width:100vw;overflow-x:clip;min-height:calc(100svh - var(--hd));font-family:var(--ui);color:var(--ink);background:var(--ground)}
@@ -995,6 +995,8 @@ header.top{view-transition-name:site-head}
 .lx-wrap{position:relative;display:grid;grid-template-columns:clamp(236px,17vw,330px) minmax(0,1fr);max-width:1760px;min-height:inherit;margin-inline:auto;padding-inline:clamp(24px,2.6vw,48px)}
 .lx p{text-wrap:pretty}.lx :is(h1,h2,h3){font-family:var(--head);font-weight:var(--hw);text-transform:none;color:var(--ink);text-wrap:balance;outline:none;margin:0;max-width:none}
 
+/* the artwork fades out softly under words that stand on it */
+.lx-cover>div:first-child{position:relative;isolation:isolate}.lx-cover>div:first-child::before{content:"";position:absolute;z-index:-1;inset:-12px;background:var(--ground);opacity:.72;filter:blur(28px)}
 /* contents */
 .lx-side{position:sticky;top:var(--hd);align-self:start;max-height:calc(100svh - var(--hd));overflow:auto;padding:40px 28px 24px 0;font-size:.9375rem;line-height:1.35}
 .lx-side>a{color:var(--soft);text-decoration:none}.lx-side>a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
@@ -1018,7 +1020,7 @@ header.top{view-transition-name:site-head}
 .lx .lead+.pn .pn-h{margin-bottom:12px}.lx .lead+.pn .pn-h h2{font-size:clamp(1.5rem,1.2rem + .55vw,1.875rem)}.lx .cb p{max-width:none!important}
 .lx .pn-text:has(.lgnd) .pn-t{grid-column:1/-1}
 /* drawings use the boards' grass and the boards' signs */
-.lx .pn-p,.fact-a{--pa:#8ff0b4;--pb:#123826;--ps:rgba(143,240,180,.2);--pw:#f4f8f5;--pr:#ff9a7d;background:var(--board);border-radius:var(--r);padding:clamp(20px,2vw,36px)}.lx .pn-p{grid-column:2;grid-row:2;margin-top:6px}.lx .pn-p svg,.fact-a svg{display:block;width:100%;max-height:min(46svh,560px);font-family:var(--ui);overflow:visible}
+.lx .pn-p,.fact-a{--pa:#8ff0b4;--pb:#123826;--ps:rgba(143,240,180,.2);--pw:#f4f8f5;--pr:#ff9a7d;background:var(--board);border-radius:var(--r);padding:clamp(20px,2vw,36px)}.lx .pn-p{grid-column:2;grid-row:2;margin-top:6px}.lx .pn-p svg,.fact-a svg{display:block;width:100%;max-height:min(34svh,560px);font-family:var(--ui);overflow:visible}
 /* new words */
 .lx .words{margin-top:32px;padding-top:14px;border-top:1px solid var(--line-strong);font:400 1.0625rem/1.5 var(--ui);color:var(--soft)}.lx .words h3{font:600 1rem/1.4 var(--ui);color:var(--muted);letter-spacing:0;margin-bottom:10px}.lx .words dl{margin:0;display:grid;gap:16px var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))}.lx .words dt{font-weight:650;color:var(--ink)}.lx .words dd{margin:0}
 .lx .pn-text:not(.pics) .words{grid-column:2;grid-row:2;margin-top:8px}.lx .pn-text:not(.pics) .words dl{grid-template-columns:minmax(0,1fr)}
@@ -1059,7 +1061,7 @@ header.top{view-transition-name:site-head}
 .lx-cover{display:none;flex:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:center;padding:clamp(28px,3.4vw,64px) 0 clamp(28px,3.4vw,64px) var(--pad)}.lx[data-at=start] .lx-cover{display:grid}
 .lx h1,.lx .lx-fin{font-size:clamp(2.75rem,1.4rem + 2.9vw,4.75rem);line-height:1.04;letter-spacing:var(--ls)}.lx-dek{font:400 calc(var(--t)*1.08)/1.5 var(--read);margin-top:20px;color:var(--soft);max-width:26em}
 .lx-out{margin-top:28px;padding-top:16px;border-top:1px solid var(--line-strong);font-size:1.0625rem;line-height:1.5;max-width:30em}.lx-out b{display:block;font-weight:600;color:var(--muted);font-size:1rem}.lx-lev{margin-top:16px;color:var(--muted);font-size:1rem}
-.lx-art{border-radius:var(--r);overflow:hidden;background:var(--board)}
+.lx-art{position:relative;z-index:1;border-radius:var(--r);overflow:hidden;background:var(--board)}
 .lx .lx-foot{display:none;margin:0;padding:clamp(32px,3.4vw,60px) 0 40px var(--pad);font-size:1.0625rem;line-height:1.5}.lx .lx-foot::before{display:none}.lx[data-at=end] .lx-foot{display:block;flex:1}
 .lx-fb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px var(--gap);margin-top:24px}.lx .cl-next{margin:0;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;font-size:1.0625rem}.lx .cl-next p{flex-basis:100%;font:400 var(--t)/1.5 var(--read)}.lx .cl-next a:not(.btn){color:var(--ink)}
 .lx-foot section h2{font:600 1rem/1.4 var(--ui)!important;color:var(--muted);letter-spacing:0;margin-bottom:12px}.lx-more ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line-strong)}.lx-more a{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-top:1px solid var(--line-strong);text-decoration:none;color:var(--muted)}.lx-more a b{order:-1;color:var(--ink);font-weight:600}.lx-more a:hover b{text-decoration:underline;text-underline-offset:4px}
