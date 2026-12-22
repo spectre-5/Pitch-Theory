@@ -1,4 +1,5 @@
 import { LINKS } from './course-links.js';
+import { fieldArt } from './stands.js';
 import { reduce, $, dist, clamp, f2, P, toward, esc, SITE, HASHMODE, BASE, KEY_RE, pathOf, keyOf, href } from './util.js';
 import { NAMES, PH_ORDER, teamOf, kitTeam } from './teams.js';
 import { shiftAll, holdLine, pressBall, simulate, vsDefender, cutOut, aheadShare, Motion, boxShare, rect, settle, MID_STYLE, PITCH_LINES, wobble, dense, shapeOf, shapeOk } from './engine.js';
@@ -681,6 +682,7 @@ function boot(D) {
     const anchor = !HASHMODE && /^#[ds]-/.test(location.hash) && document.getElementById(location.hash.slice(1));
     if (anchor) anchor.scrollIntoView(); else window.scrollTo(0, 0);
     document.documentElement.dataset.view = h;
+    document.body.dataset.at = h === 'home' ? 'start' : 'page'; /* the stadium behind the page is brighter, and has its wave, on the homepage */
   }
   /* a hello that knows what time it is where you are */
   { const h = new Date().getHours(); $('hello').textContent = h < 5 ? 'Late one, coach' : h < 12 ? 'Morning, coach' : h < 17 ? 'Afternoon, coach' : 'Evening, coach'; }
@@ -692,6 +694,7 @@ function boot(D) {
   window.addEventListener(HASHMODE ? 'hashchange' : 'popstate', route);
   if (!HASHMODE) window.addEventListener('hashchange', route);
   route();
+  fieldArt(document.querySelector('.lx-bg'), 2);
 }
 
 getJSON(BASE + 'data/site.json').then(boot).catch(err => { const l = document.querySelector('.loading'); if (l) l.textContent = 'The manager data could not load. Reload the page to try again.'; console.error(err); });

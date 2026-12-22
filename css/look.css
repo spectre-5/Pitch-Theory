@@ -1,0 +1,63 @@
+/* PREVIEW 1: the whole site in the course's look. Loaded after site.css, and nothing in site.css is changed.
+   Stone paper over the stadium drawing, Newsreader for reading, Public Sans for labels, square corners and thin rules. */
+@font-face{font-family:Newsreader;font-weight:200 800;font-display:swap;src:url(../fonts/newsreader-latin-opsz-normal.woff2) format('woff2')}
+@font-face{font-family:Newsreader;font-style:italic;font-weight:200 800;font-display:swap;src:url(../fonts/newsreader-latin-opsz-italic.woff2) format('woff2')}
+@font-face{font-family:"Public Sans";font-weight:100 900;font-display:swap;src:url(../fonts/public-sans-latin-var.woff2) format('woff2')}
+@property --mark{syntax:"<color>";inherits:true;initial-value:#888}@property --glow{syntax:"<color>";inherits:true;initial-value:#585}
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+  --bg:light-dark(#f3f1e9,#1a1b19);--panel:light-dark(#f8f6ef,#20211e);--panel2:light-dark(#e6e5da,#2a2b27);--ink:light-dark(#1b1c19,#ecece6);--soft:light-dark(#3d3f38,#c9cac1);--muted:light-dark(#5b5d54,#a9aaa1);
+  --line:light-dark(#cfcfc3,#393b35);--line-strong:light-dark(#94968a,#63655b);--accent:light-dark(#1d6a45,#8accaa);--accent-hover:light-dark(#14492f,#b0dec6);--accent-ink:light-dark(#fff,#0c1210);--accent-soft:light-dark(#dbe7dc,#233229);
+  --head-bg:light-dark(rgba(243,241,233,.96),rgba(26,27,25,.96));--good:light-dark(#1d6a45,#8accaa);--bad:light-dark(#a63a20,#eba08a);--bar:light-dark(#bcbdb1,#44463f);
+  --ground:light-dark(#e6e6e1,#10110f);--dim:light-dark(#bfc1b9,#0a0b09);--mark:light-dark(rgba(48,50,44,.24),rgba(222,224,212,.15));--glow:light-dark(rgba(28,98,62,.36),rgba(130,205,165,.4));
+  --read:Newsreader,Georgia,serif;--ui:"Public Sans",system-ui,sans-serif;--body:var(--ui);--mono:var(--ui)}
+
+/* the ground, and the page as a sheet of paper on it */
+body{background:var(--ground);transition:background-color .7s}body[data-at=page]{background:var(--dim)}
+.lx-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .7s}body[data-at=page] .lx-bg{opacity:.3}
+main.wrap{position:relative;width:calc(100% - clamp(0px,14vw,560px));max-width:1560px;margin:36px auto 48px;padding:clamp(20px,2.6vw,44px) clamp(18px,3.6vw,64px) clamp(36px,4vw,64px);background:var(--bg);box-shadow:0 1px 2px rgba(20,22,16,.14),0 14px 34px -18px rgba(20,22,16,.35)}
+header.top{background:var(--bg);backdrop-filter:none}.tabbar{background:var(--bg);backdrop-filter:none}
+body>footer{position:relative;margin-top:0;background:var(--bg);border-top:1px solid var(--line)}body>footer::before{content:none}
+
+/* type: Newsreader for titles and reading, in sentence case; Public Sans for everything you press or scan */
+main :not(.screen *,.lower *,svg *){text-transform:none!important}
+:is(.eyebrow,.school,.badge,.pmeta dt,.stat span,.nums dt,.tbl th,.ydt th,.vs-ctl label,.tb-h,.yg h3,.mini figcaption b,.sw2 span,.tcap b,.trole .rh b,.sb,.rd,.cmeta,.lcard .rt,.dnabar span,.list li small,.nar li){letter-spacing:0!important;font-weight:500}
+:is(.eyebrow,.pmeta dt,.stat span,.nums dt,.tbl th,.ydt th,.vs-ctl label,.tb-h,.yg h3,.mini figcaption b,.sw2 span,.school,.cmeta,.lcard .rt){font-size:14px}
+:is(.hero,.page-head,.phead,.chead) h1{font-family:var(--read);font-weight:500;letter-spacing:-.03em;line-height:1;text-wrap:balance}
+.hero h1{font-size:clamp(2.6rem,1.6rem + 2.9vw,5.25rem)}.page-head h1,.chead h1{font-size:clamp(2.6rem,1.8rem + 2.4vw,4.75rem)}.phead h1{font-size:clamp(2.75rem,1.8rem + 3vw,5.25rem)}
+:is(.page-head,.phead,.chead) h1::after{content:none}:is(.page-head,.phead,.chead) h1{padding-bottom:0}
+:is(.sec-title h2,.doors-h,.dt b,.card h3,.article h2,.article .deep-h,.phtext h2,.phtext h3,.dossier h2,.ymatch-h h3,.prose h2,.lcat-h h2,.lcard h3,.cmore h2,.verdict,.dnac b,.staff h3,.ins h3,.quick p b,.qq,.share h3,.dna-line b){font-family:var(--read);font-weight:600;letter-spacing:-.012em;line-height:1.15}
+.sec-title h2,.doors-h{font-weight:500;letter-spacing:-.02em}.lcard h3{font-size:1.375rem}.card h3{font-size:1.5rem}
+:is(.stat b,.nums dd,.big,.rec b,.ins-n){font-family:var(--read);font-weight:500;letter-spacing:-.02em}
+:is(.hero h1 + p,.phead .thesis,.page-head p,.article p,.article li,.article .dek,.concept .dek,.prose p,.prose li,.dossier p,.phtext p,.lcard p,.dt span,.doors-p,.list li,.sw2 div,.tsum p,.lcat-h p,.xi .xt,.dnac .w,.staff li,.report li,.tcap p,.trole .slot p){font-family:var(--read)}
+:is(.article p,.article li,.prose p,.prose li,.dossier p,.phtext p){font-size:clamp(1.125rem,1.06rem + .25vw,1.28rem);line-height:1.5}
+:is(.hero h1 + p,.page-head p){font-size:1.25rem;line-height:1.45}.dt span,.lcard p,.list li,.sw2 div,.xi .xt,.staff li,.report li,.tcap p{font-size:1.0625rem;line-height:1.42}
+.concept .article h2::before{font-family:var(--read);font-size:1rem;letter-spacing:0;color:var(--muted)}.toc ol a::before{font:500 13px var(--ui)}
+
+/* square corners and single rules, no chalk */
+:is(.card,.card svg,.stats,.nums,.list li,.xi button,.sw2 div,.tcap,.trole,.ymatch,.dnac,.rec span,.report li,.qopt,.opt,.share textarea,.share pre,.fig svg,.lthumb,.mini svg,.screen,.cap2,.sb,.nar li,.badge,select.sel,.filters input,.cmeta,.theme-btn,.info-btn,.dnabar,.btn,.seg,.seg button){border-radius:0!important}
+.btn,.seg button{font-family:var(--ui)!important;font-weight:500}
+:is(.dossier,.deep,.cmore,.pnav){border-top-color:var(--line)}:is(.dossier,.deep,.cmore,.pnav)::before{content:none}
+.doors ul a::after,.doors ul li:first-child a::before{height:1px;filter:none;opacity:1;background:var(--line)}.dic,nav.main a::after,.tsteps button::before{filter:none}.dic{stroke-width:1.5}
+.card{box-shadow:none;border-color:var(--line);background:none}.card:hover{border-color:var(--accent)}.screen{box-shadow:none}.lthumb,.lcard:hover .lthumb{box-shadow:0 0 0 1px var(--line);transform:none}.lcard:hover .lthumb{box-shadow:0 0 0 1px var(--accent)}
+nav.main a{font-family:var(--ui);font-weight:500;letter-spacing:-.005em}.tabbar a{font-family:var(--ui)}
+
+/* the still diagrams become the course's line drawings: ink on paper, green for your team */
+.t-grass,.t-stripe{fill:var(--panel)}.t-line{stroke:var(--line-strong);stroke-width:.3}.t-zone{fill:var(--accent);fill-opacity:.14;stroke:var(--accent)}.t-ghost{stroke:var(--accent)}
+.t-t{fill:var(--accent);stroke:none}.t-o{stroke:var(--ink);fill:var(--panel)}.t-ball{fill:var(--ink);stroke:var(--panel)}.t-run{stroke:var(--accent)}.t-h.t-run{fill:var(--accent)}.t-pass{stroke:var(--ink)}.t-h.t-pass{fill:var(--ink)}.t-press{stroke:var(--bad)}.t-h.t-press{fill:var(--bad)}
+.chead .fig svg{background:var(--panel);border-color:var(--line)}.chead .f-pitch{fill:var(--panel)}.chead .f-line{stroke:var(--line-strong)}.chead .f-lane{stroke:var(--line)}.chead .f-zone{fill:var(--accent);fill-opacity:.13;stroke:var(--accent)}.chead .f-zt{fill:var(--accent)}
+.chead .f-t{fill:var(--accent);stroke:var(--panel)}.chead .f-tl{fill:var(--accent-ink)}.chead .f-o{fill:var(--panel);stroke:var(--ink)}.chead .f-ghost{stroke:var(--accent)}.chead .f-gl{fill:var(--muted)}.chead .f-pass{stroke:var(--ink)}.chead .f-m-pass{fill:var(--ink)}.chead .f-run{stroke:var(--accent)}.chead .f-m-run{fill:var(--accent)}
+:is(.chead .f-press,.f-press){stroke:var(--bad)}:is(.chead .f-m-press,.f-m-press){fill:var(--bad)}.chead .lg.t{background:var(--accent);box-shadow:none}.chead .lg.run{border-top-color:var(--accent);filter:none}:is(.lg.press,.chead .lg.press){border-top-color:var(--bad)}.f-tl,.f-gl,.f-zt{font-family:var(--ui)}
+.mn-p{fill:var(--panel)}.mn-l{stroke:var(--line-strong)}.mn-t{stroke:var(--panel)}.mn-o{fill:var(--panel);fill-opacity:1;stroke:var(--ink)}.mn-b{fill:var(--ink)}
+.card>svg>rect{fill:var(--panel2)}.card>svg>g{stroke:var(--line-strong)}.card>svg>circle{stroke:var(--line-strong);stroke-width:.3}.card>svg>circle[opacity]{opacity:1;fill:var(--panel);stroke:var(--ink);stroke-width:.45}.card>svg>circle:last-child{fill:var(--ink)}.f-zt{text-transform:none;letter-spacing:0}
+
+/* the builder: the course's dark green panel instead of a framed chalkboard */
+.tb-ctl{margin:0;padding:30px 28px 34px;border-radius:0;background:#17432f;box-shadow:none;--bg:#17432f;--line:#2f5d47;--line-strong:#7d9d8c;--accent:#a8dcc0;--accent-hover:#c6ebd6;--accent-ink:#0c1f15;--soft:#d5e2da;--muted:#a9c0b3}.tb-ctl::after{content:none}
+.tb-ctl,.tb-ctl *,.tb .btn::before,.tfin .btn::before,.iopts button::before,.quick::before,.staff::before,.ins::before{filter:none!important}
+.wb-intro b,.is-flat .cap2 b,.cap2 b{font-family:var(--read)!important;font-weight:600;letter-spacing:0!important}.wbx,.wb,.wb-bar{border-radius:0!important}
+:is(.tb .btn,.tfin .btn)::before{border-width:1px;border-radius:0}.staff::before,.ins::before{border-top:1px solid var(--line-strong)}
+#tForm .btn{font-weight:500}.tsteps button em{letter-spacing:0;font-weight:600}
+
+@media(max-width:900px){main.wrap{width:calc(100% - clamp(0px,5vw,40px))}}
+@media(max-width:600px){main.wrap{width:100%;margin:0 auto 16px;padding:18px 16px 36px}.tb-ctl{margin:0;padding:22px 16px 26px}#content{display:none}
+:is(#grid,#lgrid) .card svg{border-radius:0}:is(#grid,#lgrid) .card h3{font-size:1.1875rem}:is(#grid,#lgrid) .card .school{font-size:12px}}
+@media(prefers-reduced-motion:reduce){body,.lx-bg{transition:none}}
