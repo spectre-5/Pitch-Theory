@@ -235,7 +235,7 @@ function renderCheck(id, l) {
   sheet($('lesson'), l.title, l.dek, '<div class="cl-body show"><div class="blk" id="clQ"></div></div>', order().indexOf(id) + 1);
   series($('clQ'), l.qs, { label: i => `${i + 1} of ${l.qs.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) { bad.add(q.idea); missed(q.idea); } }, end: got => {
     write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length;
-    $('clQ').innerHTML = `<div class="ask"><h2 class="cl-endh" tabindex="-1">${s} of ${got.length}</h2><p>${bad.size ? 'These are worth another read. They will also come back in a few days.' : 'You can look at a frozen moment and say where it is, who is free and why. That is the first step to reading a match.'}</p>${bad.size ? `<ul>${[...bad].map(i => `<li><a href="${href('l-' + i)}">${esc(C.L[i].title)}</a></li>`).join('')}</ul>` : ''}<div class="ask-m"><a class="btn solid" href="${href('course')}">Back to the course</a><button type="button" class="btn">Take it again</button></div></div>`;
+    $('clQ').innerHTML = `<div class="ask"><h2 class="cl-endh" tabindex="-1">${s} of ${got.length}</h2><p>${bad.size ? 'These are worth another read. They will also come back in a few days.' : esc(l.done || 'You remembered all of it.')}</p>${bad.size ? `<ul>${[...bad].map(i => `<li><a href="${href('l-' + i)}">${esc(C.L[i].title)}</a></li>`).join('')}</ul>` : ''}<div class="ask-m"><a class="btn solid" href="${href('course')}">Back to the course</a><button type="button" class="btn">Take it again</button></div></div>`;
     $('clQ').querySelector('button').onclick = () => renderCheck(id, l); $('clQ').querySelector('h2').focus({ preventScroll: true }); $('clQ').scrollIntoView({ block: 'center', behavior: smooth });
   } });
 }

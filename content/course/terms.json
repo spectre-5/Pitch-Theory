@@ -16,5 +16,21 @@
   "back-four": ["Back four", "A defence with four players in a row: two centre-backs and two full-backs.", "centre-and-half-spaces"],
   "centre-back": ["Centre-back", "A defender who looks after the middle, in front of goal.", "centre-and-half-spaces", { "also": "centre-half, central defender" }],
   "full-back": ["Full-back", "The defender on the outside of a back four, who looks after the wing.", "centre-and-half-spaces"],
-  "winger": ["Winger", "An attacker who starts out wide, close to the touchline.", "centre-and-half-spaces", { "also": "wide player" }]
+  "winger": ["Winger", "An attacker who starts out wide, close to the touchline.", "centre-and-half-spaces", { "also": "wide player" }],
+  "position": ["Position", "The place on the pitch where a player starts, such as left-back or striker.", "positions-and-roles"],
+  "role": ["Role", "The job a coach gives a player from their position. Two players in the same position can have different roles.", "positions-and-roles"],
+  "midfielder": ["Midfielder", "A player who works between the defence and the attack, and helps with both.", "positions-and-roles", {"note": "A “6” is the one nearest the defence, an “8” goes back and forth, and a “10” plays nearest the striker."}],
+  "striker": ["Striker", "The attacker who plays furthest forward, in the middle.", "positions-and-roles", {"also": "centre-forward, number 9"}],
+  "overlap": ["Overlap", "A run from behind a teammate and past them on the outside, usually by a full-back going past a winger.", "positions-and-roles"],
+  "inverted-full-back": ["Inverted full-back", "A full-back who moves into midfield when their team has the ball, instead of staying on the wing.", "positions-and-roles"],
+  "formation": ["Formation", "A team’s rows counted from the back, without the goalkeeper. A 4-3-3 has four defenders, three midfielders and three forwards.", "reading-a-formation", {"also": "shape, system"}],
+  "wing-back": ["Wing-back", "The wide player on each side of a team with three centre-backs. They defend and attack the whole wing.", "reading-a-formation"],
+  "double-pivot": ["Double pivot", "Two midfielders side by side in front of the defence.", "reading-a-formation"],
+  "in-possession": ["In possession", "When your team has the ball.", "why-the-shape-keeps-changing"],
+  "out-of-possession": ["Out of possession", "When the other team has the ball.", "why-the-shape-keeps-changing"],
+  "transition": ["Transition", "The few seconds after the ball changes hands, before either team is organised again.", "the-four-moments"],
+  "counter-attack": ["Counter-attack", "A quick attack straight after winning the ball, while the other team is still out of position.", "the-four-moments", {"also": "counter, break"}],
+  "counter-press": ["Counter-press", "Chasing the ball together as soon as you lose it, instead of running back.", "the-four-moments", {"also": "gegenpress"}],
+  "off-the-ball": ["Off the ball", "What a player does while somebody else has the ball.", "how-to-watch-a-match"],
+  "switch-of-play": ["Switch of play", "A long pass, or a few quick ones, that moves the ball from one side of the pitch to the other.", "how-to-watch-a-match"]
 }

@@ -88,8 +88,9 @@ function parse(w, md) {
 }
 
 const L = {}, links = {}, link = (k, id, t) => { (links[k] = links[k] || []).push([id, t]); };
+const num = {};
 for (const lev of outline.levels) for (const mod of lev.modules || []) if (mod.lessons) {
-  for (const [i, id] of mod.lessons.entries()) {
+  for (const id of mod.lessons) {
     const { meta, out } = parse(id, await readFile(join(dir, mod.id, id + '.md'), 'utf8')), d = await json(join(dir, mod.id, id + '.json')), used = k => out.filter(b => b.k === k).map(b => b.id);
     const words = out.flatMap(b => b.k === 'p' ? [b.t] : b.k === 'trade' ? [...b.plus, ...b.minus] : []).join(' ').split(/\s+/).length;
     out.forEach(b => { if (b.t) text(id, b.t); if (b.k === 'trade') { [...b.plus, ...b.minus].forEach(t => text(id, t)); if (!b.plus.length || !b.minus.length) errs.push(`${id}: a trade-off with one side`); } const set = { board: d.boards, guess: d.guess, answer: d.answer, task: d.task, explore: d.explore, fact: d.fact }[b.k]; if (set && !set[b.id]) errs.push(`${id}: no ${b.k} called ${b.id}`); });
@@ -106,10 +107,10 @@ for (const lev of outline.levels) for (const mod of lev.modules || []) if (mod.l
     Object.entries(d.guess).forEach(([k, g]) => { if (!d.boards[g.board]) errs.push(`${id}: guess ${k} board`); g.opts.forEach(o => { if (!d.answer[k][o[0]]) errs.push(`${id}: guess ${k} never answers ${o[0]}`); }); if (!d.answer[k]['']) errs.push(`${id}: guess ${k} has no answer for someone who skipped it`); });
     if (d.check.length < 2 || d.check.length > 4) errs.push(`${id}: ${d.check.length} check questions`); d.check.forEach(q => { q.idea = id; question(`${id} ${q.id}`, q); });
     meta.managers.forEach(m => { if (!MIDS.has(m)) errs.push(`${id}: manager ${m}`); link('m-' + m, id, meta.title); }); meta.articles.forEach(a => { if (!art.C[a]) errs.push(`${id}: article ${a}`); link('c-' + a, id, meta.title); });
-    L[id] = { kind: 'lesson', n: `${lev.n}.${i + 1}`, mod: mod.id, title: meta.title, dek: meta.dek, outcome: meta.outcome, minutes: meta.minutes, terms: meta.terms, managers: meta.managers, articles: meta.articles, src: meta.src, words, body: out, boards: d.boards, guess: d.guess, answer: d.answer, task: d.task, explore: d.explore, fact: d.fact, check: d.check };
+    L[id] = { kind: 'lesson', n: `${lev.n}.${num[lev.n] = (num[lev.n] || 0) + 1}`, mod: mod.id, title: meta.title, dek: meta.dek, outcome: meta.outcome, minutes: meta.minutes, terms: meta.terms, managers: meta.managers, articles: meta.articles, src: meta.src, words, body: out, boards: d.boards, guess: d.guess, answer: d.answer, task: d.task, explore: d.explore, fact: d.fact, check: d.check };
   }
   const c = await json(join(dir, mod.id, 'module.json')); c.questions.forEach(q => { question(`${c.id} ${q.id}`, q); q.id = mod.id + '-' + q.id; if (!mod.lessons.includes(q.idea)) errs.push(`${c.id}: idea ${q.idea}`); });
-  L[c.id] = { kind: 'check', mod: mod.id, title: c.title, dek: c.dek, qs: c.questions };
+  L[c.id] = { kind: 'check', mod: mod.id, title: c.title, dek: c.dek, done: c.done, qs: c.questions };
 }
 for (const [k, t] of Object.entries(terms)) { if (!L[t[2]]) errs.push(`term ${k}: no lesson ${t[2]}`); }
 L.glossary = { kind: 'glossary', title: 'Glossary', dek: 'Every term in the course, in plain words, with the lesson that teaches it.' };
