@@ -7,7 +7,7 @@ minutes: 8
 terms: thirds, final-third, lane, wing, half-space, centre
 managers: guardiola, kompany
 articles: half-spaces, positional-play
-src: law1, faGoals, burnley, posBayern, zones20, cooper
+src: law1, faGoals, burnley, posBayern, zones20, cooper, bumps
 ---
 
 At the Women’s Euro in 2025, 78 goals were scored in open play, which means not from a corner, a free kick or a penalty. Where were most of them shot from?
@@ -40,6 +40,8 @@ That is the whole argument for the middle. The goal is there, and so are all you
 
 ::answer goals
 
+::fact bumps
+
 ::trade
 + The centre gives you the shortest road to goal, and a pass to either side.
 + The wing gives you more room, because defenders would rather leave that empty.
@@ -54,6 +56,8 @@ The lines help players share the pitch out. If you can see that three of you are
 
 Not everybody draws the same map. In 2018, City’s pitches were described as having 20 zones, not 15. Some coaches talk about three lanes, not five. The number is a choice. Having a shared one is the point.
 
+::fact sizes
+
 ## Your turn
 
 Three radio calls. Tap the right part of the pitch.
@@ -67,6 +71,11 @@ Whose? Thirds belong to a team, not to the pitch. The final third you are attack
 ## Quick check
 
 ::check
+
+::recap
+- Thirds tell you how far a team has got, and so what the job is.
+- Lanes tell you how close to the middle you are, and so what your options are.
+- When the ball changes hands, every name on the map flips.
 
 ## In the next match you watch {Watch for this}
 

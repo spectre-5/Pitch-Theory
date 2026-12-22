@@ -7,7 +7,7 @@ minutes: 9
 terms: half-space, between-the-lines, full-back, centre-back, back-four, winger, line
 managers: guardiola
 articles: half-spaces
-src: hsGlossary, cvHalf, spainFa, zones20
+src: hsGlossary, cvHalf, spainFa, zones20, wembley
 ---
 
 This time you are the defence. The attacker marked 10 has wandered into a gap and is waiting for the ball.
@@ -33,6 +33,8 @@ Defenders can cope with a player who is clearly theirs. What they hate is a play
 ::explore whogoes
 
 Every answer opens something. That is the trick of the gap. The 10 has not beaten anybody. The 10 has just asked a question with no good answer.
+
+::fact dilemma
 
 ## Why there, and not dead centre?
 
@@ -66,9 +68,16 @@ It is a strip of grass. If a midfielder is standing on your toes, you are in the
 
 People also argue about the edges. Some draw the half-space exactly from the paint, as we do. Others say it shifts with the defenders. For watching a match, both camps would send you to the same place: between the full-back and the centre-back.
 
+::fact halbraum
+
 ## Quick check
 
 ::check
+
+::recap
+- Stand near several defenders and belong to none of them.
+- Whoever comes to you leaves a hole behind. That hole is the real prize.
+- The gap moves, so you have to move with it.
 
 ## In the next match you watch {Watch for this}
 

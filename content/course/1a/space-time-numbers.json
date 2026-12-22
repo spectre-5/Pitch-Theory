@@ -69,5 +69,21 @@
       "id": "stn3", "q": "Your team sends a fourth player over to the left and gets an overload there. What have you paid for it?",
       "opts": [["You are one short somewhere else, so losing the ball is more dangerous", 2, "You did not gain a player. You moved one. Good teams know which part of the pitch they have left thin."], ["Nothing, that is why overloads are so popular", 0, "It feels free, because you are looking at the left. Look at the place that fourth player came from."], ["You have less of the ball", 0, "If anything you may keep it more easily over there. The cost is where that player used to be."]]
     }
-  ]
+  ],
+  "fact": {
+    "seconds": {
+      "t": "Your turn lasts two and a half seconds",
+      "p": "Researchers timed every spell on the ball in 95 matches from Japan’s top division, in 2020 and 2021. Outfield players kept it for 2.49 seconds on average. Read this sentence out loud and your turn is already over.",
+      "src": "j1",
+      "art": "seconds",
+      "alt": "A ten-second dial with the first two and a half seconds filled in."
+    },
+    "shrink": {
+      "t": "Wales once tried to shrink the pitch",
+      "p": "Brazil were coming to Cardiff in May 2000, and Brazil enjoy space. So Wales let the grass grow and trimmed a few yards off the sides. It was a sound idea. Brazil won 3–0.",
+      "src": "narrow",
+      "art": "shrink",
+      "alt": "A pitch with its touchlines pulled in and long grass where they used to be."
+    }
+  }
 }

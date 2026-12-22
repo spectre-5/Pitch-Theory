@@ -5,7 +5,7 @@ dek: Every tactic you will ever hear about is a fight over these three things.
 outcome: look at a frozen moment and say which of the three a team has won
 minutes: 8
 terms: space, time-on-the-ball, overload, free-player, pressure, scanning
-src: xavi, scanStudy, bonmati
+src: xavi, scanStudy, bonmati, j1, narrow
 ---
 
 You have the ball in midfield. Three teammates want it, and somebody in the crowd is already shouting.
@@ -23,6 +23,8 @@ Watch the ball and football looks like chaos. Watch the grass and it starts to m
 **[[t:time-on-the-ball|Time]]** is what space buys you. Say a defender runs at seven metres a second. If they start ten metres away, you have nearly a second and a half: enough for a touch, a look and a decision. If they start two metres away, you have about a third of a second. That is one touch, and you had better know what you are doing with it. When a defender is that close, you are under **[[t:pressure|pressure]]**.
 
 **Numbers** means having more players than they do around the ball. Both teams have eleven, so nobody has more players overall. But in one corner of the pitch, for a few seconds, it can be two against one. Coaches call that an **[[t:overload|overload]]**. Do the sum: one defender, two attackers, so somebody is unmarked. That somebody is the **[[t:free-player|free player]]**, and finding them is half the sport.
+
+::fact seconds
 
 ## How to read the boards
 
@@ -43,6 +45,8 @@ Numbers made the space. Space gave the time. And a player with time is the one w
 + A player with time can lift their head and pick the pass, instead of kicking and hoping.
 - The extra player came from somewhere. Two against one here is one fewer somewhere else.
 - If the pass goes wrong, the teammate who ran forward is now on the wrong side of the ball.
+
+::fact shrink
 
 ## “Space, space, space” {In real football: Barcelona, 2010–11}
 
@@ -69,6 +73,11 @@ Space only counts if the ball can reach you there, and if you could do some dama
 ## Quick check
 
 ::check
+
+::recap
+- Space is grass you can use before an opponent gets there.
+- Space buys time, and time lets you choose instead of panic.
+- Two against one means somebody is free. Find them.
 
 ## In the next match you watch {Watch for this}
 

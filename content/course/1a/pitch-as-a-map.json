@@ -86,5 +86,21 @@
       "id": "map3", "q": "Defenders often try to steer an attacker towards the touchline. Why?",
       "opts": [["Nobody can score from there, so they can stop defending", 0, "A shot is unlikely, but a cross or a pass inside is not. They still have work to do."], ["The attacker has fewer places to go, so the next move is easier to guess", 2, "The line takes away one whole side. With fewer choices to worry about, one defender can do more."], ["The attacker runs slower out there", 0, "Often the opposite: there is more room to run. What shrinks is the number of choices."]]
     }
-  ]
+  ],
+  "fact": {
+    "bumps": {
+      "t": "The six-yard box used to have bumps",
+      "p": "The old rules measured six yards from each goalpost, so groundsmen painted two curves that met in the middle. You can see them in a photograph of the 1901 FA Cup final. The straight edge you have just borrowed for your lanes only arrived in 1902.",
+      "src": "bumps",
+      "art": "bumps",
+      "alt": "Two curves around the goalposts, with today’s rectangular six-yard box dashed over them."
+    },
+    "sizes": {
+      "t": "One legal pitch can be twice as wide as another",
+      "p": "For ordinary matches, Law 1 allows any width from 45 to 90 metres and any length from 90 to 120. The biggest pitch has more than two and a half times the grass of the smallest. The map still works on both, because it is made of shares, not metres.",
+      "src": "law1",
+      "art": "sizes",
+      "alt": "The smallest legal pitch drawn inside the biggest one, to the same scale."
+    }
+  }
 }

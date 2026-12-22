@@ -15,11 +15,14 @@ const C = JSON.parse(await readFile(join(root, 'data/course.json'), 'utf8')), er
 const fast = () => { const p = performance.now.bind(performance), s = window.setTimeout, r = window.requestAnimationFrame; performance.now = () => p() * 12; window.requestAnimationFrame = f => r.call(window, t => f(t * 12)); window.setTimeout = (f, t, ...a) => s(f, (t || 0) / 12, ...a); };
 const okOf = o => Array.isArray(o) ? o[1] : o.ok, VERD = ['Not this one', 'A reasonable choice', 'The strongest choice'];
 
+const LOOK = process.env.LOOK || ''; /* a lesson layout: a, b or c */
 async function walk(name, opts, mode) {
   const cx = await br.newContext(opts), pg = await cx.newPage(); let at = ''; const bad = m => errs.push(`${name} ${at}: ${m}`);
   await pg.addInitScript(fast); pg.on('pageerror', e => bad(e.message)); pg.setDefaultTimeout(8000);
   const settled = async el => { await el.scrollIntoViewIfNeeded(); await el.evaluate(e => new Promise(done => { let y = -1; const f = () => { const t = e.getBoundingClientRect().top; if (t === y) done(); else { y = t; setTimeout(f, 900); } }; f(); })); };
   const press = async el => { if (mode === 'key') { await el.focus(); await pg.keyboard.press('Enter'); } else if (mode === 'touch') { await settled(el); await el.tap(); } else await el.click(); };
+  /* the layout with one thing at a time: go on until it is there */
+  const turn = async el => { for (let i = 0; i < 40 && !(await el.isVisible()); i++) { const c = pg.locator('[data-a=pnext]'); if (!(await c.count()) || !(await c.isVisible())) return bad('something is never shown'); await press(c); } };
   const verdict = async (b, ok) => { await b.locator('.why').waitFor(); const v = await b.locator('.why-v').first().textContent(); if (v !== VERD[ok]) bad(`"${v}" instead of "${VERD[ok]}"`); };
   /* one question, right or wrong first */
   const answer = async (b, q, right) => {
@@ -35,11 +38,11 @@ async function walk(name, opts, mode) {
 
   const lessons = Object.entries(C.L).filter(([, l]) => l.kind === 'lesson');
   for (const [n, [id, l]] of lessons.entries()) {
-    at = id; const right = n > 0; await pg.goto(`${base}/course/${id}/`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, 'l-' + id);
+    at = id; const right = n > 0; await pg.goto(`${base}/course/${id}/${LOOK ? `?look=${LOOK}` : ''}`); await pg.waitForFunction(k => document.documentElement.dataset.view === k, 'l-' + id);
     for (const bl of l.body.filter(b => ['guess', 'board', 'explore', 'task', 'check'].includes(b.k))) {
-      const b = pg.locator(`.b-${bl.k}[data-b="${bl.id || ''}"]`);
+      const b = pg.locator(`.b-${bl.k}[data-b="${bl.id || ''}"]`); await turn(b);
       if (bl.k === 'guess') { await press(b.locator('.opt').nth(1)); if (!(await pg.locator(`[data-ans="${id}:${bl.id}"]`).textContent()).length) bad('the guess is never answered'); }
-      else if (bl.k === 'board') { const N = l.boards[bl.id].steps.length; for (let i = 1; i < N; i++) await press(b.locator('[data-a=next]')); await press(b.locator('[data-a=back]')); if (!(await b.locator('.cb-n').textContent()).startsWith(`${N - 1} of ${N}`)) bad('stepping back'); }
+      else if (bl.k === 'board') { const N = l.boards[bl.id].steps.length; if (LOOK === 'a' && opts.viewport.width > 900) await press(b.locator('.cb-say button').first()); /* scrolling to it can already have moved it on */ for (let i = 1; i < N; i++) await press(b.locator('[data-a=next]')); await press(b.locator('[data-a=back]')); if (!(await b.locator('.cb-n').textContent()).startsWith(`${N - 1} of ${N}`)) bad('stepping back'); }
       else if (bl.k === 'explore') { for (let i = 0; i < l.explore[bl.id].opts.length; i++) { await press(b.locator(`.opt[data-i="${i}"]`)); await b.locator(`.opt.seen[data-i="${i}"]`).waitFor(); } if ((await b.locator('.ask-n').textContent()) !== l.explore[bl.id].done) bad('explore never finishes'); }
       else if (bl.k === 'check') await series(b, l.check, right);
       else {
@@ -55,7 +58,8 @@ async function walk(name, opts, mode) {
         }
       }
     }
-    const term = pg.locator('.term').first(); await press(term); if (!(await pg.locator('.termpop').isVisible())) bad('a term does not open'); const pb = await pg.locator('.termpop').boundingBox(); if (pb.x < 0 || pb.x + pb.width > opts.viewport.width) bad('a term opens off the screen'); await pg.keyboard.press('Escape'); if (await pg.locator('.termpop').count()) bad('Escape leaves the term open');
+    const last = await pg.evaluate(() => [...document.querySelectorAll('#lesson section')].pop().className); if (last !== 'lx-src') bad('the sources are not at the end'); if (await pg.locator('.lx-c').count()) { await turn(pg.locator('.lx-src')); if (await pg.locator('[data-a=pnext]').isVisible()) bad('the end has a Continue button'); await pg.reload(); await pg.waitForFunction(k => document.documentElement.dataset.view === k && document.querySelector('.lx-c[data-at=start]'), 'l-' + id); }
+    const term = pg.locator('.term').first(); await turn(term); await press(term); if (!(await pg.locator('.termpop').isVisible())) bad('a term does not open'); const pb = await pg.locator('.termpop').boundingBox(); if (pb.x < 0 || pb.x + pb.width > opts.viewport.width) bad('a term opens off the screen'); await pg.keyboard.press('Escape'); if (await pg.locator('.termpop').count()) bad('Escape leaves the term open');
     if (/undefined|NaN|\[\[|\{\{|\*\*/.test(await pg.locator('#lesson').innerText())) bad('bad text');
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > opts.viewport.width) bad(`scrolls sideways (${sw})`);
   }
@@ -69,7 +73,7 @@ async function walk(name, opts, mode) {
   at = 'glossary'; await pg.goto(`${base}/course/glossary/`); await pg.fill('#glQ', 'overl'); if (await pg.locator('.gl dl>div:visible').count() !== 1) bad('search'); await pg.fill('#glQ', 'zzz'); if (!(await pg.textContent('#glN')).startsWith('No term')) bad('an empty search says nothing');
   await cx.close();
 }
-const only = process.argv[2], runs = [['desktop', { viewport: { width: 1366, height: 768 } }, 'mouse'], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, 'touch'], ['keyboard', { viewport: { width: 1280, height: 800 } }, 'key'], ['reduced motion', { viewport: { width: 390, height: 700 }, reducedMotion: 'reduce' }, 'mouse']].filter(r => !only || r[0] === only);
+const only = process.argv[2] === 'all' ? '' : process.argv[2], runs = [['desktop', { viewport: { width: 1366, height: 768 } }, 'mouse'], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, 'touch'], ['keyboard', { viewport: { width: 1280, height: 800 } }, 'key'], ['reduced motion', { viewport: { width: 390, height: 700 }, reducedMotion: 'reduce' }, 'mouse']].filter(r => !only || r[0] === only);
 await Promise.all(runs.map(r => walk(...r).catch(e => errs.push(`${r[0]}: ${e.message.split('\n').slice(0, 3).join(' ')}`))));
 await br.close(); server.close();
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

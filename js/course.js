@@ -14,7 +14,7 @@ const due = () => Object.entries(read().miss).filter(([, m]) => m.due <= Date.no
 
 let live = [], C, X; /* boards on the page, the course, and what inline() needs */
 export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); };
-const board = (host, sc, o) => { const b = new Board(host, sc, o); live.push(b); return b; };
+const board = (host, sc, o) => { const b = new Board(host, sc, LOOK === 'c' ? { max: innerHeight * (phone() ? .36 : .48), ...o } : LOOK === 'a' && !phone() ? { max: Math.min(innerHeight * .56, 640), ...o } : o); live.push(b); return b; };
 const inline = s => rich(String(s).replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
 const L3 = 'ABCDE', phone = () => matchMedia('(max-width:900px)').matches, smooth = reduce ? 'auto' : 'smooth';
 
@@ -50,6 +50,19 @@ function stepper(host, sc) {
   const mark = () => { li.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('past', k < i); if (k === i) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); }); bk.disabled = !i; nx.textContent = i === N - 1 ? 'Start again' : 'Next'; n.innerHTML = `${i + 1} of ${N}<span class="sr">. ${esc(sc.steps[i].say.replace(/\*/g, ''))}</span>`; };
   bk.onclick = () => go(i - 1); nx.onclick = () => go(i === N - 1 ? 0 : i + 1); li.forEach((e, k) => { e.firstChild.onclick = () => go(k); });
   mark();
+  if (LOOK === 'a') pinned(host, li, k => { if (k !== i) go(k); }, k => { nx.onclick = () => k(i === N - 1 ? 0 : i + 1); bk.onclick = () => k(i - 1); li.forEach((e, n) => { e.firstChild.onclick = () => k(n); }); }, go);
+}
+/* layout a: the captions are ordinary text beside the pinned board, and the one in the middle of the screen moves the board */
+function pinned(host, li, seen, wire, go) {
+  const fig = host.querySelector('.cb'), side = host.querySelector('.cb-side'); fig.append(side.querySelector('.cb-ctl')); fig.after(side);
+  let aim = null; /* a button is scrolling the page to this caption: the ones it passes must not move the board */
+  const free = e => { if (!e.target.closest || !e.target.closest('.cb-ctl')) aim = null; }, hands = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+  const off = k => { const r = li[k].getBoundingClientRect(); return r.top + r.height / 2 - innerHeight * (phone() ? .74 : .5); };
+  const there = () => { if (aim !== null && Math.abs(off(aim)) < 30) aim = null; };
+  wire(k => { go(k); aim = k; window.scrollTo({ top: scrollY + off(k), behavior: smooth }); }); document.addEventListener('scrollend', there);
+  hands.forEach(t => addEventListener(t, free, { passive: true }));
+  const io = new IntersectionObserver(es => es.forEach(e => { const k = li.indexOf(e.target); if (!e.isIntersecting || (aim !== null && k !== aim)) return; seen(k); }), { rootMargin: phone() ? '-70% 0px -24% 0px' : '-46% 0px -46% 0px' });
+  li.forEach(e => io.observe(e)); live.push({ host, stop: () => { io.disconnect(); document.removeEventListener('scrollend', there); hands.forEach(t => removeEventListener(t, free)); } });
 }
 
 /* a first guess: remembered, never marked */
@@ -139,15 +152,32 @@ export function renderCourse(course) {
 export function renderLesson(course, id, D, A, MG) {
   C = course; X = { A, MG }; leave();
   const l = C.L[id]; if (l.kind === 'glossary') return renderGlossary(); if (l.kind === 'check') return renderCheck(id, l); if (l.kind === 'refresher') return renderRefresher();
-  const lev = mods().find(m => m.id === l.mod), all = order(), nx = all[all.indexOf(id) + 1], heads = l.body.filter(b => b.k === 'h' && !b.lab);
-  const part = (b, i) => b.k === 'h' ? `<h2 id="s-${slug(b.t)}"${b.lab ? ' class="lab"' : ''}>${b.lab ? `<span>${esc(b.lab)}</span>` : ''}${esc(b.t)}</h2>` : b.k === 'p' ? `<p>${inline(b.t)}</p>` : b.k === 'legend' ? legend()
-    : b.k === 'trade' ? `<div class="trade"><section><h3>What it gives you</h3><ul>${b.plus.map(t => `<li>${inline(t)}</li>`).join('')}</ul></section><section><h3>What it costs</h3><ul>${b.minus.map(t => `<li>${inline(t)}</li>`).join('')}</ul></section></div>`
-      : b.k === 'answer' ? `<p class="recall" data-ans="${id}:${b.id}" data-b="${b.id}"></p>` : `<div class="blk b-${b.k}" data-k="${b.k}" data-b="${b.id || ''}"></div>`;
-  $('lesson').innerHTML = `${crumbs(`Level ${lev.lev.n}: ${lev.lev.name}`)}<header class="cl-head"><p class="cl-n">${esc(lev.name)}, lesson ${lev.lessons.indexOf(id) + 1} of ${lev.lessons.length}</p><h1>${esc(l.title)}</h1><p>${esc(l.dek)}</p></header>
-    <div class="cl-grid"><article class="cl-body">${l.body.map(part).join('')}<div class="cl-next" id="clNext"></div></article>
-    <aside class="cl-aside"><section><h2>After this lesson</h2><p>You can ${esc(l.outcome)}. About ${l.minutes} minutes.</p></section>
-      ${l.managers.length || l.articles.length ? `<section><h2>On the rest of the site</h2><ul>${l.managers.map(m => `<li><a href="${href('m-' + m)}">${esc(MG[m].name)}</a></li>`).join('')}${l.articles.map(a => `<li><a href="${href('c-' + a)}">Article: ${esc(A.C[a].name)}</a></li>`).join('')}<li><a href="${href('builder')}">Tactic builder</a></li></ul></section>` : ''}
-      <section class="cl-src"><h2>Sources</h2><ul>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ul></section></aside></div>`;
+  const lev = mods().find(m => m.id === l.mod), all = order(), nx = all[all.indexOf(id) + 1]; LOOK = look();
+  const txt = b => b.k === 'h' ? `<h2${b.lab ? ' class="lab"' : ''}>${b.lab ? `<span>${esc(b.lab)}</span>` : ''}${esc(b.t)}</h2>` : b.k === 'p' ? `<p>${inline(b.t)}</p>` : b.k === 'legend' ? legend() : `<p class="recall" data-ans="${id}:${b.id}" data-b="${b.id}"></p>`;
+  const side = (t, x) => `<section><h3>${t}</h3><ul>${x.map(t => `<li>${inline(t)}</li>`).join('')}</ul></section>`;
+  /* the lesson is a row of panels: a run of text, or one thing to look at or do. Each layout arranges the same panels. */
+  const pan = [], secs = []; let run = null, sec = -1;
+  const add = (k, html) => { pan.push({ k, sec, html }); };
+  l.body.forEach(b => {
+    if (['h', 'p', 'legend', 'answer'].includes(b.k)) { if (b.k === 'h') { secs.push(b.t); sec = secs.length - 1; run = null; } if (!run) { add('text', ''); run = pan[pan.length - 1]; if (b.k === 'h') run.id = 's-' + slug(b.t); } if (b.k === 'h') run.h = txt(b); else run.html += txt(b); return; }
+    run = null;
+    if (b.k === 'fact') { const x = l.fact[b.id]; add('fact', `<div class="fact"><div class="fact-a" role="img" aria-label="${esc(x.alt)}">${x.art}</div><div class="fact-t"><p class="fact-l">Fun fact</p><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div></div>`); }
+    else if (b.k === 'trade') add('trade', `<div class="trade">${side('What it gives you', b.plus)}${side('What it costs', b.minus)}</div>`);
+    else if (b.k === 'recap') add('recap', `<div class="recap"><h2>If you remember three things</h2><ol>${b.li.map(t => `<li>${inline(t)}</li>`).join('')}</ol></div>`);
+    else add(b.k, `<div class="blk b-${b.k}" data-k="${b.k}" data-b="${b.id || ''}"></div>`);
+  });
+  /* layout c puts a line or two of text on the same page as the thing it introduces */
+  const pages = pan.reduce((a, p, i) => { const t = pan[i - 1]; if (i && t.k === 'text' && t.html.length < 460 && !t.html.includes('lgnd') && (p.k !== 'text' ? p.k !== 'fact' : !t.h) && a[a.length - 1].length < 2) { if (p.k !== 'text') t.with = true; a[a.length - 1].push(i); } else a.push([i]); return a; }, []);
+  const more = [...l.managers.map(m => [href('m-' + m), MG[m].name, 'Manager']), ...l.articles.map(a => [href('c-' + a), A.C[a].name, 'Article']), [href('builder'), 'Tactic builder', 'Try it yourself']];
+  const cover = Object.values(l.boards).find(b => b.steps && Object.keys(b.T).length > 1) || l.boards.thumb || Object.values(l.boards)[0];
+  $('lesson').innerHTML = `<div class="lx lx-${LOOK}">
+    <header class="lx-cover"><div class="lx-art">${still(cover)}</div><div class="lx-ct"><a class="lx-up" href="${href('course')}">Level ${lev.lev.n}: ${esc(lev.lev.name)}</a><h1>${esc(l.title)}</h1></div><div class="lx-cs"><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out">In about ${l.minutes} minutes, you will be able to ${esc(l.outcome)}.</p></div></header>
+    <nav class="lx-bar" aria-label="Parts of this lesson"><a class="lx-back" href="${href('course')}" aria-label="All lessons">←</a><ol>${(LOOK === 'c' ? pages : secs).map((_, i) => `<li><button type="button" data-i="${i}"><span class="sr">${LOOK === 'c' ? `Step ${i + 1}` : esc(secs[i])}</span></button></li>`).join('')}</ol><p class="lx-now" aria-live="off"></p></nav>
+    <article class="cl-body">${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}" data-s="${p.sec}"${p.id ? ` id="${p.id}"` : ''}>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}</div>`).join('')}</article>
+    <footer class="lx-foot"><div class="cl-next" id="clNext"></div>
+      <section class="lx-more"><h2>See it on the rest of the site</h2><ul>${more.map(([u, t, k]) => `<li><a href="${u}"><span>${k}</span><b>${esc(t)}</b></a></li>`).join('')}</ul></section>
+      <section class="lx-src"><h2>Sources</h2><ol>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ol></section></footer>
+    <div class="lx-pick" role="group" aria-label="Layout options">Layout ${['a', 'b', 'c'].map(k => `<button type="button" data-look="${k}" aria-pressed="${k === LOOK}">${k.toUpperCase()}</button>`).join('')}</div></div>`;
   $('lesson').querySelectorAll('[data-ans]').forEach(e => { e.fill = () => { e.innerHTML = inline(l.answer[e.dataset.b][read().guess[e.dataset.ans] || '']); }; e.fill(); });
   const end = got => { const box = $('clNext'), t = C.L[nx], miss = got ? got.filter(v => v < 2).length : 0; box.innerHTML = `${got ? `<p>${miss ? `Lesson done. ${miss === 1 ? 'One question' : miss + ' questions'} caught you out, so this idea will come back in a few days.` : 'Lesson done, and every answer was the strongest one.'}</p>` : ''}<a class="btn${read().done[id] ? ' solid' : ''}" href="${href('l-' + nx)}">Next: ${esc(t.title)}</a><a href="${href('course')}">All lessons</a>`; };
   $('lesson').querySelectorAll('.blk').forEach(e => {
@@ -157,6 +187,32 @@ export function renderLesson(course, id, D, A, MG) {
     else if (k === 'check') series(e, l.check, { label: i => `Question ${i + 1} of ${l.check.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) missed(id); }, end: got => { write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length; e.innerHTML = `<div class="ask"><p class="why-v">${s} of ${got.length}${s === got.length ? '. You have got this.' : ''}</p>${s < got.length ? '<p>Worth reading the part you missed once more while it is fresh.</p>' : ''}</div>`; end(got); } });
   });
   end(null);
+  $('lesson').querySelectorAll('[data-look]').forEach(e => { e.onclick = () => { try { localStorage.setItem('pt-look', e.dataset.look); } catch (_) { /* the choice lasts until the page closes */ } picked = e.dataset.look; renderLesson(course, id, D, A, MG); window.scrollTo(0, 0); }; });
+  if (LOOK === 'c') paged(pan, pages); else spy(secs);
+}
+/* which layout: ?look=a, b or c, or the one picked last */
+let LOOK = 'a', picked = null;
+const look = () => { let k = picked || new URLSearchParams(location.search).get('look'); if (!k) try { k = localStorage.getItem('pt-look'); } catch (_) { /* no saved choice */ } return 'abc'.includes(k || '-') ? k : 'a'; };
+
+/* the bar that follows the reader down the page: one piece for each section */
+function spy(secs) {
+  const root = $('lesson'), bs = [...root.querySelectorAll('.lx-bar button')], now = root.querySelector('.lx-now'), ps = [...root.querySelectorAll('.pn')], at = i => ps.find(p => +p.dataset.s === i); let was = null;
+  const f = () => { let i = -1; for (const p of ps) if (p.getBoundingClientRect().top < innerHeight * .45) i = +p.dataset.s; if (i === was) return; was = i; bs.forEach((b, k) => { b.classList.toggle('past', k < i); b.classList.toggle('on', k === i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = i < 0 ? '' : secs[i]; };
+  bs.forEach((b, i) => { b.onclick = () => { const r = at(i).getBoundingClientRect(); window.scrollBy({ top: r.top - 130, behavior: smooth }); }; });
+  addEventListener('scroll', f, { passive: true }); f(); live.push({ host: root, stop: () => removeEventListener('scroll', f) });
+}
+/* layout c: one panel at a time */
+function paged(pan, pages) {
+  const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...root.querySelectorAll('.pn')], bs = [...root.querySelectorAll('.lx-bar button')], N = pages.length; let i = -1;
+  const ctl = document.createElement('div'); ctl.className = 'lx-ctl'; ctl.innerHTML = '<button type="button" class="btn" data-a="pback">Back</button><button type="button" class="btn solid" data-a="pnext">Continue</button>'; body.after(ctl);
+  const [bk, nx] = ctl.children;
+  const go = (k, quiet) => {
+    i = k; const on = pages[i] || []; root.dataset.at = i < 0 ? 'start' : i >= N ? 'end' : pan[on[on.length - 1]].k; body.classList.toggle('show', on.length > 0); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
+    bs.forEach((b, n) => { b.classList.toggle('past', n < i); b.classList.toggle('on', n === i); if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    bk.hidden = i < 0; nx.hidden = i >= N; nx.textContent = i < 0 ? 'Start the lesson' : 'Continue';
+    if (!quiet) { window.scrollTo(0, 0); const h = on.length && ps[on[0]].querySelector('h2,h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  };
+  bk.onclick = () => go(i - 1); nx.onclick = () => go(i + 1); bs.forEach((b, n) => { b.onclick = () => go(n); }); go(-1, true);
 }
 const renderBlockAgain = (e, t) => series(e, t.rounds, { label: i => `Call ${i + 1} of ${t.rounds.length}`, onEach: () => {}, end: () => { e.innerHTML = '<div class="ask"><p class="why-v">You can read the map.</p></div>'; } });
 
