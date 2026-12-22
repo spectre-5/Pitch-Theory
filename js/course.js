@@ -13,8 +13,8 @@ const missed = idea => write(p => { p.miss[idea] = { due: Date.now() + WAIT[0] *
 const due = () => Object.entries(read().miss).filter(([, m]) => m.due <= Date.now()).map(([id]) => id);
 
 let live = [], C, X; /* boards on the page, the course, and what inline() needs */
-export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); delete document.documentElement.dataset.kit; };
-const board = (host, sc, o) => { const b = new Board(host, sc, { max: innerHeight * (phone() ? .36 : host.closest('.b-board') ? (host.closest('.pn').previousElementSibling?.matches('.with') ? .47 : .6) : .56), ...o }); live.push(b); return b; };
+export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); };
+const board = (host, sc, o) => { const b = new Board(host, sc, { max: phone() ? innerHeight * .34 : Math.max(280, innerHeight - (host.closest('.pn')?.previousElementSibling?.matches('.with') ? 460 : 395)), ...o }); live.push(b); return b; };
 const inline = s => rich(String(s).replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
 const L3 = 'ABCDE', phone = () => matchMedia('(max-width:900px)').matches, smooth = reduce ? 'auto' : 'smooth';
 
@@ -142,10 +142,10 @@ export function renderLesson(course, id, D, A, MG) {
   C = course; X = { A, MG }; leave();
   const l = C.L[id]; if (l.kind === 'glossary') return renderGlossary(); if (l.kind === 'check') return renderCheck(id, l); if (l.kind === 'refresher') return renderRefresher();
   const lev = mods().find(m => m.id === l.mod), all = order(), nx = all[all.indexOf(id) + 1];
-  const txt = b => b.k === 'h' ? `<h2>${esc(b.t)}</h2>${b.lab ? `<p class="lab">${esc(b.lab)}</p>` : ''}` : b.k === 'p' ? `<p>${inline(b.t)}</p>` : b.k === 'legend' ? legend() : `<p class="recall" data-ans="${id}:${b.id}" data-b="${b.id}"></p>`;
+  const txt = b => b.k === 'h' ? `${b.lab ? `<p class="lab ${/^In real/.test(b.lab) ? 'real' : /mistake/.test(b.lab) ? 'miss' : ''}">${esc(b.lab)}</p>` : ''}<h2>${esc(b.t)}</h2>` : b.k === 'p' ? `<p>${inline(b.t)}</p>` : b.k === 'legend' ? legend() : `<p class="recall" data-ans="${id}:${b.id}" data-b="${b.id}"></p>`;
   const side = (t, x) => `<section><h3>${t}</h3><ul>${x.map(t => `<li>${inline(t)}</li>`).join('')}</ul></section>`;
   /* the lesson is a row of panels: a run of text, or one thing to look at or do. Each layout arranges the same panels. */
-  const pan = [], secs = []; let run = null, sec = -1;
+  const pan = [], secs = [], told = new Set(); let run = null, sec = -1;
   const add = (k, html) => { pan.push({ k, sec, html }); };
   /* a long passage becomes several panels: a new one for each idea in bold, and whenever about a hundred words have gone by */
   const KEYW = /^\*\*(?:\[\[t:[^|]+\|)?([^*\]]+?)(?:\]\])?\*\*/, words = t => t.split(/\s+/).length; let n = 0, head = null, after = ''; /* what the lesson says once a guess is made */
@@ -155,7 +155,8 @@ export function renderLesson(course, id, D, A, MG) {
     if (['p', 'legend', 'answer'].includes(b.k)) {
       const key = b.k === 'p' && b.t.match(KEYW), w = b.k === 'p' ? words(b.t) : 40;
       if (run && run.html && (key || n + w > 105)) run = null;
-      if (!run) { add('text', ''); run = pan[pan.length - 1]; n = 0; if (head) { run.again = !key; run.h = key ? `<h2>${esc(key[1])}</h2>` : head; } }
+      if (!run) { add('text', ''); run = pan[pan.length - 1]; n = 0; if (head) { run.again = !key; run.key = !!key; run.h = key ? `<h2>${esc(key[1])}</h2>` : head; } }
+      if (b.t) for (const [, k] of b.t.matchAll(/\[\[t:([^|\]]+)\|/g)) if (l.terms.includes(k) && !told.has(k)) { told.add(k); (run.words = run.words || []).push(k); }
       run.html += txt(b); n += w; return;
     }
     if (b.k === 'pic') { run.pic = `<div class="pn-p" role="img" aria-label="${esc(b.alt)}">${b.art}</div>`; return; }
@@ -165,22 +166,24 @@ export function renderLesson(course, id, D, A, MG) {
     else if (b.k === 'recap') add('recap', `<div class="recap"><h2>If you remember three things</h2><ol>${b.li.map(t => `<li>${inline(t)}</li>`).join('')}</ol></div>`);
     else add(b.k, `<div class="blk b-${b.k}" data-k="${b.k}" data-b="${b.id || ''}"></div>`);
   });
-  pan.forEach(p => { p.say = p.k === 'text' && !p.pic && !/lgnd|recall/.test(p.html) && p.html.replace(/<[^>]+>/g, '').length < 260; });
+  pan.forEach(p => { p.say = p.k === 'text' && !p.pic && !p.words && !/lgnd|recall/.test(p.html) && p.html.replace(/<[^>]+>/g, '').length < 260; });
   /* one page for each panel, except that a line or two of text shares a page with the thing it introduces */
-  const pages = pan.reduce((a, p, i) => { const t = pan[i - 1], last = a[a.length - 1]; if (i && last.length < 2 && t.k === 'text' && !t.pic && !p.pic && t.html.length < 460 && !/lgnd|recall/.test(t.html) && (p.k === 'text' ? !t.h : !['fact', 'trade', 'recap'].includes(p.k))) { if (p.k !== 'text') t.with = true; last.push(i); } else a.push([i]); return a; }, []);
+  const pages = pan.reduce((a, p, i) => { const t = pan[i - 1], last = a[a.length - 1]; if (i && last.length < 2 && t.k === 'text' && !t.pic && (!p.pic || p.key) && !t.words && t.html.length < 460 && !/lgnd|recall/.test(t.html) && (p.k === 'text' ? p.key && t.h && !t.again && !t.key : p.k !== 'recap' && (p.k !== 'fact' || t.again))) { t.with = true; if (p.k === 'text') t.lead = true; last.push(i); } else a.push([i]); return a; }, []);
   const tops = []; pages.forEach((g, i) => { const k = pan[g[g.length - 1]].sec; if (!tops.length || tops[tops.length - 1].k !== k) tops.push({ k, t: k < 0 ? 'First thought' : secs[k], at: i, n: 0 }); tops[tops.length - 1].n++; });
   const more = [...l.managers.map(m => [href('m-' + m), MG[m].name, 'Manager']), ...l.articles.map(a => [href('c-' + a), A.C[a].name, 'Article']), [href('builder'), 'Tactic builder', 'Try it yourself']];
   const cover = Object.values(l.boards).find(b => b.steps && Object.keys(b.T).length > 1) || l.boards.thumb || Object.values(l.boards)[0];
-  const kit0 = all.indexOf(id), kit = i => (kit0 + i) % KITS; /* each topic wears its own two colours, and each lesson starts with a different pair */
-  $('lesson').innerHTML = `<div class="lx" data-at="start">
-    <nav class="lx-bar" aria-label="Parts of this lesson"><a class="lx-back" href="${href('course')}" aria-label="All lessons">←</a><ol>${tops.map((t, i) => `<li style="flex-grow:${t.n}"><button type="button" data-i="${i}"><span class="sr">${esc(t.t)}</span><i></i></button></li>`).join('')}</ol><p class="lx-now"></p></nav>
-    <header class="lx-cover"><h1>${esc(l.title)}</h1><div class="lx-cs"><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out">In about ${l.minutes} minutes, you will be able to ${esc(l.outcome)}.</p><p class="lx-lev">Level ${lev.lev.n}: ${esc(lev.lev.name)}</p></div><div class="lx-art" aria-hidden="true"></div>
-      <ol class="lx-toc" aria-label="In this lesson">${tops.map((t, i) => t.k < 0 ? '' : `<li class="kit" data-kit="${kit(i)}" style="--n:${i}"><button type="button" data-i="${i}">${esc(t.t)}</button></li>`).join('')}</ol></header>
-    <article class="cl-body">${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}${p.pic ? ' pics' : ''}${p.say && !p.with ? ' say' : ''}${p.again ? ' again' : ''}" hidden>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}${p.pic || ''}</div>`).join('')}</article>
+  const num = i => tops[0].k < 0 ? i : i + 1, wbox = p => p.words ? `<div class="words"><h3>${p.words.length > 1 ? 'New words' : 'New word'}</h3><dl>${p.words.map(k => `<div><dt>${esc(C.terms[k][0])}</dt><dd>${esc(C.terms[k][1])}</dd></div>`).join('')}</dl></div>` : '';
+  $('lesson').innerHTML = `<div class="lx" data-at="start"><div class="lx-lines" aria-hidden="true"><svg viewBox="0 0 105 68" preserveAspectRatio="none"><path d="M0 0H105V68H0ZM52.5 0V68M0 13.84H16.5V54.16H0M105 13.84H88.5V54.16H105M0 24.84H5.5V43.16H0M105 24.84H99.5V43.16H105"/></svg></div><div class="lx-wrap">
+    <nav class="lx-side" id="lxSide" aria-label="In this lesson"><a href="${href('course')}">← All lessons</a><h2>${esc(l.title)}</h2>
+      <ol class="lx-toc">${tops.map((t, i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true">${num(i) || '?'}</i><span>${esc(t.t)}</span></button></li>`).join('')}</ol></nav>
+    <div class="lx-main"><div class="lx-bar"><button type="button" class="lx-list" aria-expanded="false" aria-controls="lxSide">Contents</button><div class="lx-pitch" aria-hidden="true"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M50 0V20M0 4H5V16H0M100 4H95V16H100"/></svg><span class="lx-ball"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M12 7.600L16.200 10.600L14.600 15.500H9.400L7.800 10.600ZM10.500 1.300H13.500L12 3.700ZM21.500 8.200L22.700 11.500L19.900 10.800ZM18.700 20.200L16 21.800L16.300 19ZM5.300 20.200L8 21.800L7.700 19ZM2.500 8.200L1.300 11.500L4.100 10.800Z"/></svg></span></div></div>
+    <div class="lx-sheet">
+    <header class="lx-cover"><div><h1>${esc(l.title)}</h1><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out"><b>What you will be able to do</b>${esc(l.outcome[0].toUpperCase() + l.outcome.slice(1))}.</p><p class="lx-lev">About ${l.minutes} minutes. Level ${lev.lev.n}: ${esc(lev.lev.name)}</p></div><div class="lx-art" aria-hidden="true"></div></header>
+    <article class="cl-body"><p class="lx-now"></p>${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}${p.lead ? ' lead' : ''}${p.pic ? ' pics' : ''}${p.say && !p.with ? ' say' : ''}${p.again ? ' again' : ''}" hidden>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}${p.pic || ''}${wbox(p)}</div>`).join('')}</article>
     <footer class="lx-foot"><h2 class="lx-fin">Full time</h2><div class="lx-fb"><div class="cl-next" id="clNext"></div>
       <section class="lx-more"><h2>See it on the rest of the site</h2><ul>${more.map(([u, t, k]) => `<li><a href="${u}"><span>${k}</span><b>${esc(t)}</b></a></li>`).join('')}</ul></section>
       <section class="lx-src"><h2>Sources</h2><ol>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ol></section></div></footer>
-    <div class="lx-ctl"><button type="button" class="btn" data-a="pback">Back</button><button type="button" class="btn solid" data-a="pnext">Continue</button></div></div>`;
+    <div class="lx-ctl"><button type="button" class="btn" data-a="pback">Back</button><p class="lx-pg"></p><button type="button" class="btn solid" data-a="pnext">Continue</button></div></div></div></div></div>`;
   $('lesson').querySelectorAll('[data-ans]').forEach(e => { e.fill = () => { e.innerHTML = inline(l.answer[e.dataset.b][read().guess[e.dataset.ans] || '']); }; e.fill(); });
   const end = got => { const box = $('clNext'), t = C.L[nx], miss = got ? got.filter(v => v < 2).length : 0; box.innerHTML = `${got ? `<p>${miss ? `Lesson done. ${miss === 1 ? 'One question' : miss + ' questions'} caught you out, so this idea will come back in a few days.` : 'Lesson done, and every answer was the strongest one.'}</p>` : ''}<a class="btn solid" href="${href('l-' + nx)}">Next: ${esc(t.title)}</a><a href="${href('course')}">All lessons</a>`; };
   $('lesson').querySelectorAll('.blk').forEach(e => {
@@ -191,31 +194,30 @@ export function renderLesson(course, id, D, A, MG) {
   });
   end(null);
   /* the cover plays one move from the lesson, once */
-  const art = $('lesson').querySelector('.lx-art'), show = new Board(art, cover, { max: phone() ? innerHeight * .3 : innerHeight * (innerHeight < 800 ? .37 : .39) }); live.push(show); art.querySelectorAll('[role]').forEach(e => e.removeAttribute('role'));
+  const art = $('lesson').querySelector('.lx-art'), show = new Board(art, cover, { max: phone() ? innerHeight * .3 : innerHeight * .46 }); live.push(show); art.querySelectorAll('[role]').forEach(e => e.removeAttribute('role'));
   if (cover.steps && !reduce) setTimeout(() => { if (live.includes(show)) show.play(states(cover).slice(1), () => {}); }, 900);
-  paged(id, pan, pages, tops, kit);
+  paged(id, pan, pages, tops);
 }
-const KITS = 5;
 
-/* one page at a time. The bar has a piece for each topic, and it fills as the topic's pages go by. */
-function paged(id, pan, pages, tops, kit) {
-  const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...body.children], bs = [...root.querySelectorAll('.lx-bar button')], now = root.querySelector('.lx-now'), [bk, nx] = root.querySelector('.lx-ctl').children, N = pages.length; let i = -1;
+/* one page at a time. The ball above the page moves up the pitch as the pages go by. */
+function paged(id, pan, pages, tops) {
+  const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...body.querySelectorAll('.pn')], bs = [...root.querySelectorAll('.lx-toc button')], pg = root.querySelector('.lx-pg'), list = root.querySelector('.lx-list'), tick0 = bs.map(b => b.firstChild.innerHTML), now = root.querySelector('.lx-now'), [bk, nx] = root.querySelectorAll('.lx-ctl button'), N = pages.length; let i = -1;
   const kept = () => { const p = read(); return p.done[id] ? 0 : (p.at || {})[id] || 0; };
   const steps = () => { const e = body.querySelector('.pn-board:not([hidden]) .blk'); return i >= 0 && i < N && e && e.step ? e : null; }, asked = () => i >= 0 && i < N ? [...body.querySelectorAll('.pn:not([hidden]) .blk')].find(e => 'on' in e) : null, label = () => { const e = steps(), q = asked(); return q ? q.on ? q.on.t : q.over ? 'Continue' : 'Skip the questions' : e && e.step(1, true) ? 'Next step' : 'Continue'; };
   body.querySelectorAll('.blk').forEach(e => { e.moved = () => { nx.textContent = label(); }; });
+  const open = v => { root.classList.toggle('open', v); list.setAttribute('aria-expanded', v); }; list.onclick = () => open(!root.classList.contains('open'));
   const go = (k, quiet) => {
-    const fwd = k >= i; i = k; const on = pages[i] || [], first = i < 0, end = i >= N; root.dataset.at = first ? 'start' : end ? 'end' : pan[on[on.length - 1]].k; root.classList.toggle('named', on.some(n => pan[n].h && !pan[n].again)); body.classList.toggle('show', on.length > 0); body.classList.toggle('two', on.some(n => pan[n].with)); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
-    const T = tops.filter(t => t.at <= i).length - 1, html = document.documentElement, k0 = html.dataset.kit, k1 = String(kit(first ? 0 : end ? tops.length : T));
-    if (k0 !== k1) { root.style.setProperty('--old', getComputedStyle(root).getPropertyValue('--bg')); html.dataset.kit = k1; } root.classList.toggle('turn', !quiet && k0 !== k1);
-    bs.forEach((b, n) => { const t = tops[n]; b.style.setProperty('--p', Math.max(0, Math.min(1, (i - t.at + 1) / t.n))); if (n === T && !end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = first || end ? '' : tops[T].t;
+    i = k; const on = pages[i] || [], first = i < 0, end = i >= N; root.dataset.at = first ? 'start' : end ? 'end' : pan[on[on.length - 1]].k; root.classList.toggle('named', on.some(n => pan[n].h && !pan[n].again && !pan[n].key)); body.classList.toggle('show', on.length > 0); body.classList.toggle('two', on.some(n => pan[n].with)); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
+    const T = tops.filter(t => t.at <= i).length - 1; root.style.setProperty('--b', ((i + 1) / (N + 1)).toFixed(4)); if (end) root.style.setProperty('--b', 1); open(false);
+    bs.forEach((b, n) => { const past = n < T || end; b.classList.toggle('past', past); b.firstChild.innerHTML = past ? tick : tick0[n]; if (n === T && !end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = first || end ? '' : tops[T].t; pg.textContent = first || end ? '' : `Page ${i + 1} of ${N}`;
     const back = first && kept() > 0; bk.hidden = first && !back; nx.hidden = end; bk.textContent = back ? 'Start again' : 'Back'; nx.textContent = !first ? label() : back ? 'Carry on where you stopped' : 'Start the lesson';
     if (quiet) return;
     if (!first && !end) write(p => { p.at = { ...p.at, [id]: i }; });
-    hideTerm(); window.scrollTo(0, 0); root.classList.remove('fwd', 'rev'); void root.offsetWidth; root.classList.add(fwd ? 'fwd' : 'rev');
+    hideTerm(); window.scrollTo(0, 0);
     const h = first ? root.querySelector('h1') : end ? root.querySelector('.lx-fin') : ps[on[0]].querySelector('h2,h3') || body; h.tabIndex = -1; h.focus({ preventScroll: true });
   };
   bk.onclick = () => { const e = steps(); if (!e || !e.step(-1)) go(i < 0 ? 0 : i - 1); }; nx.onclick = () => { const e = steps(), q = asked(); if (q && q.on) q.on.fn(); else if (!e || !e.step(1)) go(i < 0 ? kept() : i + 1); };
-  root.querySelectorAll('.lx-bar button,.lx-toc button').forEach(b => { b.onclick = () => go(tops[+b.dataset.i].at); });
+  root.querySelectorAll('.lx-toc button').forEach(b => { b.onclick = () => go(tops[+b.dataset.i].at); });
   const key = e => { if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowRight', 'ArrowLeft'].includes(e.key) || (e.target.closest && e.target.closest('.cb-svg,input'))) return; const b = e.key === 'ArrowRight' ? nx : i > -1 ? bk : nx; if (!b.hidden) { e.preventDefault(); b.click(); } };
   document.addEventListener('keydown', key); live.push({ host: root, stop: () => document.removeEventListener('keydown', key) }); go(-1, true);
 }
