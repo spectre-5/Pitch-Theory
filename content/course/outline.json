@@ -5,7 +5,11 @@
       { "id": "1b", "code": "1B", "name": "The players", "lessons": ["positions-and-roles", "reading-a-formation", "why-the-shape-keeps-changing"], "check": "the-players-check" },
       { "id": "1c", "code": "1C", "name": "The match", "lessons": ["the-four-moments", "how-to-watch-a-match"], "check": "the-match-check" }
     ] },
-    { "n": 2, "name": "Understand the principles", "dek": "What good teams do with the ball, and without it." },
+    { "n": 2, "name": "Understand the principles", "dek": "What good teams do with the ball, and without it.", "modules": [
+      { "id": "2a", "code": "2A", "name": "Attacking", "lessons": ["make-the-pitch-big", "help-the-player-on-the-ball", "when-to-go-forward"], "check": "attacking-check" },
+      { "id": "2b", "code": "2B", "name": "Defending", "lessons": ["press-delay-cover", "compact-and-balanced", "offside-as-a-weapon"], "check": "defending-check" },
+      { "id": "2c", "code": "2C", "name": "Winning an advantage", "lessons": ["more-better-placed-or-better", "two-against-one", "the-third-man", "what-formations-give-and-cost"], "check": "winning-an-advantage-check" }
+    ] },
     { "n": 3, "name": "Master the phases", "dek": "Building up, breaking teams down, pressing, transitions and set plays." },
     { "n": 4, "name": "Decode the systems", "dek": "How whole teams are put together, and how to judge them." },
     { "n": 5, "name": "Think like a manager", "dek": "Scout an opponent, make a plan, and change it when it goes wrong." }

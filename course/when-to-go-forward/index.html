@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-pre="l-when-to-go-forward">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>When to go forward: a football tactics lesson · Pitch Theory</title>
+<meta name="description" content="The safe pass keeps the ball. The brave pass wins the match. Good players know which one it is time for. After this lesson you can choose between going…">
+<meta name="theme-color" content="#edf2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a120e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pitch Theory">
+<meta property="og:title" content="When to go forward: a football tactics lesson">
+<meta property="og:description" content="The safe pass keeps the ball. The brave pass wins the match. Good players know which one it is time for. After this lesson you can choose between going…">
+<meta property="og:url" content="https://pitch-theory.spectre-dev-9.workers.dev/course/when-to-go-forward/">
+<meta property="og:image" content="https://pitch-theory.spectre-dev-9.workers.dev/img/og/course.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pitch-theory.spectre-dev-9.workers.dev/course/when-to-go-forward/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/big-shoulders-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<script>try { const t = localStorage.getItem('pt-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}</script>
+<link rel="stylesheet" href="/css/site.css">
+<script type="module" src="/js/app.js"></script>
+<!-- fetch the whole module tree and the manager data at once, instead of one level at a time after app.js runs -->
+<link rel="modulepreload" href="/js/util.js">
+<link rel="modulepreload" href="/js/teams.js">
+<link rel="modulepreload" href="/js/engine.js">
+<link rel="modulepreload" href="/js/style.js">
+<link rel="modulepreload" href="/js/tactics.js">
+<link rel="modulepreload" href="/js/replay.js">
+<link rel="modulepreload" href="/js/stage.js">
+<link rel="modulepreload" href="/js/read.js">
+<link rel="modulepreload" href="/js/whiteboard.js">
+<link rel="modulepreload" href="/js/wbmatch.js">
+<link rel="preload" href="/data/site.json" as="fetch" crossorigin>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="rough" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.4"/></filter><filter id="chalk" x="-3%" y="-12%" width="106%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.1 0 0 0 2.35" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="roughl" x="-4%" y="-600%" width="108%" height="1300%"><feTurbulence type="fractalNoise" baseFrequency=".025 .09" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/" aria-label="Pitch Theory home"><svg viewBox="0 0 30 22" aria-hidden="true"><rect class="lm-line" x="1" y="1" width="28" height="20" rx="2" fill="none" stroke-width="1.6"/><line class="lm-line" x1="15" y1="1" x2="15" y2="21" stroke-width="1.1"/><circle class="lm-line" cx="15" cy="11" r="3.6" fill="none" stroke-width="1.1"/><path class="lm-pen" d="M5.5 17 Q9 6.5 21.5 6.8" fill="none" stroke-width="2.4" stroke-linecap="round"/><path class="lm-pen" d="M18.6 4.4 L22.2 6.8 L18.9 9.4" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pitch Theory</a>
+  <div class="navwrap">
+  <nav class="main" aria-label="Sections">
+    <a href="/course/" data-nav="course" aria-current="page">Course</a>
+    <a href="/managers/" data-nav="managers">Managers</a>
+    <a href="/versus/" data-nav="versus">Manager vs Manager</a>
+    <a href="/build-your-tactics/" data-nav="builder">Build your tactics</a>
+    <a href="/tactics/" data-nav="learn">Tactics explained</a>
+    <a href="/how-it-works/" data-nav="method">How it works</a>
+  </nav>
+  <a class="info-btn" href="/how-it-works/" data-nav="method" aria-label="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
+  </div>
+</div></header>
+<nav class="tabbar" aria-label="Sections"><a href="/course/" data-nav="course" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5c3-1 6-.8 8.500 1 2.500-1.800 5.500-2 8.500-1v13c-3-1-6-.8-8.500 1-2.500-1.800-5.500-2-8.500-1z"/><path d="M12 6.500v13"/></svg><span>Course</span></a><a href="/managers/" data-nav="managers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 6l1.8 3.6L7.5 9v11.5h9V9l1.7.6L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg><span>Managers</span></a><a href="/tactics/" data-nav="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2zM12 6.5V20"/></svg><span>Tactics</span></a><a href="/versus/" data-nav="versus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M10 20H4v-6M4 20l8.5-8.5"/></svg><span>Versus</span></a><a href="/build-your-tactics/" data-nav="builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 5v14M3.5 9.5h3v5h-3M20.5 9.5h-3v5h3"/></svg><span>Build</span></a></nav>
+
+<span id="content" tabindex="-1"></span>
+<main class="wrap" id="v-home" hidden>
+  <section class="hero">
+    <div>
+      <p class="eyebrow hello" id="hello">Hello, coach</p>
+      <h1>How the best coaches <span>really</span> play</h1>
+      <p>A teamsheet says 4-3-3. On the pitch the same eleven become a 3-2-5 with the ball and a 4-4-2 without it. Watch how 26 of today’s managers and 10 legends really play, then build your own tactics and take them on.</p>
+      <div class="row"><a class="btn solid" href="/managers/">Explore the managers</a><a class="btn" href="/build-your-tactics/">Build your tactics</a></div>
+    </div>
+    <div><div id="stHome"><p class="loading">Setting out the cones…</p></div><p class="feat-cap" id="featCap"></p></div>
+  </section>
+  <section class="doors" data-var="rows" aria-labelledby="doorsH">
+    <div><h2 class="doors-h" id="doorsH">Where to start</h2><p class="doors-p">Four ways into the site. Each one stands on its own, and they all lead back to the managers.</p></div>
+    <ul>
+    <li><a href="/course/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><path d="M4 6c7-2.500 14-2 20 2 6-4 13-4.500 20-2v20c-7-2.500-14-2-20 2-6-4-13-4.500-20-2z"/><path d="M24 8v20"/><path d="M10 20l5-7" class="ar"/><circle cx="35" cy="16" r="3.200"/></svg><span class="dt"><b>Take the course</b><span>Learn to read a match from the beginning, one short lesson at a time.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    <li><a href="/build-your-tactics/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><circle cx="10" cy="22" r="3.2"/><circle cx="24" cy="9" r="3.2"/><circle cx="38" cy="20" r="3.2"/><path d="M13 20l8-8"/><path d="M27 11l8 7" stroke-dasharray="2.5 2.5"/><path d="M4 29h40"/></svg><span class="dt"><b>Build your tactics</b><span>Pick a shape, roles and instructions, then play your team against all 36.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    <li><a href="/managers/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><rect x="3" y="3" width="42" height="26" rx="1.5"/><line x1="24" y1="3" x2="24" y2="29"/><circle cx="24" cy="16" r="5"/><path d="M10 22c5-2 8-8 14-9" class="ar"/><path d="M21 11l3 2-2 3" class="ar"/></svg><span class="dt"><b>Study the managers</b><span>26 of today’s best and 10 legends, phase by phase. Put any two side by side, or one’s attack against another’s defence.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    <li><a href="/tactics/"><svg class="dic" viewBox="0 0 48 32" aria-hidden="true"><path d="M4 4v24M44 4v24M4 4h40M4 28h40"/><path d="M17 4v24M31 4v24" stroke-dasharray="2.5 2.5"/><path d="M8 22c5-6 9-9 15-10"/><path d="M20 9l3.5 3-3 3"/></svg><span class="dt"><b>Tactics explained</b><span>Half-spaces, rest defence, the third man: 16 ideas, each with the managers who use it.</span></span><span class="go" aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
+  <section class="hstrip" aria-labelledby="hstripH">
+    <div class="sec-title"><h2 id="hstripH">The managers</h2><a class="more" href="/managers/">All 36 managers →</a></div>
+    <div class="grid" id="hgrid"></div>
+  </section>
+</main>
+
+<main class="wrap" id="v-managers" hidden>
+  <div class="page-head"><h1>The managers</h1><p>26 of today’s best managers and 10 legends. Open any of them to watch every phase on a 3D camera or a coach’s whiteboard, with an in-depth article and, for many, real goals rebuilt from match data.</p></div>
+  <div class="sec-title"><p class="small" id="schoolNote"></p></div>
+  <div class="filters"><input id="search" type="search" placeholder="Search managers or clubs" aria-label="Search managers or clubs"><div class="row" id="chips" role="group" aria-label="Filter by school"></div></div>
+  <div class="grid" id="grid"></div>
+  <section class="legends" id="legends"><div class="sec-title"><h2>Legends</h2><p class="small">Retired or late coaches who changed how the game is played: full moves, an in-depth article each, and real goals from their own matches where the data exists.</p></div><div class="grid" id="lgrid"></div></section>
+</main>
+
+<main class="wrap" id="v-profile" hidden>
+  <div class="crumbs"><a href="/managers/">← All managers</a><a href="/versus/" id="toVersus">Test his attack against another manager →</a></div>
+  <div class="phead">
+    <div><span class="school" id="pSchool"></span><h1 id="pName"></h1><p class="ver" id="pVer"></p><p class="thesis" id="pThesis"></p></div>
+    <dl class="pmeta" id="pMeta"></dl>
+  </div>
+  <div class="row" id="pPh" role="group" aria-label="Phase" style="margin-bottom:10px"></div>
+  <div class="row" id="pVar" role="group" aria-label="Version" style="margin-bottom:10px"></div>
+  <div id="stP"></div>
+  <div class="ctl">
+    <div class="row" id="pSeqCtl"><button class="btn" id="pPrev" aria-label="Previous step">←</button><button class="btn" id="pPlay">Play</button><button class="btn" id="pNext" aria-label="Next step">→</button><span class="small" id="pStepNo"></span></div>
+    <div class="row" id="pRepCtl" hidden style="flex:1 1 360px"><button class="btn" id="rPlay">Play</button><input class="scrub" id="rScrub" type="range" min="0" max="1000" value="0" aria-label="Move timeline"><span class="small" id="rTime">0.0 s</span><select class="sel" id="rSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><a class="btn" id="rYT" href="https://www.youtube.com" target="_blank" rel="noopener">Watch the goal ↗</a></div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="View"><button data-mode="3d" aria-pressed="true">3D camera</button><button data-mode="2d" aria-pressed="false">Whiteboard</button></div>
+      <label class="chk"><input type="checkbox" id="pShadow" checked> Cover shadows</label>
+      <label class="chk"><input type="checkbox" id="pSpace"> Space map</label>
+    </div>
+  </div>
+  <div class="under">
+    <div class="stats"><div class="stat"><span>Back line</span><b id="sLine">–</b></div><div class="stat"><span>Team length</span><b id="sLen">–</b></div><div class="stat"><span>Team width</span><b id="sWid">–</b></div><div class="stat"><span id="s4l">–</span><b id="s4">–</b></div></div>
+    <div class="phtext"><h2 id="phName"></h2><p id="phText"></p><ul class="nar" id="rNar" hidden></ul><p class="small" id="phNote" style="margin-top:8px"></p><a class="sb" id="sbRep" hidden href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img loading="lazy" decoding="async" src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p class="small lr" id="lrRep" hidden>Tracking data: <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> by Ricardo Tavares, shared through Friends of Tracking.</p></div>
+  </div>
+  <section class="deep" id="deep" hidden></section>
+  <div class="dossier" id="dossier"></div>
+  <nav class="pnav" id="pnav" aria-label="Other managers"></nav>
+</main>
+
+<main class="wrap" id="v-versus" hidden>
+  <div class="page-head"><h1>Manager vs Manager</h1><p>Pick an attacking move from any manager or legend, then any defence. The defence plays the way that manager’s teams defend: it presses where he presses and sits where he sits. If a pass runs into a defender, the move is cut out.</p></div>
+  <div class="vs-ctl">
+    <label>Attack<select class="sel" id="vsA"></select></label>
+    <label>Move<select class="sel" id="vsP"></select></label>
+    <label>Against this defence<select class="sel" id="vsD"></select></label>
+    <button class="btn solid" id="vsGo">Kick off</button>
+  </div>
+  <div id="stV"></div>
+  <div class="ctl">
+    <div class="row"><button class="btn" id="vPrev" aria-label="Previous step">←</button><button class="btn" id="vPlay">Play</button><button class="btn" id="vNext" aria-label="Next step">→</button></div>
+    <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="3d" aria-pressed="true">3D camera</button><button data-mode="2d" aria-pressed="false">Whiteboard</button></div><label class="chk"><input type="checkbox" id="vShadow" checked> Cover shadows</label><label class="chk"><input type="checkbox" id="vSpace" checked> Space map</label></div>
+  </div>
+  <div class="vs-out">
+    <div><p id="vsHead"></p><p class="big" id="vsBig"></p><p id="vsVerdict" class="muted"></p></div>
+    <div class="wide"><p>The defence at the final ball: toughest, the one you picked, and the most open</p><div class="minis" id="vsShapes"></div><p class="small">Filled dots attack, hollow dots defend. The more tightly the defence squeezes the space around the ball, the less room the move finds.</p></div>
+    <div><p id="vsRankH">Box space this move finds against every defence</p><ul class="rank" id="vsRank"></ul><button class="btn small" id="vsAll" type="button" hidden></button><p class="small" style="margin-top:10px">A simple model, not a match simulation. The attack plays its move as that manager drew it. The defence uses its manager’s own press and block, moving from one to the other as the ball comes towards it, and man-marking teams follow their opponents. A ground pass is cut out if a defender stands within about a metre of its line. Long balls go over. Near goal the defence drops its line, picks up runners goal-side and covers the posts and the penalty spot on crosses; at set pieces every team fills its box. The percentage is the share of the penalty area the attack would reach first at the final ball; for a build-up that ends before the box, it is the share of the next 30 metres ahead of the ball.</p></div>
+  </div>
+</main>
+
+<main class="wrap" id="v-builder" hidden>
+  <div class="page-head"><h1>Build your tactics</h1><p>Pick a formation, then decide how your team plays in each phase. Watch every move play out on the board and drag players to fine-tune. When you finish, you get your coaching DNA and your team plays all 36 managers.</p></div>
+  <div class="tb">
+    <div class="tb-ctl">
+      <div><h2 class="tb-h">Formation</h2><div class="row" id="tForm" role="group" aria-label="Formation"></div></div>
+      <ol class="tsteps" id="tPh" aria-label="Phases"></ol>
+      <div id="tBuild">
+        <p class="muted" id="tPhD"></p>
+        <div id="tIns"></div>
+        <div class="staff" id="tStaff" aria-live="polite"></div>
+        <div class="row tnav"><button class="btn" id="tPrev">Previous</button><button class="btn solid" id="tNext">Next phase</button></div>
+        <div class="quick"><p><b>Not sure where to start?</b> Answer eight match situations and your answers fill in the instructions. You can change any of them afterwards.</p><button class="btn" id="tQuizBtn">Answer 8 match situations</button></div>
+      </div>
+      <div id="tQuiz" hidden aria-live="polite"></div>
+    </div>
+    <div class="tb-view">
+      <div id="stT" class="dragstage"></div>
+      <div class="tcap" id="tCap"><b id="tBeat"></b><p id="tCapT"></p></div>
+      <div class="trole" id="tRole" hidden aria-live="polite"></div>
+      <div class="row tctl"><button class="btn" id="tSPrev" aria-label="Previous step">←</button><button class="btn solid" id="tPlay">Play the move</button><button class="btn" id="tSNext" aria-label="Next step">→</button><span class="small" id="tStep"></span></div>
+      <div class="row ttr" id="tTr" hidden role="group" aria-label="Which transition"><button class="btn" data-tr="lose">After you lose it</button><button class="btn" data-tr="win">After you win it</button></div>
+      <p class="small" id="tHint"></p>
+    </div>
+  </div>
+  <div class="tfin"><button class="btn solid tfinbtn" id="tFinish">Finish: see your coaching DNA and play the managers</button><p class="small" id="tStale" hidden>You have changed your tactics since you finished. Finish again to update your DNA and results.</p></div>
+
+  <div id="tOut" hidden>
+    <section class="ysec" id="tDna">
+      <h2>Your coaching DNA</h2>
+      <div class="tsum" id="tSum"></div>
+      <p class="dna-line" id="tDnaLine"></p>
+      <div class="dnabar" id="tDnaBar" aria-hidden="true"></div>
+      <div class="dnacards" id="tDnaCards"></div>
+      <div class="ydna"><div class="sfview"><div id="tRadar"></div><p class="small">The solid shape is your team, measured the same way as every manager’s style fingerprint. The dashed outline is your closest match.</p></div>
+        <div class="share"><h3>Share your tactics</h3><p class="small">The link opens your exact tactics, including any players you dragged, so a friend can see your team and try to beat your record.</p><textarea id="tShare" readonly rows="4" aria-label="Share text"></textarea><div class="row"><button class="btn solid" id="tCopy">Copy</button><span class="small" id="tCopied" aria-live="polite"></span></div></div>
+      </div>
+    </section>
+    <section class="ysec" id="tPlayAll">
+      <h2>Play the managers</h2>
+      <p class="muted">Your team plays every manager on the site. Each manager is read into the same roles and instructions as yours, from his drawn shapes and moves, and the match is decided by who creates the better chances in three parts: build-up against the press, attack against the block, and transitions.</p>
+      <div class="yrec"><div class="rec" id="tRec"></div><p id="tRecNote"></p></div>
+      <div class="ygroups" id="tGroups"></div>
+      <div class="ymatch" id="tMatch">
+        <div class="ymatch-h"><h3 id="tMatchT"></h3><p class="verdict" id="tMatchV"></p></div>
+        <ol class="report" id="tReport"></ol>
+        <div class="row" id="tMoves" role="group" aria-label="Move"></div>
+        <div class="ymatch-b"><div id="stM"></div><div><div class="tcap"><b id="tMBeat"></b><p id="tMCap"></p><p class="pv" id="tMPass"></p></div><div class="row tctl"><button class="btn" id="tMPrev" aria-label="Previous step">←</button><button class="btn solid" id="tMPlay">Play</button><button class="btn" id="tMNext" aria-label="Next step">→</button><span class="small" id="tMStep"></span></div></div></div>
+      </div>
+      <p class="small" id="tRule">How a match is judged: each part of the match pits one of your choices against one of theirs, and every choice has a counter. Choices that contradict each other inside your own tactics cost you in that part of the game. The result is the difference in expected goals: under 0.05 either way is a draw. Their side also gets +0.11 for familiarity, because they have played their system for years. It is a test of ideas on the board, not a prediction.</p>
+    </section>
+  </div>
+</main>
+
+<main class="wrap" id="v-learn" hidden>
+  <div class="page-head"><h1>Tactics explained</h1><p>Sixteen ideas behind how today’s teams play. Each is a short read with a diagram: what it is, why it works and how it is beaten.</p></div>
+  <div id="learnIdx"></div>
+</main>
+
+<main class="wrap" id="v-concept" hidden>
+  <div class="crumbs"><a href="/tactics/">← Tactics explained</a></div>
+  <article class="concept" id="conc"></article>
+</main>
+
+<main class="wrap" id="v-course" hidden>
+  <div id="courseBody"></div>
+</main>
+
+<main class="wrap" id="v-lesson">
+  <div id="lesson"><div class="lx" data-at="start"><canvas class="lx-bg" aria-hidden="true" width="1280" height="833"></canvas><div class="lx-wrap">
+    <nav class="lx-side" id="lxSide" aria-label="In this lesson"><a href="/course/">← All lessons</a><h2>When to go forward</h2>
+      <ol class="lx-toc"><li><button type="button" data-i="0"><i aria-hidden="true"></i><span>First thought</span></button></li><li><button type="button" data-i="1"><i aria-hidden="true"></i><span>Forward is the point</span></button></li><li><button type="button" data-i="2"><i aria-hidden="true"></i><span>Three quick questions</span></button></li><li><button type="button" data-i="3"><i aria-hidden="true"></i><span>Try all four</span></button></li><li><button type="button" data-i="4"><i aria-hidden="true"></i><span>The man who gives it away</span></button></li><li><button type="button" data-i="5"><i aria-hidden="true"></i><span>Your turn</span></button></li><li><button type="button" data-i="6"><i aria-hidden="true"></i><span>“Just get it forward!”</span></button></li><li><button type="button" data-i="7"><i aria-hidden="true"></i><span>Quick check</span></button></li><li><button type="button" data-i="8"><i aria-hidden="true"></i><span>In the next match you watch</span></button></li></ol></nav>
+    <div class="lx-main"><div class="lx-bar"><button type="button" class="lx-list" aria-expanded="false" aria-controls="lxSide">Contents</button><div class="lx-prog" aria-hidden="true"><i style="flex-grow: 1; --p: 0;"></i><i style="flex-grow: 3; --p: 0;"></i><i style="flex-grow: 1; --p: 0;"></i><i style="flex-grow: 3; --p: 0;"></i><i style="flex-grow: 3; --p: 0;"></i><i style="flex-grow: 1; --p: 0;"></i><i style="flex-grow: 1; --p: 0;"></i><i style="flex-grow: 2; --p: 0;"></i><i style="flex-grow: 1; --p: 0;"></i></div></div>
+    <div class="lx-sheet">
+    <header class="lx-cover"><div><h1>When to go forward</h1><p class="lx-dek">The safe pass keeps the ball. The brave pass wins the match. Good players know which one it is time for.</p><p class="lx-out"><b>What you will be able to do</b>Choose between going forward and keeping the ball, and say when a risk is worth it.</p><p class="lx-lev">About 8 minutes. Level 2: Understand the principles</p></div><div class="lx-art" aria-hidden="true"><svg class="cb-svg" aria-label="Tactics board. The 6 has the ball in front of four midfielders. A pass goes between two of them to the 10, who turns and faces the defence." viewBox="39.00 2.40 67.60 63.20" style="height: 374.9px; --ln: 0.37px; --zt: 2.19px;"><rect class="t-grass" x="-90" y="-90" width="300" height="260"></rect><rect class="t-stripe" x="0" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="21" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="42" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="63" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="84" y="-60" width="10.5" height="190"></rect><path class="t-line" d="M0 0H105V68H0ZM52.5 0V68M0 13.84H16.5V54.16H0M105 13.84H88.5V54.16H105M0 24.84H5.5V43.16H0M105 24.84H99.5V43.16H105M16.5 26.7A9.15 9.15 0 0 1 16.5 41.3M88.5 26.7A9.15 9.15 0 0 0 88.5 41.3"></path><circle class="t-line" cx="52.5" cy="34" r="9.15"></circle><path class="t-line cb-goal" d="M0 30.34H-1.8V37.66H0M105 30.34H106.8V37.66H105"></path><g class="cb-z"></g><g class="cb-gh"></g><g class="cb-ar"></g><g class="cb-men"><g data-id="six" class="m-T" transform="translate(52.00 34.00)"><circle r="1.85"></circle><text y="0.69" style="font-size: 1.95px;">6</text></g><g data-id="ten" class="m-T dim" transform="translate(74.00 33.00)"><circle r="1.85"></circle><text y="0.69" style="font-size: 1.95px;">10</text></g><g data-id="n" class="m-T dim" transform="translate(82.00 39.00)"><circle r="1.85"></circle><text y="0.69" style="font-size: 1.95px;">9</text></g><g data-id="lw" class="m-T dim" transform="translate(78.00 8.00)"><circle r="1.85"></circle><text y="0.69" style="font-size: 1.95px;">11</text></g><g data-id="m1" class="m-O" transform="translate(63.00 14.00)"><circle r="1.74"></circle><text y="0.64" style="font-size: 1.83px;">M</text></g><g data-id="m2" class="m-O" transform="translate(63.00 27.00)"><circle r="1.74"></circle><text y="0.64" style="font-size: 1.83px;">M</text></g><g data-id="m3" class="m-O" transform="translate(63.00 40.00)"><circle r="1.74"></circle><text y="0.64" style="font-size: 1.83px;">M</text></g><g data-id="m4" class="m-O" transform="translate(63.00 53.00)"><circle r="1.74"></circle><text y="0.64" style="font-size: 1.83px;">M</text></g><g data-id="c1" class="m-O dim" transform="translate(86.00 27.00)"><circle r="1.74"></circle><text y="0.64" style="font-size: 1.83px;">CB</text></g><g data-id="c2" class="m-O dim" transform="translate(86.00 41.00)"><circle r="1.74"></circle><text y="0.64" style="font-size: 1.83px;">CB</text></g><g data-id="g" class="m-O dim" transform="translate(101.00 34.00)"><circle r="1.74"></circle><text y="0.64" style="font-size: 1.83px;">GK</text></g><circle class="t-ball" r="0.85" cx="53.76" cy="35.39"></circle></g><g class="cb-hit"></g></svg></div></header>
+    <article class="cl-body"><p class="lx-now"></p><div class="pn pn-text with" hidden=""><div class="pn-t"><p>September 2017. Manchester City are beating Liverpool, who have ten men. After half-time City complete 91% of their passes. One midfielder manages only 79%. What sort of day is he having?</p></div></div><div class="pn pn-guess" hidden=""><div class="blk b-guess" data-k="guess" data-b="risky"><p class="loading">Setting out the cones…</p></div></div><div class="pn pn-text" hidden=""><div class="pn-h"><h2>Forward is the point</h2></div><div class="pn-t"><p>You cannot score by passing sideways. So the first question, every time, is whether you can go forward. The best kind of forward pass goes past a whole row of opponents and finds somebody on the other side of it. Coaches say that it <b><span class="nw"><button type="button" class="term" data-term="break-a-line" aria-expanded="false">breaks a line</button>.</span></b></p></div><div class="words"><h3>New word</h3><dl><div><dt>Break a line</dt><dd>To pass or dribble past a whole row of opponents.</dd></div></dl></div></div><div class="pn pn-board" hidden=""><div class="blk b-board" data-k="board" data-b="line"><figure class="cb cb-steps"><div class="cb-board"><svg class="cb-svg" role="group" aria-label="Tactics board. The 6 has the ball in front of four midfielders. A pass goes between two of them to the 10, who turns and faces the defence." viewBox="39.00 2.40 67.60 63.20" style="height: 470px; --ln: 0.30px; --zt: 1.75px;"><rect class="t-grass" x="-90" y="-90" width="300" height="260"></rect><rect class="t-stripe" x="0" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="21" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="42" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="63" y="-60" width="10.5" height="190"></rect><rect class="t-stripe" x="84" y="-60" width="10.5" height="190"></rect><path class="t-line" d="M0 0H105V68H0ZM52.5 0V68M0 13.84H16.5V54.16H0M105 13.84H88.5V54.16H105M0 24.84H5.5V43.16H0M105 24.84H99.5V43.16H105M16.5 26.7A9.15 9.15 0 0 1 16.5 41.3M88.5 26.7A9.15 9.15 0 0 0 88.5 41.3"></path><circle class="t-line" cx="52.5" cy="34" r="9.15"></circle><path class="t-line cb-goal" d="M0 30.34H-1.8V37.66H0M105 30.34H106.8V37.66H105"></path><g class="cb-z"></g><g class="cb-gh"></g><g class="cb-ar"></g><g class="cb-men"><g data-id="six" class="m-T" transform="translate(52.00 34.00)"><circle r="1.48"></circle><text y="0.55" style="font-size: 1.55px;">6</text></g><g data-id="ten" class="m-T dim" transform="translate(74.00 33.00)"><circle r="1.48"></circle><text y="0.55" style="font-size: 1.55px;">10</text></g><g data-id="n" class="m-T dim" transform="translate(82.00 39.00)"><circle r="1.48"></circle><text y="0.55" style="font-size: 1.55px;">9</text></g><g data-id="lw" class="m-T dim" transform="translate(78.00 8.00)"><circle r="1.48"></circle><text y="0.55" style="font-size: 1.55px;">11</text></g><g data-id="m1" class="m-O" transform="translate(63.00 14.00)"><circle r="1.39"></circle><text y="0.51" style="font-size: 1.46px;">M</text></g><g data-id="m2" class="m-O" transform="translate(63.00 27.00)"><circle r="1.39"></circle><text y="0.51" style="font-size: 1.46px;">M</text></g><g data-id="m3" class="m-O" transform="translate(63.00 40.00)"><circle r="1.39"></circle><text y="0.51" style="font-size: 1.46px;">M</text></g><g data-id="m4" class="m-O" transform="translate(63.00 53.00)"><circle r="1.39"></circle><text y="0.51" style="font-size: 1.46px;">M</text></g><g data-id="c1" class="m-O dim" transform="translate(86.00 27.00)"><circle r="1.39"></circle><text y="0.51" style="font-size: 1.46px;">CB</text></g><g data-id="c2" class="m-O dim" transform="translate(86.00 41.00)"><circle r="1.39"></circle><text y="0.51" style="font-size: 1.46px;">CB</text></g><g data-id="g" class="m-O dim" transform="translate(101.00 34.00)"><circle r="1.39"></circle><text y="0.51" style="font-size: 1.46px;">GK</text></g><circle class="t-ball" r="0.68" cx="53.41" cy="35.11"></circle></g><g class="cb-hit"></g></svg></div><div class="cb-side"><ol class="cb-say"><li data-i="0" class="on" aria-current="step"><button type="button">Four midfielders stand in a row between your 6 and the goal.</button></li><li data-i="1"><button type="button">The pass goes between two of them. All four are now behind the ball, facing the wrong way.</button></li><li data-i="2"><button type="button">The 10 turns, and only the last row is left.</button></li></ol><p class="cb-n" aria-live="polite">Step 1 of 3<span class="sr">. Four midfielders stand in a row between your 6 and the goal.</span></p></div><p class="cb-key">Your team attacks this way →</p></figure></div></div><div class="pn pn-text say again" hidden=""><div class="pn-h"><h2>Forward is the point</h2></div><div class="pn-t"><p>Think about what that did. One pass, and four opponents are out of the game for a moment. That is why people cheer for it, and why defenders work so hard to stop it.</p></div></div><div class="pn pn-text pics" hidden=""><div class="pn-h"><h2>Three quick questions</h2></div><div class="pn-t"><p>You have about two seconds, so keep it simple.</p><p>Is there a gap? Can my teammate do something when it arrives? And if it goes wrong, how bad is it?</p><p>The third one is where most of the football brain lives. The same pass has a different price in different places. Lose the ball near their goal and they have eighty metres to go. Lose it near yours and they have twenty.</p></div><div class="pn-p" role="img" aria-label="A pitch in three parts. A lost ball costs a lot in your own third, some in the middle third and little in the final third."><svg viewBox="0 0 400 360" aria-hidden="true"><rect x="10" y="60" width="124" height="200" fill="var(--pa)" fill-opacity="0.95"></rect><text x="72" y="170" font-size="28" font-weight="800" text-anchor="middle" fill="var(--pb)">A lot</text><text x="72" y="300" font-size="20" font-weight="800" text-anchor="middle" fill="var(--pa)">Own third</text><rect x="138" y="60" width="124" height="200" fill="var(--pa)" fill-opacity="0.35"></rect><text x="200" y="170" font-size="28" font-weight="800" text-anchor="middle" fill="var(--pa)">Some</text><text x="200" y="300" font-size="20" font-weight="800" text-anchor="middle" fill="var(--pa)">Middle</text><rect x="266" y="60" width="124" height="200" fill="var(--pa)" fill-opacity="0.12"></rect><text x="328" y="170" font-size="28" font-weight="800" text-anchor="middle" fill="var(--pa)">Little</text><text x="328" y="300" font-size="20" font-weight="800" text-anchor="middle" fill="var(--pa)">Final third</text><path d="M60 28L324 28" fill="none" stroke="var(--pa)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M0 0L-20 -12V12Z" fill="var(--pa)" transform="translate(340 28) rotate(0)"></path></svg></div></div><div class="pn pn-text with" hidden=""><div class="pn-h"><h2>Try all four</h2></div><div class="pn-t"><p>Your 8 has the ball in midfield. There is no single right answer here, so play them all and see what each one buys.</p></div></div><div class="pn pn-explore" hidden=""><div class="blk b-explore" data-k="explore" data-b="passes"><p class="loading">Setting out the cones…</p></div></div><div class="pn pn-text again" hidden=""><div class="pn-h"><h2>Try all four</h2></div><div class="pn-t"><p>A pass into the space behind the defence, for somebody to run on to, is called a <b><span class="nw"><button type="button" class="term" data-term="through-ball" aria-expanded="false">through ball</button>.</span></b></p></div><div class="words"><h3>New word</h3><dl><div><dt>Through ball</dt><dd>A pass into the space behind the defenders, for a teammate to run on to.</dd></div></dl></div></div><div class="pn pn-trade" hidden=""><div class="trade"><section><h3>What it gives you</h3><ul><li>Going forward early catches defenders before they are organised.</li><li>Keeping the ball lets your teammates catch up, and makes the other team run.</li></ul></section><section><h3>What it costs</h3><ul><li>Force it forward and you spend the afternoon chasing the ball you have just given away.</li><li>Never risk anything and the defenders will happily watch you pass in front of them until bedtime.</li></ul></section></div></div><div class="pn pn-text" hidden=""><div class="pn-h"><p class="lab real">In real football: Kevin De Bruyne, 2019–20</p><h2>The man who gives it away</h2></div><div class="pn-t"><p>You need both sorts of player. In the 2019⁠–⁠20 Premier League, Kevin De Bruyne created 136 chances and made 20 goals for his teammates, which equalled Thierry Henry’s record for a season.</p><p>You do not do that by playing safe. The passes he tried were harder than everybody else’s, so more of them failed. Pep Guardiola, a coach who hates losing the ball, let him go on trying. Around him were players whose job was to keep it, and to be ready when it came back.</p></div></div><div class="pn pn-text again" hidden=""><div class="pn-h"><p class="lab real">In real football: Kevin De Bruyne, 2019–20</p><h2>The man who gives it away</h2></div><div class="pn-t"><p class="recall" data-ans="when-to-go-forward:risky" data-b="risky"><b>And the midfielder with 79%?</b> That was De Bruyne, back in 2017. City won 5⁠–⁠0, he made two of the goals, and he was named man of the match. The passes that failed were the price of the ones that did not.</p></div></div><div class="pn pn-fact" hidden=""><div class="fact"><div class="fact-a" role="img" aria-label="The number 37 above a trail of dotted passes."><svg viewBox="0 0 320 200" aria-hidden="true"><text x="160" y="120" font-size="104" font-weight="800" text-anchor="middle" fill="var(--pa)">37</text><path d="M30 160l22 12" fill="none" stroke="var(--pw)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"></path><path d="M68 160l22 12" fill="none" stroke="var(--pw)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"></path><path d="M106 160l22 12" fill="none" stroke="var(--pw)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"></path><path d="M144 160l22 12" fill="none" stroke="var(--pw)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"></path><path d="M182 160l22 12" fill="none" stroke="var(--pw)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"></path><path d="M220 160l22 12" fill="none" stroke="var(--pw)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"></path><path d="M258 160l22 12" fill="none" stroke="var(--pw)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"></path></svg></div><div class="fact-t"><p class="fact-l">Fun fact</p><h2>He once lost the ball 37 times in a night</h2><p>In April 2024, against Real Madrid, De Bruyne gave the ball away 37 times. It was the most by anyone in a Champions League match that season. City attacked for most of the evening, and still went out on penalties.</p></div></div></div><div class="pn pn-text with" hidden=""><div class="pn-h"><h2>Your turn</h2></div><div class="pn-t"><p>You are the 10, and you have a second to decide.</p></div></div><div class="pn pn-task" hidden=""><div class="blk b-task" data-k="task" data-b="pass"><p class="loading">Setting out the cones…</p></div></div><div class="pn pn-text" hidden=""><div class="pn-h"><p class="lab miss">Common mistake</p><h2>“Just get it forward!”</h2></div><div class="pn-t"><p>A long hopeful kick is not brave, it is a gift. Going forward means going forward to someone. And the opposite mistake is just as common: groaning every time a team passes backwards. Look at what happens next. Very often the pass back is what makes the gap, because three defenders have come out to chase it.</p></div></div><div class="pn pn-text with" hidden=""><div class="pn-h"><h2>Quick check</h2></div><div class="pn-t"></div></div><div class="pn pn-check" hidden=""><div class="blk b-check" data-k="check" data-b=""><p class="loading">Setting out the cones…</p></div></div><div class="pn pn-recap" hidden=""><div class="recap"><h2>If you remember three things</h2><ol><li>Look forward first. A pass that breaks a line is worth more than three that do not.</li><li>Ask what it costs if it fails. Near your own goal it costs a lot, and near theirs very little.</li><li>A team needs players who keep the ball, and somebody who is allowed to lose it.</li></ol></div></div><div class="pn pn-text pics" hidden=""><div class="pn-h"><p class="lab ">Watch for this</p><h2>In the next match you watch</h2></div><div class="pn-t"><p>Choose the most creative player on the pitch and keep two counts: passes that went wrong, and chances they made. If the first number is small, ask yourself whether they are really trying.</p></div><div class="pn-p" role="img" aria-label="Two columns with marks: lost it, seven marks, and made a chance, three marks."><svg viewBox="0 0 400 360" aria-hidden="true"><rect x="10" y="30" width="182" height="300" fill="var(--ps)"></rect><rect x="208" y="30" width="182" height="300" fill="var(--ps)"></rect><text x="101" y="84" font-size="28" font-weight="800" text-anchor="middle" fill="var(--pa)">Lost it</text><text x="299" y="70" font-size="28" font-weight="800" text-anchor="middle" fill="var(--pa)">Made a</text><text x="299" y="102" font-size="28" font-weight="800" text-anchor="middle" fill="var(--pa)">chance</text><path d="M56 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M70 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M84 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M98 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M48 174L108 138" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M134 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M148 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M262 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M276 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M290 140V174" fill="none" stroke="var(--pa)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div></article>
+    <footer class="lx-foot"><h2 class="lx-fin">Full time</h2><div class="lx-fb"><div class="cl-next" id="clNext"><a class="btn solid" href="/course/attacking-check/">Next: Attacking: six new moments</a><a href="/course/">All lessons</a></div>
+      <section class="lx-more"><h2>See it on the rest of the site</h2><ul><li><a href="/managers/guardiola/"><span>Manager</span><b>Pep Guardiola</b></a></li><li><a href="/tactics/positional-play/"><span>Article</span><b>Positional play</b></a></li><li><a href="/build-your-tactics/"><span>Try it yourself</span><b>Tactic builder</b></a></li></ul></section>
+      <section class="lx-src"><h2>Sources</h2><ol><li><a href="https://www.footballfancast.com/features/fixture-in-focus/kevin-de-bruynes-new-role-shows-why-guardiola-allows-him-to-do-the-risky-jobs" target="_blank" rel="noopener">Football FanCast: De Bruyne’s passing in City 5–0 Liverpool, 2017</a></li><li><a href="https://www.mancity.com/news/mens/kevin-de-bruyne-201920-passing-stats-63731545" target="_blank" rel="noopener">Manchester City: De Bruyne’s 2019–20 passing in numbers</a></li><li><a href="https://khelnow.com/football/world-football-kevin-de-bruyne-record-most-possession-lost-champions-league-match-real-madrid-202404" target="_blank" rel="noopener">Khel Now: possession lost against Real Madrid, April 2024</a></li></ol></section></div></footer>
+    <div class="lx-ctl"><button type="button" class="btn" data-a="pback" hidden="">Back</button><p class="lx-pg"></p><button type="button" class="btn solid" data-a="pnext">Start the lesson</button></div></div></div></div></div></div>
+</main>
+
+<main class="wrap" id="v-method" hidden>
+  <div class="page-head"><h1>How it works</h1><p>What the pictures are, where the information comes from, and what the site can and cannot use.</p></div>
+  <div class="prose">
+    <h2>A match camera, and a whiteboard</h2>
+    <p>Every manager plays on the same stage. The 3D view follows the ball like a broadcast camera, slows down and draws on the key moment, and shows cover shadows: the passing lanes each defender blocks just by where he stands. The whiteboard shows exactly the same move from above, drawn in marker, for anyone who prefers a flat diagram.</p>
+    <p>Every manager has full moves of three to six steps for every phase, with versions such as Arteta’s 2023–24 and 2025–26 build-ups. The Legends section adds ten retired or late coaches, from Rinus Michels to Louis van Gaal, built the same way and dated to the team they are best known for.</p>
+    <h2>How players move</h2>
+    <p>Runners start first and move along curved paths. Players near the ball react sooner than those far away. A pass is timed to reach the runner as he arrives, and long balls lift off the pitch. As the ball moves up the pitch, the players behind it follow: a team attacking the box keeps its rest defence near the halfway line of the opponent’s half, not on its own. A defending side never drops behind its six-yard line, the block squeezes instead, and the keeper stands between his line and about 20 m out depending on his back line.</p>
+    <h2>The space map</h2>
+    <p>Each patch of grass is coloured by which team would reach it first, with every player running at the same speed. It is a simple version of the “pitch control” models professional analysts use, and it updates every frame as players move.</p>
+    <h2>Real moves from match data</h2>
+    <p>Twenty-three managers and legends have Real moves, 40 goals in all, rebuilt from <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a>, from the 1970 World Cup final to the 2024 WSL title race. Every touch is real: who had the ball, where and when, and the ball stays with whoever has it. For goals with StatsBomb 360 data (from recent internationals and the 2023–24 Bundesliga), every player the camera could see is placed from freeze-frames taken at each event. Event data alone does not record anyone else, so players the data doesn’t place hold their team’s shape around the ball (the side with the ball spread and onside, the other side a compact block between ball and goal) and run to the next place the data puts them, at realistic speeds. Every Real move links to a YouTube search for the goal itself, since the site cannot embed or host match footage. StatsBomb shares this data free for non-commercial use, and asks for credit and their logo on anything built from it.</p>
+    <p>Two of Klopp’s goals come from tracking data instead: <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a>, a set of 19 Liverpool goals from 2019 tracked from video by Ricardo Tavares and shared through Friends of Tracking. There, every player near the ball is placed 20 times a second, so the runs off the ball are real too; the few players out of the picture hold their team’s shape.</p>
+    <a class="sb sb-lg" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img loading="lazy" decoding="async" src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="160" height="26" alt="StatsBomb"></a>
+    <h2>Ideas from analysts</h2>
+    <p>The moves borrow ideas from <a href="https://x.com/saundzo" target="_blank" rel="noopener">@saundzo</a> (anchors and floaters), <a href="https://x.com/htomufc" target="_blank" rel="noopener">@htomufc</a> (moves as chains of beats, and showing when plans fail), <a href="https://x.com/ftblnatt" target="_blank" rel="noopener">@ftblnatt</a> (the run informs the pass), <a href="https://x.com/cirotexts" target="_blank" rel="noopener">@cirotexts</a> (fluid teams depend on timing and fitness) and <a href="https://x.com/ThePurist_" target="_blank" rel="noopener">The Purist</a> (one clear argument per manager). Their views are summarised in our own words and linked on each profile.</p>
+    <h2>Data the site can use</h2>
+    <div class="tbl" tabindex="0" role="region" aria-label="Data sources"><table><thead><tr><th>Source</th><th>What it has</th><th>Use here</th></tr></thead><tbody>
+      <tr><td>StatsBomb open data</td><td>Event data incl. Barcelona 2004–21, La Liga and Premier League 2015–16, Champions League finals</td><td class="ok">Yes while non-commercial, with credit and logo (used here)</td></tr>
+      <tr><td>Last Row (Friends of Tracking)</td><td>19 Liverpool goals from 2019, tracked from video</td><td class="ok">Yes, with credit (used here)</td></tr>
+      <tr><td>Wyscout public dataset (2019)</td><td>1,941 matches of event data</td><td class="ok">Yes, with attribution (CC BY 4.0)</td></tr>
+      <tr><td>SkillCorner open data</td><td>10 A-League 2024–25 tracking matches</td><td class="ok">Yes, with attribution (MIT)</td></tr>
+      <tr><td>FBref, Understat, WhoScored, Sofascore, FotMob</td><td>Stats, xG, ratings</td><td class="no">No scraping; read and cite only</td></tr>
+    </tbody></table></div>
+    <h2>Writing and images</h2>
+    <p>Everything is written in our own words. The pitch shows roles, never player names, and teams wear plain colours: no crests, kits, photos or broadcast footage. Jobs were checked in November and December 2026. Fully researched profiles also have season numbers and a list of sources.</p>
+  </div>
+</main>
+
+<main class="wrap" id="v-lost" hidden>
+  <div class="page-head"><h1>Off the pitch</h1><p>There is no page at this address. The link may have a typo, or the page may have moved.</p></div>
+  <div class="prose">
+    <h2>Try one of these</h2>
+    <ul>
+      <li><a href="/managers/">All 36 managers</a>: 26 of today’s best and 10 legends, phase by phase.</li>
+      <li><a href="/tactics/">Tactics explained</a>: the ideas behind how teams play, one at a time.</li>
+      <li><a href="/versus/">Manager vs Manager</a>: one manager’s attack against another’s defence.</li>
+      <li><a href="/build-your-tactics/">Build your tactics</a> and play your team against the managers.</li>
+      <li><a href="/">The home page</a>.</li>
+    </ul>
+  </div>
+</main>
+
+<footer><div class="wrap"><p class="footnote">Made with care, for people who like to watch the game closely.</p><p>Pitch Theory 0.5. Diagrams and text are original. Real moves use <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb open data</a> and <a href="https://github.com/Friends-of-Tracking-Data-FoTD/Last-Row" target="_blank" rel="noopener">Last Row</a> tracking data.</p><a class="sb" href="https://statsbomb.com" target="_blank" rel="noopener"><span>Data</span><img loading="lazy" decoding="async" src="/img/statsbomb.png" srcset="/img/statsbomb.png 1x, /img/statsbomb@2x.png 2x" width="120" height="19" alt="StatsBomb"></a><p>Jobs checked December 2026</p></div></footer>
+</body>
+</html>

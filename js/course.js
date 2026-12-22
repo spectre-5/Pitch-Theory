@@ -18,7 +18,7 @@ export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm();
 /* how tall the words above a board are, when they share its page */
 const lead = host => { const p = host.closest('.pn')?.previousElementSibling; return p?.matches('.with') ? p.offsetHeight + 28 : 0; };
 const board = (host, sc, o) => { const b = new Board(host, sc, { max: phone() ? innerHeight * .34 : Math.max(280, innerHeight - Math.max(395, 430 + lead(host))), ...o }); live.push(b); return b; };
-const inline = s => rich(String(s).replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
+const inline = s => rich(String(s).replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2').replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
 const L3 = 'ABCDE', phone = () => matchMedia('(max-width:900px)').matches, smooth = reduce ? 'auto' : 'smooth';
 
 /* ---------- a term's meaning, on tap ---------- */
@@ -47,7 +47,7 @@ function legend() {
 /* a board the reader steps through, one movement at a time */
 function stepper(host, sc) {
   const N = sc.steps.length, list = states(sc); let i = 0;
-  host.innerHTML = frame('cb-steps', `<div class="cb-side"><ol class="cb-say">${sc.steps.map((s, k) => `<li data-i="${k}"><button type="button">${inline(s.say)}</button></li>`).join('')}</ol><p class="cb-n" aria-live="polite"></p></div>`);
+  host.innerHTML = frame('cb-steps', `<div class="cb-side"><ol class="cb-say">${sc.steps.map((s, k) => `<li data-i="${k}"><button type="button">${inline(s.say)}</button></li>`).join('')}</ol><p class="cb-n" aria-live="polite"></p></div>`, sc);
   const b = board(host.querySelector('.cb-board'), sc), li = [...host.querySelectorAll('.cb-say li')], n = host.querySelector('.cb-n');
   const mark = () => { li.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('past', k < i); if (k === i) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); }); n.innerHTML = `Step ${i + 1} of ${N}<span class="sr">. ${esc(sc.steps[i].say.replace(/\*/g, ''))}</span>`; if (host.moved) host.moved(); };
   const go = k => { const fwd = k === i + 1; i = k; if (fwd) b.to(list[k]); else b.show(list[k]); mark(); };
@@ -107,7 +107,7 @@ function series(host, qs, { label, onEach, end }) {
 }
 
 function dragTask(host, t) {
-  host.innerHTML = frame('', '<p class="cb-cap" aria-live="polite"></p>') + `<div class="ask"><h3 class="ask-q">${esc(t.q)}</h3><p class="ask-n">Drag the ringed player, or tap the grass. On a keyboard, use the arrow keys.</p><div class="ask-m"><button type="button" class="btn solid" disabled>Stand here</button></div><div class="ask-w" aria-live="polite"></div></div>`;
+  host.innerHTML = frame('', '<p class="cb-cap" aria-live="polite"></p>', t.board) + `<div class="ask"><h3 class="ask-q">${esc(t.q)}</h3><p class="ask-n">Drag the ringed player, or tap the grass. On a keyboard, use the arrow keys.</p><div class="ask-m"><button type="button" class="btn solid" disabled>Stand here</button></div><div class="ask-w" aria-live="polite"></div></div>`;
   const b = board(host.querySelector('.cb-board'), t.board), go = host.querySelector('.ask-m button'), w = host.querySelector('.ask-w'), cap = host.querySelector('.cb-cap'), say = s => { cap.innerHTML = s ? inline(s) : ''; }, st0 = start(t.board);
   const d = b.drag(t.who, () => { go.disabled = false; }), placed = at => ({ ...st0, P: { ...st0.P, [t.who]: { ...st0.P[t.who], p: at } } });
   const again = () => { b.show(placed(d.at)); say(''); w.innerHTML = ''; go.parentNode.hidden = false; go.disabled = true; d.resume(); };
@@ -118,7 +118,7 @@ function dragTask(host, t) {
 
 /* change one thing and watch what follows; nothing here is right or wrong */
 function explore(host, x) {
-  host.innerHTML = frame('', '<p class="cb-cap" aria-live="polite"></p>') + `<div class="ask"><h3 class="ask-q">${esc(x.q)}</h3><ul class="aopts row">${x.opts.map((o, i) => `<li><button type="button" class="opt" data-i="${i}">${esc(o.t)}</button></li>`).join('')}</ul><p class="ask-n" aria-live="polite">Try all four.</p></div>`;
+  host.innerHTML = frame('', '<p class="cb-cap" aria-live="polite"></p>', x.board) + `<div class="ask"><h3 class="ask-q">${esc(x.q)}</h3><ul class="aopts row">${x.opts.map((o, i) => `<li><button type="button" class="opt" data-i="${i}">${esc(o.t)}</button></li>`).join('')}</ul><p class="ask-n" aria-live="polite">Try all ${['', '', 'two', 'three', 'four'][x.opts.length]}.</p></div>`;
   const b = board(host.querySelector('.cb-board'), x.board), cap = host.querySelector('.cb-cap'), n = host.querySelector('.ask-n'), bs = [...host.querySelectorAll('.opt')], st0 = start(x.board), seen = new Set();
   bs.forEach((e, i) => { e.onclick = async () => { bs.forEach((z, k) => { z.classList.toggle('on', k === i); z.setAttribute('aria-pressed', k === i); }); b.show(st0); seeBoard(b.host); seen.add(i); if (await b.play(run(null, x.opts[i].play, st0).slice(1), t => { cap.innerHTML = inline(t); })) { e.classList.add('seen'); n.textContent = seen.size === bs.length ? x.done : `${bs.length - seen.size} left to try.`; } }; });
 }
