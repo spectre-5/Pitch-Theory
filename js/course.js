@@ -14,7 +14,7 @@ const due = () => Object.entries(read().miss).filter(([, m]) => m.due <= Date.no
 
 let live = [], C, X; /* boards on the page, the course, and what inline() needs */
 export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); };
-const board = (host, sc, o) => { const b = new Board(host, sc, LOOK === 'c' ? { max: innerHeight * (phone() ? .36 : .48), ...o } : LOOK === 'a' && !phone() ? { max: Math.min(innerHeight * .56, 640), ...o } : o); live.push(b); return b; };
+const board = (host, sc, o) => { const b = new Board(host, sc, LOOK ? { max: innerHeight * (phone() ? .36 : LOOK === 'a' ? .68 : .5), ...o } : o); live.push(b); return b; };
 const inline = s => rich(String(s).replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
 const L3 = 'ABCDE', phone = () => matchMedia('(max-width:900px)').matches, smooth = reduce ? 'auto' : 'smooth';
 
@@ -44,33 +44,21 @@ function legend() {
 /* a board the reader steps through, one movement at a time */
 function stepper(host, sc) {
   const N = sc.steps.length, list = states(sc); let i = 0;
-  host.innerHTML = frame('cb-steps', `<div class="cb-side"><ol class="cb-say" >${sc.steps.map((s, k) => `<li data-i="${k}"><button type="button">${inline(s.say)}</button></li>`).join('')}</ol><div class="cb-ctl"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn solid" data-a="next">Next</button><span class="cb-n" aria-live="polite"></span></div></div>`);
-  const b = board(host.querySelector('.cb-board'), sc), li = [...host.querySelectorAll('.cb-say li')], bk = host.querySelector('[data-a=back]'), nx = host.querySelector('[data-a=next]'), n = host.querySelector('.cb-n');
+  host.innerHTML = frame('cb-steps', `<div class="cb-side"><ol class="cb-say">${sc.steps.map((s, k) => `<li data-i="${k}"><button type="button">${inline(s.say)}</button></li>`).join('')}</ol><p class="cb-n" aria-live="polite"></p></div>`);
+  const b = board(host.querySelector('.cb-board'), sc), li = [...host.querySelectorAll('.cb-say li')], n = host.querySelector('.cb-n');
+  const mark = () => { li.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('past', k < i); if (k === i) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); }); n.innerHTML = `Step ${i + 1} of ${N}<span class="sr">. ${esc(sc.steps[i].say.replace(/\*/g, ''))}</span>`; if (host.moved) host.moved(); };
   const go = k => { const fwd = k === i + 1; i = k; if (fwd) b.to(list[k]); else b.show(list[k]); mark(); };
-  const mark = () => { li.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('past', k < i); if (k === i) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); }); bk.disabled = !i; nx.textContent = i === N - 1 ? 'Start again' : 'Next'; n.innerHTML = `${i + 1} of ${N}<span class="sr">. ${esc(sc.steps[i].say.replace(/\*/g, ''))}</span>`; };
-  bk.onclick = () => go(i - 1); nx.onclick = () => go(i === N - 1 ? 0 : i + 1); li.forEach((e, k) => { e.firstChild.onclick = () => go(k); });
-  mark();
-  if (LOOK === 'a') pinned(host, li, k => { if (k !== i) go(k); }, k => { nx.onclick = () => k(i === N - 1 ? 0 : i + 1); bk.onclick = () => k(i - 1); li.forEach((e, n) => { e.firstChild.onclick = () => k(n); }); }, go);
-}
-/* layout a: the captions are ordinary text beside the pinned board, and the one in the middle of the screen moves the board */
-function pinned(host, li, seen, wire, go) {
-  const fig = host.querySelector('.cb'), side = host.querySelector('.cb-side'); fig.append(side.querySelector('.cb-ctl')); fig.after(side);
-  let aim = null; /* a button is scrolling the page to this caption: the ones it passes must not move the board */
-  const free = e => { if (!e.target.closest || !e.target.closest('.cb-ctl')) aim = null; }, hands = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
-  const off = k => { const r = li[k].getBoundingClientRect(); return r.top + r.height / 2 - innerHeight * (phone() ? .74 : .5); };
-  const there = () => { if (aim !== null && Math.abs(off(aim)) < 30) aim = null; };
-  wire(k => { go(k); aim = k; window.scrollTo({ top: scrollY + off(k), behavior: smooth }); }); document.addEventListener('scrollend', there);
-  hands.forEach(t => addEventListener(t, free, { passive: true }));
-  const io = new IntersectionObserver(es => es.forEach(e => { const k = li.indexOf(e.target); if (!e.isIntersecting || (aim !== null && k !== aim)) return; seen(k); }), { rootMargin: phone() ? '-70% 0px -24% 0px' : '-46% 0px -46% 0px' });
-  li.forEach(e => io.observe(e)); live.push({ host, stop: () => { io.disconnect(); document.removeEventListener('scrollend', there); hands.forEach(t => removeEventListener(t, free)); } });
+  /* the page's own Back and Next buttons move the board; false when there is nothing left to show that way */
+  host.step = (d, dry) => { if (i + d < 0 || i + d >= N) return false; if (!dry) go(i + d); return true; };
+  li.forEach((e, k) => { e.firstChild.onclick = () => go(k); }); mark();
 }
 
 /* a first guess: remembered, never marked */
-function guess(host, id, g, sc, k) {
+function guess(host, id, g, sc, k, then) {
   const gk = id + ':' + k, zones = !Object.keys(sc.T).length;
   host.innerHTML = frame('cb-guess', '', sc) + `<div class="ask"><h2 class="ask-q">${esc(g.q)}</h2><ul class="aopts">${g.opts.map(([v, t]) => `<li><button type="button" class="opt" data-v="${v}">${esc(t)}</button></li>`).join('')}</ul><p class="ask-n" aria-live="polite"></p></div>`;
   const b = board(host.querySelector('.cb-board'), sc), n = host.querySelector('.ask-n'), bs = [...host.querySelectorAll('.opt')];
-  const set = v => { bs.forEach(e => { const on = e.dataset.v === v; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); }); n.textContent = v ? 'Noted. No marks for this one. Read on, and we will come back to it.' : 'Just a guess. Nobody is counting.'; };
+  const set = v => { bs.forEach(e => { const on = e.dataset.v === v; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); }); n.classList.toggle('kept', !!(v && then)); n.innerHTML = !v ? 'Just a guess. Nobody is counting.' : then ? inline(then) : 'Noted. No marks for this one. Read on, and we will come back to it.'; };
   const pick = v => { write(p => { p.guess[gk] = v; }); set(v); document.querySelectorAll(`[data-ans="${gk}"]`).forEach(e => e.fill()); };
   bs.forEach(e => { e.onclick = () => pick(e.dataset.v); }); if (!zones) b.tapPlayers(g.opts.map(o => o[0]).filter(v => sc.T[v]), pick); set(read().guess[gk]);
 }
@@ -158,61 +146,73 @@ export function renderLesson(course, id, D, A, MG) {
   /* the lesson is a row of panels: a run of text, or one thing to look at or do. Each layout arranges the same panels. */
   const pan = [], secs = []; let run = null, sec = -1;
   const add = (k, html) => { pan.push({ k, sec, html }); };
-  l.body.forEach(b => {
-    if (['h', 'p', 'legend', 'answer'].includes(b.k)) { if (b.k === 'h') { secs.push(b.t); sec = secs.length - 1; run = null; } if (!run) { add('text', ''); run = pan[pan.length - 1]; if (b.k === 'h') run.id = 's-' + slug(b.t); } if (b.k === 'h') run.h = txt(b); else run.html += txt(b); return; }
+  /* a long passage becomes several panels: a new one for each idea in bold, and whenever about a hundred words have gone by */
+  const KEYW = /^\*\*(?:\[\[t:[^|]+\|)?([^*\]]+?)(?:\]\])?\*\*/, words = t => t.split(/\s+/).length; let n = 0, head = null, after = ''; /* what the lesson says once a guess is made */
+  l.body.forEach((b, i) => {
+    if (b.k === 'p' && i && l.body[i - 1].k === 'guess') { after = b.t; return; }
+    if (b.k === 'h') { secs.push(b.t); sec = secs.length - 1; add('text', ''); run = pan[pan.length - 1]; run.h = head = txt(b); n = 0; return; }
+    if (['p', 'legend', 'answer'].includes(b.k)) {
+      const key = b.k === 'p' && b.t.match(KEYW), w = b.k === 'p' ? words(b.t) : 40;
+      if (run && run.html && (key || n + w > 105)) run = null;
+      if (!run) { add('text', ''); run = pan[pan.length - 1]; n = 0; if (head) { run.again = !key; run.h = key ? `<h2><span>${esc(secs[sec])}</span>${esc(key[1])}</h2>` : head; } }
+      run.html += txt(b); n += w; return;
+    }
     run = null;
-    if (b.k === 'fact') { const x = l.fact[b.id]; add('fact', `<div class="fact"><div class="fact-a" role="img" aria-label="${esc(x.alt)}">${x.art}</div><div class="fact-t"><p class="fact-l">Fun fact</p><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div></div>`); }
+    if (b.k === 'fact') { const x = l.fact[b.id]; add('fact', `<div class="fact"><div class="fact-a" role="img" aria-label="${esc(x.alt)}">${x.art}</div><div class="fact-t"><p class="fact-l">Fun fact</p><h2>${esc(x.t)}</h2><p>${esc(x.p)}</p></div></div>`); }
     else if (b.k === 'trade') add('trade', `<div class="trade">${side('What it gives you', b.plus)}${side('What it costs', b.minus)}</div>`);
     else if (b.k === 'recap') add('recap', `<div class="recap"><h2>If you remember three things</h2><ol>${b.li.map(t => `<li>${inline(t)}</li>`).join('')}</ol></div>`);
     else add(b.k, `<div class="blk b-${b.k}" data-k="${b.k}" data-b="${b.id || ''}"></div>`);
   });
-  /* layout c puts a line or two of text on the same page as the thing it introduces */
-  const pages = pan.reduce((a, p, i) => { const t = pan[i - 1]; if (i && t.k === 'text' && t.html.length < 460 && !t.html.includes('lgnd') && (p.k !== 'text' ? p.k !== 'fact' : !t.h) && a[a.length - 1].length < 2) { if (p.k !== 'text') t.with = true; a[a.length - 1].push(i); } else a.push([i]); return a; }, []);
+  /* one page for each panel, except that a line or two of text shares a page with the thing it introduces */
+  const pages = pan.reduce((a, p, i) => { const t = pan[i - 1], last = a[a.length - 1]; if (i && last.length < 2 && t.k === 'text' && t.html.length < 460 && !/lgnd|recall/.test(t.html) && (p.k === 'text' ? !t.h : !['fact', 'trade', 'recap'].includes(p.k))) { if (p.k !== 'text') t.with = true; last.push(i); } else a.push([i]); return a; }, []);
+  const tops = []; pages.forEach((g, i) => { const k = pan[g[g.length - 1]].sec; if (!tops.length || tops[tops.length - 1].k !== k) tops.push({ k, t: k < 0 ? 'First thought' : secs[k], at: i, n: 0 }); tops[tops.length - 1].n++; });
   const more = [...l.managers.map(m => [href('m-' + m), MG[m].name, 'Manager']), ...l.articles.map(a => [href('c-' + a), A.C[a].name, 'Article']), [href('builder'), 'Tactic builder', 'Try it yourself']];
   const cover = Object.values(l.boards).find(b => b.steps && Object.keys(b.T).length > 1) || l.boards.thumb || Object.values(l.boards)[0];
-  $('lesson').innerHTML = `<div class="lx lx-${LOOK}">
-    <header class="lx-cover"><div class="lx-art">${still(cover)}</div><div class="lx-ct"><a class="lx-up" href="${href('course')}">Level ${lev.lev.n}: ${esc(lev.lev.name)}</a><h1>${esc(l.title)}</h1></div><div class="lx-cs"><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out">In about ${l.minutes} minutes, you will be able to ${esc(l.outcome)}.</p></div></header>
-    <nav class="lx-bar" aria-label="Parts of this lesson"><a class="lx-back" href="${href('course')}" aria-label="All lessons">←</a><ol>${(LOOK === 'c' ? pages : secs).map((_, i) => `<li><button type="button" data-i="${i}"><span class="sr">${LOOK === 'c' ? `Step ${i + 1}` : esc(secs[i])}</span></button></li>`).join('')}</ol><p class="lx-now" aria-live="off"></p></nav>
-    <article class="cl-body">${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}" data-s="${p.sec}"${p.id ? ` id="${p.id}"` : ''}>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}</div>`).join('')}</article>
-    <footer class="lx-foot"><div class="cl-next" id="clNext"></div>
+  $('lesson').innerHTML = `<div class="lx lx-${LOOK}" data-at="start">
+    <nav class="lx-bar" aria-label="Parts of this lesson"><a class="lx-back" href="${href('course')}" aria-label="All lessons">←</a><ol>${tops.map((t, i) => `<li style="flex-grow:${t.n}"><button type="button" data-i="${i}"><span class="sr">${esc(t.t)}</span><i></i></button></li>`).join('')}</ol><p class="lx-now"></p></nav>
+    <header class="lx-cover"><div class="lx-art">${still(cover)}</div><div class="lx-ct"><a class="lx-up" href="${href('course')}">Level ${lev.lev.n}: ${esc(lev.lev.name)}</a><h1>${esc(l.title)}</h1></div><div class="lx-cs"><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out">In about ${l.minutes} minutes, you will be able to ${esc(l.outcome)}.</p><ul class="lx-toc">${tops.map((t, i) => t.k < 0 ? '' : `<li><button type="button" data-i="${i}">${esc(t.t)}</button></li>`).join('')}</ul></div></header>
+    <article class="cl-body">${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}${p.again ? ' again' : ''}" hidden>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}</div>`).join('')}</article>
+    <footer class="lx-foot"><h2 class="lx-fin">Full time</h2><div class="lx-fb"><div class="cl-next" id="clNext"></div>
       <section class="lx-more"><h2>See it on the rest of the site</h2><ul>${more.map(([u, t, k]) => `<li><a href="${u}"><span>${k}</span><b>${esc(t)}</b></a></li>`).join('')}</ul></section>
-      <section class="lx-src"><h2>Sources</h2><ol>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ol></section></footer>
-    <div class="lx-pick" role="group" aria-label="Layout options">Layout ${['a', 'b', 'c'].map(k => `<button type="button" data-look="${k}" aria-pressed="${k === LOOK}">${k.toUpperCase()}</button>`).join('')}</div></div>`;
+      <section class="lx-src"><h2>Sources</h2><ol>${l.src.map(s => `<li><a href="${esc(C.src[s][1])}" target="_blank" rel="noopener">${esc(C.src[s][0])}</a></li>`).join('')}</ol></section></div></footer>
+    <div class="lx-ctl"><button type="button" class="btn" data-a="pback">Back</button><button type="button" class="btn solid" data-a="pnext">Continue</button></div>
+    <div class="lx-pick" role="group" aria-label="Layout options">Layout ${['a', 'c'].map(k => `<button type="button" data-look="${k}" aria-pressed="${k === LOOK}">${k.toUpperCase()}</button>`).join('')}</div></div>`;
   $('lesson').querySelectorAll('[data-ans]').forEach(e => { e.fill = () => { e.innerHTML = inline(l.answer[e.dataset.b][read().guess[e.dataset.ans] || '']); }; e.fill(); });
   const end = got => { const box = $('clNext'), t = C.L[nx], miss = got ? got.filter(v => v < 2).length : 0; box.innerHTML = `${got ? `<p>${miss ? `Lesson done. ${miss === 1 ? 'One question' : miss + ' questions'} caught you out, so this idea will come back in a few days.` : 'Lesson done, and every answer was the strongest one.'}</p>` : ''}<a class="btn${read().done[id] ? ' solid' : ''}" href="${href('l-' + nx)}">Next: ${esc(t.title)}</a><a href="${href('course')}">All lessons</a>`; };
   $('lesson').querySelectorAll('.blk').forEach(e => {
     const k = e.dataset.k, b = e.dataset.b;
-    if (k === 'board') stepper(e, l.boards[b]); else if (k === 'guess') guess(e, id, l.guess[b], l.boards[l.guess[b].board], b); else if (k === 'explore') explore(e, l.explore[b]);
+    if (k === 'board') stepper(e, l.boards[b]); else if (k === 'guess') guess(e, id, l.guess[b], l.boards[l.guess[b].board], b, after); else if (k === 'explore') explore(e, l.explore[b]);
     else if (k === 'task') { const t = l.task[b]; if (t.type === 'drag') dragTask(e, t); else if (t.type === 'tap') ask(e, t, { onDone: () => {}, more: () => {} }); else series(e, t.rounds, { label: i => `Call ${i + 1} of ${t.rounds.length}`, onEach: () => {}, end: () => { e.innerHTML = '<div class="ask"><p class="why-v">You can read the map.</p><p>From now on, the lessons will use these names without stopping to explain them.</p><div class="ask-m"><button type="button" class="btn">Do it again</button></div></div>'; e.querySelector('button').onclick = () => renderBlockAgain(e, t); } }); }
     else if (k === 'check') series(e, l.check, { label: i => `Question ${i + 1} of ${l.check.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) missed(id); }, end: got => { write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length; e.innerHTML = `<div class="ask"><p class="why-v">${s} of ${got.length}${s === got.length ? '. You have got this.' : ''}</p>${s < got.length ? '<p>Worth reading the part you missed once more while it is fresh.</p>' : ''}</div>`; end(got); } });
   });
   end(null);
   $('lesson').querySelectorAll('[data-look]').forEach(e => { e.onclick = () => { try { localStorage.setItem('pt-look', e.dataset.look); } catch (_) { /* the choice lasts until the page closes */ } picked = e.dataset.look; renderLesson(course, id, D, A, MG); window.scrollTo(0, 0); }; });
-  if (LOOK === 'c') paged(pan, pages); else spy(secs);
+  paged(id, pan, pages, tops);
 }
-/* which layout: ?look=a, b or c, or the one picked last */
-let LOOK = 'a', picked = null;
-const look = () => { let k = picked || new URLSearchParams(location.search).get('look'); if (!k) try { k = localStorage.getItem('pt-look'); } catch (_) { /* no saved choice */ } return 'abc'.includes(k || '-') ? k : 'a'; };
+/* which layout: ?look=a or c, or the one picked last */
+let LOOK = '', picked = null;
+const look = () => { let k = picked || new URLSearchParams(location.search).get('look'); if (!k) try { k = localStorage.getItem('pt-look'); } catch (_) { /* no saved choice */ } return k === 'a' || k === 'c' ? k : 'a'; };
 
-/* the bar that follows the reader down the page: one piece for each section */
-function spy(secs) {
-  const root = $('lesson'), bs = [...root.querySelectorAll('.lx-bar button')], now = root.querySelector('.lx-now'), ps = [...root.querySelectorAll('.pn')], at = i => ps.find(p => +p.dataset.s === i); let was = null;
-  const f = () => { let i = -1; for (const p of ps) if (p.getBoundingClientRect().top < innerHeight * .45) i = +p.dataset.s; if (i === was) return; was = i; bs.forEach((b, k) => { b.classList.toggle('past', k < i); b.classList.toggle('on', k === i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = i < 0 ? '' : secs[i]; };
-  bs.forEach((b, i) => { b.onclick = () => { const r = at(i).getBoundingClientRect(); window.scrollBy({ top: r.top - 130, behavior: smooth }); }; });
-  addEventListener('scroll', f, { passive: true }); f(); live.push({ host: root, stop: () => removeEventListener('scroll', f) });
-}
-/* layout c: one panel at a time */
-function paged(pan, pages) {
-  const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...root.querySelectorAll('.pn')], bs = [...root.querySelectorAll('.lx-bar button')], N = pages.length; let i = -1;
-  const ctl = document.createElement('div'); ctl.className = 'lx-ctl'; ctl.innerHTML = '<button type="button" class="btn" data-a="pback">Back</button><button type="button" class="btn solid" data-a="pnext">Continue</button>'; body.after(ctl);
-  const [bk, nx] = ctl.children;
+/* one page at a time. The bar has a piece for each topic, and it fills as the topic's pages go by. */
+function paged(id, pan, pages, tops) {
+  const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...body.children], bs = [...root.querySelectorAll('.lx-bar button')], now = root.querySelector('.lx-now'), [bk, nx] = root.querySelector('.lx-ctl').children, N = pages.length; let i = -1;
+  const kept = () => { const p = read(); return p.done[id] ? 0 : (p.at || {})[id] || 0; };
+  const steps = () => { const e = body.querySelector('.pn-board:not([hidden]) .blk'); return i >= 0 && i < N && e && e.step ? e : null; }, label = () => { const e = steps(); return e && e.step(1, true) ? 'Next step' : 'Continue'; };
+  body.querySelectorAll('.b-board').forEach(e => { e.moved = () => { nx.textContent = label(); }; });
   const go = (k, quiet) => {
-    i = k; const on = pages[i] || []; root.dataset.at = i < 0 ? 'start' : i >= N ? 'end' : pan[on[on.length - 1]].k; body.classList.toggle('show', on.length > 0); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
-    bs.forEach((b, n) => { b.classList.toggle('past', n < i); b.classList.toggle('on', n === i); if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    bk.hidden = i < 0; nx.hidden = i >= N; nx.textContent = i < 0 ? 'Start the lesson' : 'Continue';
-    if (!quiet) { window.scrollTo(0, 0); const h = on.length && ps[on[0]].querySelector('h2,h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    const fwd = k >= i; i = k; const on = pages[i] || [], first = i < 0, end = i >= N; root.dataset.at = first ? 'start' : end ? 'end' : pan[on[on.length - 1]].k; root.style.setProperty('--at', i + 1); body.classList.toggle('show', on.length > 0); body.classList.toggle('two', on.some(n => pan[n].with)); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
+    const T = tops.filter(t => t.at <= i).length - 1;
+    bs.forEach((b, n) => { const t = tops[n]; b.style.setProperty('--p', Math.max(0, Math.min(1, (i - t.at + 1) / t.n))); if (n === T && !end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = first || end ? '' : tops[T].t;
+    const back = first && kept() > 0; bk.hidden = first && !back; nx.hidden = end; bk.textContent = back ? 'Start again' : 'Back'; nx.textContent = !first ? label() : back ? 'Carry on where you stopped' : 'Start the lesson';
+    if (quiet) return;
+    if (!first && !end) write(p => { p.at = { ...p.at, [id]: i }; });
+    hideTerm(); window.scrollTo(0, 0); root.classList.remove('fwd', 'rev'); void root.offsetWidth; root.classList.add(fwd ? 'fwd' : 'rev');
+    const h = first ? root.querySelector('h1') : end ? root.querySelector('.lx-fin') : ps[on[0]].querySelector('h2,h3') || body; h.tabIndex = -1; h.focus({ preventScroll: true });
   };
-  bk.onclick = () => go(i - 1); nx.onclick = () => go(i + 1); bs.forEach((b, n) => { b.onclick = () => go(n); }); go(-1, true);
+  bk.onclick = () => { const e = steps(); if (!e || !e.step(-1)) go(i < 0 ? 0 : i - 1); }; nx.onclick = () => { const e = steps(); if (!e || !e.step(1)) go(i < 0 ? kept() : i + 1); };
+  root.querySelectorAll('.lx-bar button,.lx-toc button').forEach(b => { b.onclick = () => go(tops[+b.dataset.i].at); });
+  const key = e => { if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowRight', 'ArrowLeft'].includes(e.key) || (e.target.closest && e.target.closest('.cb-svg,input'))) return; const b = e.key === 'ArrowRight' ? nx : i > -1 ? bk : nx; if (!b.hidden) { e.preventDefault(); b.click(); } };
+  document.addEventListener('keydown', key); live.push({ host: root, stop: () => document.removeEventListener('keydown', key) }); go(-1, true);
 }
 const renderBlockAgain = (e, t) => series(e, t.rounds, { label: i => `Call ${i + 1} of ${t.rounds.length}`, onEach: () => {}, end: () => { e.innerHTML = '<div class="ask"><p class="why-v">You can read the map.</p></div>'; } });
 

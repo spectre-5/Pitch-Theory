@@ -34,7 +34,7 @@ Every board in this course uses the same signs, so learn them once.
 
 ## Watch one turn into another
 
-The three are not separate. A good attack swaps one for the next. Press Next and follow the swap.
+The three are not separate. A good attack swaps one for the next. Step through it and follow the swap.
 
 ::board twoone
 
