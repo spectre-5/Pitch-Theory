@@ -5,7 +5,7 @@ dek: Luis Enrique’s PSG don’t have fixed positions. They have fixed jobs, an
 
 ## The idea
 
-Luis Enrique’s football starts from the same Barcelona school as [[m:guardiola|Guardiola]]’s, and he coached alongside many of the same ideas: the ball, the press, the 4-3-3. But where Guardiola’s [[positional-play|positional play]] asks players to hold set zones, Luis Enrique’s PSG asks them to fill set *jobs*, and lets them swap freely.
+Luis Enrique’s football starts from the same Barcelona school as [[m:guardiola|Guardiola]]’s, and he shares many of the same ideas: the ball, the press, the 4-3-3. But where Guardiola’s [[positional-play|positional play]] asks players to hold set zones, Luis Enrique asks his PSG players to fill set *jobs*, and lets them swap freely.
 
 One analyst, who writes as @saundzo, describes it with two words: **anchors and floaters**. Certain reference points must always be occupied: width on both sides, three players behind the ball, someone in the striker’s zone. Which player occupies them changes constantly as the move develops. Vitinha calls it “mobility”: if the 9 leaves, someone goes to 9; if the left-back goes high, someone takes his place.
 
@@ -21,16 +21,16 @@ He then coached Spain, where his teams kept the ball more than almost anyone, an
 
 ## Building from the back
 
-PSG build in a fluid back three. A midfielder drops to the left of the centre-backs, often Vitinha, the 6, and at other times the left 8, so the left-back, Nuno Mendes, can push high. The [[false-nine|false 9]] drops to help. The aim is to draw the opponent’s press towards the ball, then play beyond it into the players left free.
+PSG build in a fluid back three. A midfielder, often Vitinha, the 6, and at other times the left 8, drops to the left of the centre-backs so that the left-back, Nuno Mendes, can push high. The [[false-nine|false 9]] drops to help. The aim is to draw the opponent’s press towards the ball, then play beyond it into the players left free.
 
 What makes it hard to press is that the shape is not fixed. On one attack it is the left 8 who drops; on the next, a full-back stays deep and a centre-back steps into midfield. An opponent who planned to man-mark specific players finds those players in different places every time.
 
 ## Attacking
 
-In the final third PSG keep the reference points: one player wide on each side, someone attacking the penalty spot, three bodies under the ball. But the players rotate through them.
+In the final third PSG keep the reference points: one player wide on each side, someone attacking the penalty spot, three players behind the ball. But the players rotate through them.
 
 - **The full-backs as attackers.** Achraf Hakimi and Nuno Mendes move inside and into the box, often arriving as the extra attacker. Hakimi’s run into the box for the first goal of the 2025 Champions League final is the model.
-- **The pressing false 9.** Ousmane Dembélé drops from the front line into midfield, links play and creates, then leads the press. After the 2025 final Luis Enrique said that the way Dembélé defended was “how you lead a team”.
+- **The pressing false 9.** Ousmane Dembélé drops from the front line into midfield, links play and creates, then leads the press. After the 2025 final, Luis Enrique said that the way Dembélé defended was “how you lead a team”.
 - **Wingers who go inside and outside.** Khvicha Kvaratskhelia, Désiré Doué and Bradley Barcola swap flanks, start wide and arrive in the [[half-spaces|half-spaces]].
 
 The result is a team that is very hard to mark. Defenders who follow their man get pulled out of shape; defenders who hold their zone find two attackers in it.

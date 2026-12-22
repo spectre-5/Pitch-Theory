@@ -1,6 +1,6 @@
 ---
 id: hayes
-dek: Hayes built Chelsea into England's dominant club, winning seven WSL titles, and then won Olympic gold with the USA. Her teams changed shape to stay ahead of their rivals.
+dek: Hayes built Chelsea into England’s dominant club, winning seven WSL titles, and then won Olympic gold with the USA. Her teams changed shape to stay ahead of their rivals.
 ---
 
 ## The idea
@@ -11,7 +11,7 @@ In 2023–24, her last season at Chelsea, she started with a back three and wing
 
 ## Where it comes from
 
-Hayes started coaching in the United States, where she worked in college soccer and the professional league, before returning to England. She took over Chelsea in 2012, when the club was a long way behind Arsenal, and built them into the dominant team in English women's football: seven WSL titles and five FA Cups, and the 2021 Champions League final. She became head coach of the USA in 2024 and won Olympic gold that summer.
+Hayes started coaching in the United States, where she worked in college soccer and the professional league, before returning to England. She took over Chelsea in 2012, when the club was a long way behind Arsenal, and built them into the dominant team in English women’s football, with seven WSL titles, five FA Cups and a place in the 2021 Champions League final. She became head coach of the USA in 2024 and won Olympic gold that summer.
 
 ## With the ball
 
@@ -23,7 +23,7 @@ Hayes started coaching in the United States, where she worked in college soccer 
 
 ## Without the ball
 
-The front three pressed the opponent's back line, with the wing-backs jumping onto full-backs. When pushed back, the shape became a 5-4-1. In the 4-4-2, two strikers pressed together.
+The front three pressed the opponent’s back line, with the wing-backs jumping onto full-backs. When pushed back, the shape became a 5-4-1. In the 4-4-2, two strikers pressed together.
 
 ## The roles
 
@@ -33,7 +33,7 @@ The front three pressed the opponent's back line, with the wing-backs jumping on
 
 ## How it changed
 
-The 2023–24 title went to the final day. Chelsea and Manchester City were level on points, and Chelsea won 6–0 at Manchester United to take the title on goal difference in Hayes' last game. Her switch away from a back three during the season is a good example of [[build-up-shapes|changing the build-up shape]] to suit the players available.
+The 2023–24 title went to the final day. Chelsea and Manchester City were level on points, and Chelsea won 6–0 at Manchester United to take the title on goal difference in Hayes’ last game. Her switch away from a back three during the season is a good example of [[build-up-shapes|changing the build-up shape]] to suit the players available.
 
 ## How teams beat it
 

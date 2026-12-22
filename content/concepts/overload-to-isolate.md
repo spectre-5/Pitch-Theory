@@ -34,4 +34,4 @@ Defending teams can only cover so much width. A compact block defends the side o
 
 ## Defending against it
 
-Teams defend against overloads by refusing to over-commit, keeping the far-side winger and full-back closer to their positions, and by pressing the passer so the switch can’t be played. A [[back-three|back five]] helps: the wing-back on the far side can stay wide while there are still three centre-backs in the middle.
+Teams defend against overloads by refusing to over-commit, by keeping the far-side winger and full-back closer to their positions, and by pressing the passer so the switch can’t be played. A [[back-three|back five]] helps: the wing-back on the far side can stay wide while there are still three centre-backs in the middle.

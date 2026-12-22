@@ -11,7 +11,7 @@ His best side, Tottenham between 2015 and 2019, combined those values with a cle
 
 ## Where it comes from
 
-Pochettino was a centre-back for Newell’s, Espanyol, PSG and Bordeaux, and played for Argentina at the 2002 World Cup. He began coaching at Espanyol, then took over Southampton in 2013, where his high-pressing, young team impressed so much that Tottenham hired him a year later.
+Pochettino was a centre-back for Newell’s, Espanyol, PSG and Bordeaux, and played for Argentina at the 2002 World Cup. He began coaching at Espanyol, then took over Southampton in 2013, where his young, high-pressing team impressed so much that Tottenham hired him a year later.
 
 ## Building from the back
 

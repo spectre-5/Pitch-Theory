@@ -79,7 +79,7 @@ Guardiola’s sides have been beaten most often by teams that accept they will n
 - **A compact centre.** Teams that defend narrow and refuse to be drawn out, then break into the space behind City’s full-backs or wide centre-backs. Real Madrid did this repeatedly in the Champions League.
 - **Pressing the build-up hard and accepting the risk.** Klopp’s Liverpool hunted City’s back line and won the ball high enough to score before City’s rest defence could recover.
 - **Beating the counter-press.** If the first pass after winning the ball escapes City’s pressure, the space behind a high line is huge. Teams with one quick forward and one accurate long passer can hurt them.
-- **The physical cost.** The system depends on players who can press, recover and keep the ball under pressure. When key players are missing or aging, as in 2024–25, the gaps appear quickly.
+- **The physical cost.** The system depends on players who can press, recover and keep the ball under pressure. When key players are missing or ageing, as in 2024–25, the gaps appear quickly.
 
 ## What to watch for
 

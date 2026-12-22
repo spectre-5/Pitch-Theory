@@ -1,6 +1,6 @@
 ---
 id: glasner
-dek: Glasner’s teams press man to man in a back three and attack vertically the moment they win the ball. It won the Europa League with Frankfurt and the FA Cup with Crystal Palace.
+dek: Glasner’s teams press man to man in a back three and attack vertically the moment they win the ball. That style won the Europa League with Frankfurt and the FA Cup with Crystal Palace.
 ---
 
 ## The idea

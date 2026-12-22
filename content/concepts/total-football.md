@@ -2,7 +2,7 @@
 id: total-football
 name: Total Football
 cat: With the ball
-sum: Players swap positions as the move develops, so whoever leaves a space has it filled by the nearest team-mate. The idea behind Michels’ Ajax and Netherlands, and the root of positional play.
+sum: Players swap positions as the move develops, so whoever leaves a space has it filled by the nearest teammate. The idea behind Michels’ Ajax and Netherlands, and the root of positional play.
 tag: Anyone can play anywhere, and every gap is filled.
 who: michels, cruyff, van-gaal, guardiola, sacchi
 see: positional-play, high-line, counter-pressing, false-nine
@@ -11,9 +11,9 @@ fig: {"T": [[14,34,"GK"],[34,14,"FB"],[30,30,"CB"],[30,44,"CB"],[40,58,"FB"],[48
 
 ## What it is
 
-Total Football is the name given to the style of Rinus Michels' Ajax and Netherlands teams in the early 1970s. The idea is that every outfield player can attack and defend, and that positions are starting points, not fixed jobs. When a player leaves his position to make a run, the nearest team-mate takes over his space, so the shape of the team survives even as the players inside it move.
+Total Football is the name given to the style of Rinus Michels’ Ajax and Netherlands teams in the early 1970s. The idea is that every outfield player can attack and defend, and that positions are starting points, not fixed jobs. When a player leaves his position to make a run, the nearest teammate takes over his space, so the shape of the team survives even as the players inside it move.
 
-It was as much about defending as attacking. Michels' teams pressed in packs and held a very high line, so that the whole team was squeezed into a small area when the opponent had the ball.
+It was as much about defending as attacking. Michels’ teams pressed in packs and held a very high line, so that the whole team was squeezed into a small area when the opponent had the ball.
 
 ## Why it works
 

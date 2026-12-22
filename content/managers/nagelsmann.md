@@ -51,7 +51,7 @@ Nagelsmann’s teams press high and aggressively when they can, in the Rangnick 
 
 ## How teams beat it
 
-- **Out-possess them.** At Euro 2024 Spain, a better possession side, pinned Germany back.
+- **Out-possess them.** At Euro 2024, Spain, a better possession side, pinned Germany back.
 - **Exploit complexity.** When plans become over-complicated, players can be unsure of their roles.
 - **Mark the 10s.** Taking away the half-spaces removes the structure’s purpose.
 

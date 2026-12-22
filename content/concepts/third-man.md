@@ -3,7 +3,7 @@ id: third-man
 name: The third man
 cat: With the ball
 sum: When a pass to a teammate is blocked, play it via another player who passes first time. The third man receives facing forward.
-tag: Reach a team-mate through someone else.
+tag: Reach a teammate through someone else.
 who: guardiola, luis-enrique, de-zerbi, arteta, alonso, maresca, cruyff
 see: positional-play, half-spaces
 fig: {"T": [[28,22,"CB"],[42,34,"6"],[58,20,"8"]], "O": [[44,21],[52,33],[66,24]], "ball": [29.5,22.5], "arrows": [[29.5,22.5,40.5,33,"pass"],[42,35,56.5,21,"pass"],[66,40,62,26,"run"]], "view": [18,6,80,48], "cap": "The direct pass from the centre-back to the 8 is blocked. The ball goes to the 6, who plays it on first time: the 8 receives already facing the goal."}
@@ -17,7 +17,7 @@ It sounds trivial. Its power is in the timing. While the ball travels to B, defe
 
 ## Why it works
 
-**It changes the angle.** A pass from B arrives from a different direction to a pass from A. A defender who was blocking the A to C lane is now on the wrong side.
+**It changes the angle.** A pass from B arrives from a different direction to a pass from A. A defender who was blocking the A-to-C lane is now on the wrong side.
 
 **It lets players receive facing forward.** If C receives directly from a centre-back behind him, he usually has his back to goal. If he receives from B, who is beside or ahead of him, he can take the ball on the half-turn and run at the defence.
 

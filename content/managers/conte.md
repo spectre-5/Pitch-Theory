@@ -33,7 +33,7 @@ At Chelsea, Diego Costa was the target and Eden Hazard and Pedro the runners. At
 
 ## Without the ball
 
-Conte’s teams press at mid-height in a 3-4-3 and drop into a compact 5-4-1 when the press is passed. The block is narrow and disciplined, and the back five makes it difficult to cross against. When his teams lead, they are comfortable defending deep for long spells.
+Conte’s teams press at mid-height in a 3-4-3 and drop into a compact 5-4-1 when the press is passed. The block is narrow and disciplined, and the back five is difficult to cross against. When his teams lead, they are comfortable defending deep for long spells.
 
 ## The roles
 
@@ -52,7 +52,7 @@ Conte’s teams press at mid-height in a 3-4-3 and drop into a compact 5-4-1 whe
 
 **Inter, 2019–21.** Serie A in 2021, ending Juventus’s run of nine titles in a row.
 
-**Tottenham, 2021–23, and Napoli, 2024–26.** Conte won Serie A again with Napoli in 2024–25, his third Italian club to win the league under him. He left Napoli in May 2026 and has not taken a new job since.
+**Tottenham, 2021–23, and Napoli, 2024–26.** Conte won Serie A again with Napoli in 2024–25, the third club he has led to the Italian title. He left Napoli in May 2026 and has not taken a new job since.
 
 ## How teams beat it
 
