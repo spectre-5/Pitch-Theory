@@ -5,7 +5,6 @@ import { inline as rich, slug } from './read.js';
 import { start, run, states, spotFor } from './board-core.js';
 import { Board, still } from './board.js';
 import { fieldArt } from './field-art.js';
-import { looks } from './looks.js';
 
 /* ---------- progress, kept on this device ---------- */
 const KEY = 'pt-learn', DAY = 864e5, WAIT = [3, 10]; /* a missed idea comes back after about three days, then about ten */
@@ -16,7 +15,9 @@ const due = () => Object.entries(read().miss).filter(([, m]) => m.due <= Date.no
 
 let live = [], C, X; /* boards on the page, the course, and what inline() needs */
 export const leave = () => { live.forEach(b => b.stop()); live = []; hideTerm(); };
-const board = (host, sc, o) => { const b = new Board(host, sc, { max: phone() ? innerHeight * .34 : Math.max(280, innerHeight - (host.closest('.pn')?.previousElementSibling?.matches('.with') ? 460 : 395)), ...o }); live.push(b); return b; };
+/* how tall the words above a board are, when they share its page */
+const lead = host => { const p = host.closest('.pn')?.previousElementSibling; return p?.matches('.with') ? p.offsetHeight + 28 : 0; };
+const board = (host, sc, o) => { const b = new Board(host, sc, { max: phone() ? innerHeight * .34 : Math.max(280, innerHeight - Math.max(395, 430 + lead(host))), ...o }); live.push(b); return b; };
 const inline = s => rich(String(s).replace(/\[\[t:([^|\]]+)\|([^\]]+)\]\]/g, '{{$1|$2}}'), X.A, X.MG).replace(/\{\{([^|}]+)\|([^}]+)\}\}((?:<\/b>)?[.,;:]?)/g, (_, id, t, end) => `<span class="nw"><button type="button" class="term" data-term="${id}" aria-expanded="false">${t}</button>${end.replace('</b>', '')}</span>${end.startsWith('</b>') ? '</b>' : ''}`);
 const L3 = 'ABCDE', phone = () => matchMedia('(max-width:900px)').matches, smooth = reduce ? 'auto' : 'smooth';
 
@@ -126,17 +127,20 @@ function explore(host, x) {
 const mods = () => C.outline.flatMap(l => (l.modules || []).filter(m => m.lessons).map(m => ({ ...m, lev: l })));
 const order = () => mods().flatMap(m => [...m.lessons, m.check]);
 const tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.8l4 4.2L16.2 5"/></svg>';
-const crumbs = t => `<div class="crumbs"><a href="${href('course')}">← The course</a><span class="cl-part">${esc(t)}</span></div>`;
+/* the check, the refresher and the glossary: one sheet on the same artwork as the lessons */
+const sheet = (host, title, dek, html, seed) => { host.innerHTML = `<div class="lx cx-page" data-at="page"><canvas class="lx-bg" aria-hidden="true"></canvas><div class="lx-sheet"><header class="cx-head"><a href="${href('course')}">← All lessons</a><h1>${esc(title)}</h1><p>${esc(dek)}</p></header>${html}</div></div>`; live.push({ host, stop: fieldArt(host.querySelector('.lx-bg'), seed) }); };
 
 export function renderCourse(course) {
   C = course; leave();
   const p = read(), all = order(), n = all.filter(id => p.done[id]).length, nx = all.find(id => !p.done[id]), d = due();
   const cta = nx ? `<a class="btn solid" href="${href('l-' + nx)}">${n ? 'Continue' : 'Start'}: ${esc(C.L[nx].title)}</a>` : '<span class="co-n">You have finished everything written so far.</span>';
-  $('courseBody').innerHTML = `<div class="page-head co-head"><div><h1>The course</h1><p>Learn to read a football match from the beginning. Each lesson is a short read with a board you can step through, then one decision to make and a quick check.</p><div class="co-go">${cta}<a href="${href('l-glossary')}">Glossary</a></div></div></div>
+  const up = C.L[nx || all[0]], show = up.boards ? up : C.L[all[0]], thumb = l => still(l.boards.thumb || Object.values(l.boards)[0]);
+  $('courseBody').innerHTML = `<div class="lx cx-home" data-at="start"><canvas class="lx-bg" aria-hidden="true"></canvas><div class="lx-wrap"><div class="lx-main"><div class="lx-sheet"><header class="lx-cover"><div><h1>The course</h1><p class="lx-dek">Learn to read a football match from the beginning. Each lesson is a short read with a board you can step through, then one decision to make and a quick check.</p></div><div class="lx-art" aria-hidden="true">${thumb(show)}</div></header><div class="lx-ctl">${cta}<a href="${href('l-glossary')}">Glossary</a></div></div></div></div></div><div class="lx cx-body"><div class="cx-in">
     ${d.length ? `<p class="co-due"><b>${d.length === 1 ? 'One idea is' : d.length + ' ideas are'} worth another look.</b> You missed ${d.length === 1 ? 'it' : 'them'} a few days ago. <a href="${href('l-refresher')}">Take the refresher</a></p>` : ''}
-    ${C.outline.filter(lev => lev.modules).map(lev => `<section class="co-part" aria-labelledby="lev${lev.n}"><header><p class="co-num">Level ${lev.n}</p><h2 id="lev${lev.n}">${esc(lev.name)}</h2><p>${esc(lev.dek)}</p></header><div class="co-mods">${lev.modules.map(m => m.lessons ? `<div class="co-mod"><h3>${esc(m.name)}</h3><ol>${m.lessons.map(id => { const l = C.L[id]; return `<li><a href="${href('l-' + id)}"><span class="co-th">${still(l.boards.thumb || Object.values(l.boards)[0])}</span><span class="co-t"><b>${esc(l.title)}</b><span>${esc(l.dek)}</span></span><span class="co-k">${p.done[id] ? tick + '<span class="sr">Done</span>' : `<span class="co-min">${l.minutes} min</span>`}</span></a></li>`; }).join('')}<li class="co-test"><a href="${href('l-' + m.check)}"><span class="co-t"><b>${esc(C.L[m.check].title)}</b><span>${esc(C.L[m.check].dek)}</span></span><span class="co-k">${p.done[m.check] ? tick + '<span class="sr">Done</span>' : ''}</span></a></li></ol></div>` : `<div class="co-mod soon"><h3>${esc(m.name)}</h3><p>Not written yet: ${m.soon.map(esc).join(', ')}.</p></div>`).join('')}</div></section>`).join('')}
+    ${C.outline.filter(lev => lev.modules).map(lev => `<section class="co-part" aria-labelledby="lev${lev.n}"><header><p class="co-num">Level ${lev.n}</p><h2 id="lev${lev.n}">${esc(lev.name)}</h2><p>${esc(lev.dek)}</p></header><div class="co-mods">${lev.modules.map(m => m.lessons ? `<div class="co-mod"><h3>${esc(m.name)}</h3><ol>${m.lessons.map(id => { const l = C.L[id]; return `<li><a href="${href('l-' + id)}"><span class="co-th">${thumb(l)}</span><span class="co-t"><b>${esc(l.title)}</b><span>${esc(l.dek)}</span></span><span class="co-k">${p.done[id] ? tick + '<span class="sr">Done</span>' : `<span class="co-min">${l.minutes} min</span>`}</span></a></li>`; }).join('')}<li class="co-test"><a href="${href('l-' + m.check)}"><span class="co-t"><b>${esc(C.L[m.check].title)}</b><span>${esc(C.L[m.check].dek)}</span></span><span class="co-k">${p.done[m.check] ? tick + '<span class="sr">Done</span>' : ''}</span></a></li></ol></div>` : `<div class="co-mod soon"><h3>${esc(m.name)}</h3><p>Not written yet: ${m.soon.map(esc).join(', ')}.</p></div>`).join('')}</div></section>`).join('')}
     <section class="co-part co-later"><header><h2>Still to come</h2></header><ol>${C.outline.filter(lev => !lev.modules).map(lev => `<li><b>Level ${lev.n}: ${esc(lev.name)}</b><span>${esc(lev.dek)}</span></li>`).join('')}</ol></section>
-    <p class="co-note">This course teaches tactics to fans. It is not a coaching qualification. Moves on the boards are examples drawn for the lesson, not real matches. Every lesson lists its sources.${n || Object.keys(p.guess).length ? ' Your progress is saved in this browser. <button class="clink" id="coReset">Start over</button>' : ''}</p>`;
+    <p class="co-note">This course teaches tactics to fans. It is not a coaching qualification. Moves on the boards are examples drawn for the lesson, not real matches. Every lesson lists its sources.${n || Object.keys(p.guess).length ? ' Your progress is saved in this browser. <button class="clink" id="coReset">Start over</button>' : ''}</p></div></div>`;
+  live.push({ host: $('courseBody'), stop: fieldArt($('courseBody').querySelector('.lx-bg'), 4) });
   const r = $('coReset'); if (r) r.onclick = () => { if (r.dataset.sure) { try { localStorage.removeItem(KEY); } catch (_) { /* nothing saved */ } renderCourse(C); } else { r.dataset.sure = 1; r.textContent = 'Clear all progress? Tap again to confirm'; } };
 }
 
@@ -195,7 +199,7 @@ export function renderLesson(course, id, D, A, MG) {
     else if (k === 'check') series(e, l.check, { label: i => `Question ${i + 1} of ${l.check.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) missed(id); }, end: got => { write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length; e.innerHTML = `<div class="ask"><p class="why-v">${s} of ${got.length}${s === got.length ? '. You have got this.' : ''}</p>${s < got.length ? '<p>Worth reading the part you missed once more while it is fresh.</p>' : ''}</div>`; end(got); } });
   });
   end(null);
-  const back = fieldArt($('lesson').querySelector('.lx-bg'), all.indexOf(id) + 1); live.push({ host: $('lesson'), stop: back.stop }); looks($('lesson').querySelector('.lx'), back);
+  live.push({ host: $('lesson'), stop: fieldArt($('lesson').querySelector('.lx-bg'), all.indexOf(id) + 1) });
   /* the cover plays one move from the lesson, once */
   const art = $('lesson').querySelector('.lx-art'), show = new Board(art, cover, { max: phone() ? innerHeight * .3 : innerHeight * .46 }); live.push(show); art.querySelectorAll('[role]').forEach(e => e.removeAttribute('role'));
   if (cover.steps && !reduce) setTimeout(() => { if (live.includes(show)) show.play(states(cover).slice(1), () => {}); }, 900);
@@ -227,8 +231,8 @@ function paged(id, pan, pages, tops) {
 const renderBlockAgain = (e, t) => series(e, t.rounds, { label: i => `Call ${i + 1} of ${t.rounds.length}`, onEach: () => {}, end: () => { e.innerHTML = '<div class="ask"><p class="why-v">You can read the map.</p></div>'; } });
 
 function renderCheck(id, l) {
-  const m = mods().find(x => x.id === l.mod), bad = new Set();
-  $('lesson').innerHTML = `${crumbs(m.name)}<header class="cl-head"><h1>${esc(l.title)}</h1><p>${esc(l.dek)}</p></header><div class="cl-body cl-solo"><div class="blk" id="clQ"></div></div>`;
+  const bad = new Set();
+  sheet($('lesson'), l.title, l.dek, '<div class="cl-body show"><div class="blk" id="clQ"></div></div>', order().indexOf(id) + 1);
   series($('clQ'), l.qs, { label: i => `${i + 1} of ${l.qs.length}`, onEach: (q, ok) => { write(p => { p.seen[q.id] = 1; }); if (ok < 2) { bad.add(q.idea); missed(q.idea); } }, end: got => {
     write(p => { p.done[id] = Date.now(); }); const s = got.filter(v => v === 2).length;
     $('clQ').innerHTML = `<div class="ask"><h2 class="cl-endh" tabindex="-1">${s} of ${got.length}</h2><p>${bad.size ? 'These are worth another read. They will also come back in a few days.' : 'You can look at a frozen moment and say where it is, who is free and why. That is the first step to reading a match.'}</p>${bad.size ? `<ul>${[...bad].map(i => `<li><a href="${href('l-' + i)}">${esc(C.L[i].title)}</a></li>`).join('')}</ul>` : ''}<div class="ask-m"><a class="btn solid" href="${href('course')}">Back to the course</a><button type="button" class="btn">Take it again</button></div></div>`;
@@ -239,7 +243,7 @@ function renderCheck(id, l) {
 /* missed ideas, a few days later: a question on the same idea, one not seen yet if there is one */
 function renderRefresher() {
   const ids = due(), p = read(), pool = Object.values(C.L).flatMap(l => l.check || l.qs || []);
-  $('lesson').innerHTML = `${crumbs('')}<header class="cl-head"><h1>Refresher</h1><p>${ids.length ? 'Ideas you missed a few days ago, in different pictures.' : 'Nothing is due. When you miss a question, its idea comes back here a few days later.'}</p></header><div class="cl-body cl-solo"><div class="blk" id="clQ">${ids.length ? '' : `<p><a class="btn solid" href="${href('course')}">Back to the course</a></p>`}</div></div>`;
+  sheet($('lesson'), 'Refresher', ids.length ? 'Ideas you missed a few days ago, in different pictures.' : 'Nothing is due. When you miss a question, its idea comes back here a few days later.', `<div class="cl-body show"><div class="blk" id="clQ">${ids.length ? '' : `<p><a class="btn solid" href="${href('course')}">Back to the course</a></p>`}</div></div>`, 2);
   if (!ids.length) return;
   const qs = ids.map(i => { const a = pool.filter(q => q.idea === i), last = (p.miss[i] || {}).last; return a.find(q => !p.seen[q.id]) || a.find(q => q.id !== last) || a[0]; });
   series($('clQ'), qs, { label: i => `${i + 1} of ${qs.length}`, onEach: (q, ok) => write(s => { const m = s.miss[q.idea]; s.seen[q.id] = 1; if (ok < 2) s.miss[q.idea] = { due: Date.now() + WAIT[0] * DAY, stage: 0, last: q.id }; else if (m.stage >= WAIT.length - 1) delete s.miss[q.idea]; else s.miss[q.idea] = { due: Date.now() + WAIT[m.stage + 1] * DAY, stage: m.stage + 1, last: q.id }; }), end: got => { const s = got.filter(v => v === 2).length; $('clQ').innerHTML = `<div class="ask"><h2 class="cl-endh" tabindex="-1">${s} of ${got.length}</h2><p>${s === got.length ? 'Good. You will see these once more in about ten days, unless this was that time.' : 'The ones you missed will come back in a few days.'}</p><div class="ask-m"><a class="btn solid" href="${href('course')}">Back to the course</a></div></div>`; } });
@@ -247,7 +251,7 @@ function renderRefresher() {
 
 function renderGlossary() {
   const T = Object.entries(C.terms).sort((a, b) => a[1][0].localeCompare(b[1][0]));
-  $('lesson').innerHTML = `${crumbs('')}<header class="cl-head"><h1>Glossary</h1><p>${esc(C.L.glossary.dek)}</p></header><div class="gl"><label class="gl-f"><span>Search the terms</span><input type="search" id="glQ" autocomplete="off"></label><p class="gl-n" id="glN" aria-live="polite"></p><dl>${T.map(([id, [n, d, les, x = {}]]) => `<div data-s="${esc([n, d, x.also || ''].join(' ').toLowerCase())}" id="t-${id}"><dt>${esc(n)}</dt><dd><p>${esc(d)}</p>${x.also ? `<p class="gl-a">Also called: ${esc(x.also)}</p>` : ''}${x.note ? `<p class="gl-a">${esc(x.note)}</p>` : ''}<p><a href="${href('l-' + les)}">Lesson: ${esc(C.L[les].title)}</a></p></dd></div>`).join('')}</dl></div>`;
+  sheet($('lesson'), 'Glossary', C.L.glossary.dek, `<div class="gl"><label class="gl-f"><span>Search the terms</span><input type="search" id="glQ" autocomplete="off"></label><p class="gl-n" id="glN" aria-live="polite"></p><dl>${T.map(([id, [n, d, les, x = {}]]) => `<div data-s="${esc([n, d, x.also || ''].join(' ').toLowerCase())}" id="t-${id}"><dt>${esc(n)}</dt><dd><p>${esc(d)}</p>${x.also ? `<p class="gl-a">Also called: ${esc(x.also)}</p>` : ''}${x.note ? `<p class="gl-a">${esc(x.note)}</p>` : ''}<p><a href="${href('l-' + les)}">Lesson: ${esc(C.L[les].title)}</a></p></dd></div>`).join('')}</dl></div>`, 4);
   const q = $('glQ'), rows = [...$('lesson').querySelectorAll('.gl dl>div')];
   q.oninput = () => { const v = q.value.trim().toLowerCase(); let n = 0; rows.forEach(r => { const on = !v || r.dataset.s.includes(v); r.hidden = !on; n += on; }); $('glN').textContent = v ? (n ? `${n} ${n === 1 ? 'term' : 'terms'}` : 'No term matches. Try a shorter word.') : ''; };
 }
