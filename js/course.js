@@ -173,10 +173,10 @@ export function renderLesson(course, id, D, A, MG) {
   const more = [...l.managers.map(m => [href('m-' + m), MG[m].name, 'Manager']), ...l.articles.map(a => [href('c-' + a), A.C[a].name, 'Article']), [href('builder'), 'Tactic builder', 'Try it yourself']];
   const cover = Object.values(l.boards).find(b => b.steps && Object.keys(b.T).length > 1) || l.boards.thumb || Object.values(l.boards)[0];
   const num = i => tops[0].k < 0 ? i : i + 1, wbox = p => p.words ? `<div class="words"><h3>${p.words.length > 1 ? 'New words' : 'New word'}</h3><dl>${p.words.map(k => `<div><dt>${esc(C.terms[k][0])}</dt><dd>${esc(C.terms[k][1])}</dd></div>`).join('')}</dl></div>` : '';
-  $('lesson').innerHTML = `<div class="lx" data-at="start"><div class="lx-lines" aria-hidden="true"><svg viewBox="0 0 105 68" preserveAspectRatio="none"><path d="M0 0H105V68H0ZM52.5 0V68M0 13.84H16.5V54.16H0M105 13.84H88.5V54.16H105M0 24.84H5.5V43.16H0M105 24.84H99.5V43.16H105"/></svg></div><div class="lx-wrap">
+  $('lesson').innerHTML = `<div class="lx" data-at="start"><div class="lx-lines" aria-hidden="true"><svg viewBox="0 0 68 60"><path d="M0 52H68M13.84 52V35.5H54.16V52M24.84 52V46.500H43.16V52M26.700 35.500A9.150 9.150 0 0 1 41.300 35.500M0 -.500H68M-6 0V52M66 0V52"/><circle cx="34" cy="-.5" r="9.15"/></svg></div><div class="lx-wrap">
     <nav class="lx-side" id="lxSide" aria-label="In this lesson"><a href="${href('course')}">← All lessons</a><h2>${esc(l.title)}</h2>
       <ol class="lx-toc">${tops.map((t, i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true">${num(i) || '?'}</i><span>${esc(t.t)}</span></button></li>`).join('')}</ol></nav>
-    <div class="lx-main"><div class="lx-bar"><button type="button" class="lx-list" aria-expanded="false" aria-controls="lxSide">Contents</button><div class="lx-pitch" aria-hidden="true"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M50 0V20M0 4H5V16H0M100 4H95V16H100"/></svg><span class="lx-ball"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M12 7.600L16.200 10.600L14.600 15.500H9.400L7.800 10.600ZM10.500 1.300H13.500L12 3.700ZM21.500 8.200L22.700 11.500L19.900 10.800ZM18.700 20.200L16 21.800L16.300 19ZM5.300 20.200L8 21.800L7.700 19ZM2.500 8.200L1.300 11.500L4.100 10.800Z"/></svg></span></div></div>
+    <div class="lx-main"><div class="lx-bar"><button type="button" class="lx-list" aria-expanded="false" aria-controls="lxSide">Contents</button><div class="lx-prog" aria-hidden="true">${tops.map(t => `<i style="flex-grow:${t.n}"></i>`).join('')}</div></div>
     <div class="lx-sheet">
     <header class="lx-cover"><div><h1>${esc(l.title)}</h1><p class="lx-dek">${esc(l.dek)}</p><p class="lx-out"><b>What you will be able to do</b>${esc(l.outcome[0].toUpperCase() + l.outcome.slice(1))}.</p><p class="lx-lev">About ${l.minutes} minutes. Level ${lev.lev.n}: ${esc(lev.lev.name)}</p></div><div class="lx-art" aria-hidden="true"></div></header>
     <article class="cl-body"><p class="lx-now"></p>${pan.map(p => `<div class="pn pn-${p.k}${p.with ? ' with' : ''}${p.lead ? ' lead' : ''}${p.pic ? ' pics' : ''}${p.say && !p.with ? ' say' : ''}${p.again ? ' again' : ''}" hidden>${p.h ? `<div class="pn-h">${p.h}</div>` : ''}${p.k === 'text' ? `<div class="pn-t">${p.html}</div>` : p.html}${p.pic || ''}${wbox(p)}</div>`).join('')}</article>
@@ -199,7 +199,7 @@ export function renderLesson(course, id, D, A, MG) {
   paged(id, pan, pages, tops);
 }
 
-/* one page at a time. The ball above the page moves up the pitch as the pages go by. */
+/* one page at a time. The bar above has a piece for each topic, and it fills as the topic's pages go by. */
 function paged(id, pan, pages, tops) {
   const root = $('lesson').firstElementChild, body = root.querySelector('.cl-body'), ps = [...body.querySelectorAll('.pn')], bs = [...root.querySelectorAll('.lx-toc button')], pg = root.querySelector('.lx-pg'), list = root.querySelector('.lx-list'), tick0 = bs.map(b => b.firstChild.innerHTML), now = root.querySelector('.lx-now'), [bk, nx] = root.querySelectorAll('.lx-ctl button'), N = pages.length; let i = -1;
   const kept = () => { const p = read(); return p.done[id] ? 0 : (p.at || {})[id] || 0; };
@@ -208,7 +208,7 @@ function paged(id, pan, pages, tops) {
   const open = v => { root.classList.toggle('open', v); list.setAttribute('aria-expanded', v); }; list.onclick = () => open(!root.classList.contains('open'));
   const go = (k, quiet) => {
     i = k; const on = pages[i] || [], first = i < 0, end = i >= N; root.dataset.at = first ? 'start' : end ? 'end' : pan[on[on.length - 1]].k; root.classList.toggle('named', on.some(n => pan[n].h && !pan[n].again && !pan[n].key)); body.classList.toggle('show', on.length > 0); body.classList.toggle('two', on.some(n => pan[n].with)); ps.forEach((p, n) => { p.hidden = !on.includes(n); });
-    const T = tops.filter(t => t.at <= i).length - 1; root.style.setProperty('--b', ((i + 1) / (N + 1)).toFixed(4)); if (end) root.style.setProperty('--b', 1); open(false);
+    const T = tops.filter(t => t.at <= i).length - 1; root.querySelectorAll('.lx-prog i').forEach((e, n) => e.style.setProperty('--p', Math.max(0, Math.min(1, (i - tops[n].at + 1) / tops[n].n)))); open(false);
     bs.forEach((b, n) => { const past = n < T || end; b.classList.toggle('past', past); b.firstChild.innerHTML = past ? tick : tick0[n]; if (n === T && !end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); now.textContent = first || end ? '' : tops[T].t; pg.textContent = first || end ? '' : `Page ${i + 1} of ${N}`;
     const back = first && kept() > 0; bk.hidden = first && !back; nx.hidden = end; bk.textContent = back ? 'Start again' : 'Back'; nx.textContent = !first ? label() : back ? 'Carry on where you stopped' : 'Start the lesson';
     if (quiet) return;
