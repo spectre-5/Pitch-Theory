@@ -78,8 +78,8 @@ def page(k,title,desc,body,data=None,start=False):
 </html>
 '''
     f=out/k/'index.html'; f.parent.mkdir(parents=True,exist_ok=True); f.write_text(p)
-# the course is light until the reader picks dark, here or anywhere on the site
-THEME='{let d=false;try{d=localStorage.getItem("pt-theme")==="dark"}catch{}document.documentElement.dataset.theme=d?"dark":"light"}'
+# light or dark follows the device until the reader picks one, as on the rest of the site
+THEME='{let t=null;try{t=localStorage.getItem("pt-theme")}catch{}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}'
 FIRST={n:ks[0] for n,ks in B.LEVELS.items()}; TITLES={k:B.INFO[k][:2] for k in B.ORDER}
 if out.exists(): shutil.rmtree(out)
 
