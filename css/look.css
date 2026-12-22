@@ -1,4 +1,4 @@
-/* PREVIEW 1: the whole site in the course's look. Loaded after site.css, and nothing in site.css is changed.
+/* PREVIEW 3: the whole site in the course's look, in the site's own colours (the last block). Loaded after site.css, and nothing in site.css is changed.
    Stone paper over the stadium drawing, Newsreader for reading, Public Sans for labels, square corners and thin rules. */
 @font-face{font-family:Newsreader;font-weight:200 800;font-display:swap;src:url(../fonts/newsreader-latin-opsz-normal.woff2) format('woff2')}
 @font-face{font-family:Newsreader;font-style:italic;font-weight:200 800;font-display:swap;src:url(../fonts/newsreader-latin-opsz-italic.woff2) format('woff2')}
@@ -61,3 +61,12 @@ nav.main a{font-family:var(--ui);font-weight:500;letter-spacing:-.005em}.tabbar 
 @media(max-width:600px){main.wrap{width:100%;margin:0 auto 16px;padding:18px 16px 36px}.tb-ctl{margin:0;padding:22px 16px 26px}#content{display:none}
 :is(#grid,#lgrid) .card svg{border-radius:0}:is(#grid,#lgrid) .card h3{font-size:1.1875rem}:is(#grid,#lgrid) .card .school{font-size:12px}}
 @media(prefers-reduced-motion:reduce){body,.lx-bg{transition:none}}
+
+/* ---------- the site's own colours ---------- */
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+  --bg:light-dark(#fbfcfa,#111c16);--panel:light-dark(#f4f8f3,#17251d);--panel2:light-dark(#e2e9df,#1d2f25);--ink:light-dark(#12201a,#e7efe9);--soft:light-dark(#33463a,#c2d0c6);--muted:light-dark(#56675c,#9db0a4);
+  --line:light-dark(#cbd6c8,#2b4235);--line-strong:light-dark(#8fa595,#4f6b5b);--accent:light-dark(#15623c,#5cc48b);--accent-hover:light-dark(#0f4f30,#79d6a2);--accent-ink:light-dark(#fff,#07130c);--accent-soft:light-dark(#d9e8dc,#1c3527);
+  --head-bg:light-dark(#edf2eb,#0a120e);--good:light-dark(#1d7a47,#5cc48b);--bad:light-dark(#b8361f,#f07a62);--bar:light-dark(#b9c7bb,#2f4437);
+  --ground:light-dark(#edf2eb,#0a120e);--dim:light-dark(#d3dfd1,#060c09);--mark:light-dark(rgba(21,80,48,.24),rgba(200,235,212,.15));--glow:light-dark(rgba(21,98,60,.5),rgba(92,196,139,.45))}
+header.top,.tabbar,body>footer{background:var(--ground)}
+.tb-ctl{background:#123826;--bg:#123826;--line:#2b5a42;--line-strong:#6f9a83;--accent:#8ff0b4;--accent-hover:#a9f5c7;--accent-ink:#07130c}

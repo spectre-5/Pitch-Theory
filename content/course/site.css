@@ -41,3 +41,8 @@ body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}body>footer .wr
 .bar #easy{margin-left:auto}
 /* preview 1: the header, tab bar and footer use the same type as the page */
 :root{--body:"Public Sans",system-ui,sans-serif}nav.main a{font-weight:500;letter-spacing:-.005em}
+
+/* PREVIEW 3: the course in the site's own colours. Same layout, artwork and reading fonts; only the colours change. */
+:root{--ground:light-dark(#edf2eb,#0a120e);--dim:light-dark(#d3dfd1,#060c09);--paper:light-dark(#fbfcfa,#111c16);--sheet:light-dark(#fbfcfa,#111c16);--wash:light-dark(#edf2eb,#17251d);--ink:light-dark(#12201a,#e7efe9);--soft:light-dark(#4a5d51,#a9bbb0);
+--line:light-dark(#cbd6c8,#2b4235);--accent:light-dark(#15623c,#5cc48b);--tint:light-dark(#d9e8dc,#1c3527);--on:light-dark(#fff,#07130c);--red:light-dark(#b8361f,#f07a62);--mark:light-dark(rgba(21,80,48,.24),rgba(200,235,212,.15));--glow:light-dark(rgba(21,98,60,.5),rgba(92,196,139,.45))}
+header.top{background:var(--ground)}body>footer{background:var(--ground)}.tabbar{background:var(--ground)}
