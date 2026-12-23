@@ -28,7 +28,8 @@ foot=part('<footer>','</footer>')
 data=json.loads((root/'data/site.json').read_text()); ART={k:v['name'] for k,v in json.loads((root/'data/articles.json').read_text())['C'].items()}
 READ={'pitch-map':['half-spaces','positional-play'],'centre-and-half-spaces':['half-spaces'],'positions-and-roles':['inverted-full-back'],'why-the-shape-keeps-changing':['build-up-shapes'],'the-four-moments':['counter-pressing'],
  'make-the-pitch-big':['positional-play'],'help-the-player-on-the-ball':['positional-play'],'press-delay-cover':['pressing-traps'],'compact-and-balanced':['low-block'],'offside-as-a-weapon':['high-line'],'more-better-placed-or-better':['overload-to-isolate','false-nine'],'two-against-one':['overload-to-isolate'],'third-man':['third-man'],'what-formations-give-and-cost':['back-three'],
- 'the-spare-player':['build-up-shapes'],'through-around-or-over':['build-up-shapes'],'between-the-lines':['half-spaces','false-nine'],'overload-and-switch':['overload-to-isolate'],'breaking-a-low-block':['low-block'],'high-mid-or-low':['low-block','high-line'],'triggers-and-traps':['pressing-traps'],'man-or-zone':['man-oriented-pressing'],'counter-press-or-drop':['counter-pressing'],'rest-defence':['rest-defence'],'the-counter-attack':['low-block'],'attacking-set-plays':['set-pieces'],'defending-set-plays':['set-pieces']}
+ 'the-spare-player':['build-up-shapes'],'through-around-or-over':['build-up-shapes'],'between-the-lines':['half-spaces','false-nine'],'overload-and-switch':['overload-to-isolate'],'breaking-a-low-block':['low-block'],'high-mid-or-low':['low-block','high-line'],'triggers-and-traps':['pressing-traps'],'man-or-zone':['man-oriented-pressing'],'counter-press-or-drop':['counter-pressing'],'rest-defence':['rest-defence'],'the-counter-attack':['low-block'],'attacking-set-plays':['set-pieces'],'defending-set-plays':['set-pieces'],
+ 'the-game-model':['counter-pressing'],'positional-play':['positional-play','half-spaces'],'the-high-press':['high-line','pressing-traps'],'control-without-the-ball':['low-block'],'system-against-system':['back-three'],'how-tactics-evolved':['total-football','false-nine']}
 LINKS={}; MORE={}
 for k in B.ORDER:
     text=strip(' '.join(B.N[k])); who=[(m['id'],m['name']) for m in data['M'] if m['name'].removeprefix('Sir ') in text]
@@ -84,7 +85,7 @@ FIRST={n:ks[0] for n,ks in B.LEVELS.items()}; TITLES={k:B.INFO[k][:2] for k in B
 if out.exists(): shutil.rmtree(out)
 
 # ---------- the lessons
-BOARDS={**json.loads(R('level1.json')),**json.loads(R('level2.json')),**json.loads(R('level3.json'))}; MOVES=json.loads(R('moves.json'))
+BOARDS={**json.loads(R('level1.json')),**json.loads(R('level2.json')),**json.loads(R('level3.json')),**json.loads(R('level4.json'))}; MOVES=json.loads(R('moves.json'))
 level=lambda k:next(n for n,ks in B.LEVELS.items() if k in ks)
 for k in B.ORDER:
     t,sub=B.INFO[k][:2]; p=links(B.book(k,t,B.N[k],B.S[k],B.FACTS[k])).replace(' hidden>','>',1)
