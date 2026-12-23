@@ -446,5 +446,75 @@
   "Second ball",
   "The loose ball after a header, a tackle or a clearance.",
   "defending-set-plays"
+ ],
+ "game-model": [
+  "Game model",
+  "The few ideas a team uses in every match, whichever moment it is in.",
+  "the-game-model"
+ ],
+ "principle": [
+  "Principle",
+  "One of a team’s ideas, small enough to remember while running.",
+  "the-game-model"
+ ],
+ "positional-play": [
+  "Positional play",
+  "Keeping the important places full, so that there is always a free player.",
+  "positional-play"
+ ],
+ "relational-play": [
+  "Relational play",
+  "Coming close to the ball and playing off each other, instead of keeping set places. People argue about the term.",
+  "relational-play"
+ ],
+ "escadinha": [
+  "Escadinha",
+  "“Little ladder” in Portuguese: teammates on a slant, like steps.",
+  "relational-play"
+ ],
+ "high-press": [
+  "High press",
+  "Trying to win the ball in the other team’s part of the pitch.",
+  "the-high-press"
+ ],
+ "vertical-football": [
+  "Vertical football",
+  "Going straight for goal as soon as you have won the ball.",
+  "the-high-press"
+ ],
+ "match-up": [
+  "Match-up",
+  "Who stands opposite whom when two formations meet.",
+  "system-against-system"
+ ],
+ "weak-zone": [
+  "Weak zone",
+  "The part of the pitch your shape has nobody for.",
+  "system-against-system"
+ ],
+ "xg": [
+  "xG (expected goals)",
+  "A number from 0 to 1 for how often a shot like that goes in. Add them up for a team’s total.",
+  "shots-and-xg"
+ ],
+ "ppda": [
+  "PPDA",
+  "Passes per defensive action: how many passes a team allows before it challenges. Low usually means a lot of pressing.",
+  "choosing-the-right-number"
+ ],
+ "field-tilt": [
+  "Field tilt",
+  "A team’s share of all the passes made near the two goals. It says where the match was played.",
+  "choosing-the-right-number"
+ ],
+ "passing-network": [
+  "Passing network",
+  "A drawing of who passed to whom, and where they stood.",
+  "choosing-the-right-number"
+ ],
+ "total-football": [
+  "Total Football",
+  "A way of playing in which anybody can take anybody’s place, best known from the Netherlands in 1974.",
+  "how-tactics-evolved"
  ]
 }

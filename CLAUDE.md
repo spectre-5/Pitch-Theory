@@ -13,7 +13,7 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 - `SITE_URL=https://pitch-theory.spectre-dev-9.workers.dev node tests/site.mjs`: site checks against the live site, after a deploy
 - Articles are written in `content/concepts/*.md` and `content/managers/*.md`. After editing them, run `python3 tools/build_articles.py` and then `python3 tools/split_articles.py`.
 
-- The course lives in `content/course/`: lessons (`level1.py` to `level3.py`, `notes.py`, `slides.py`), drawings (`art*.py`), boards (`level*.json`, `moves.json`), challenge questions (`questions*.json`, written by `questions*.py`), badges (`badges.js`), glossary (`terms.json`) and sources (`sources.json`). After editing, run `npm run course`, which checks the football in the challenges and writes `course/`, `css/course.css`, `js/course.js` and `js/course-links.js` (never edit those by hand), then `npm run pages`. `node tests/course.mjs` walks from the homepage into the course, opens every page and plays each challenge twice at desktop and phone width.
+- The course lives in `content/course/`: lessons (`level1.py` to `level4.py`, `notes.py`, `slides.py`), drawings (`art*.py`), boards (`level*.json`, `moves.json`), challenge questions (`questions*.json`, written by `questions*.py`), badges (`badges.js`), glossary (`terms.json`) and sources (`sources.json`). After editing, run `npm run course`, which checks the football in the challenges and writes `course/`, `css/course.css`, `js/course.js` and `js/course-links.js` (never edit those by hand), then `npm run pages`. `node tests/course.mjs` walks from the homepage into the course, opens every page and plays each challenge twice at desktop and phone width.
 
 ## How the code is laid out
 
