@@ -18,7 +18,7 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 ## How the code is laid out
 
 - A static site of ES modules with no bundler: `js/app.js` (views and routing), `engine.js` (movement, pressing, pitch control, Manager vs Manager defence), `stage.js` (3D camera and whiteboard), `tactics.js` (builder), `style.js`, `read.js` (articles and diagrams), `teams.js`, `replay.js`, `util.js`.
-- The course is a set of ordinary pages outside the app: `build.py` puts the lessons together, `build_site.py` writes the pages with the header, tab bar and footer cut from `template.html`, and `site.js` and `site.css` hold what only the website needs. Progress is kept in localStorage under `pt-learn`, and the light or dark choice is shared with the site (`pt-theme`; the course is light until dark is picked). The look is locked (22 December 2026): notes on off-white paper over a stadium seen from above, Newsreader for reading and Public Sans for labels, professional and never childish. The five badges and their descriptions are locked too. `js/board-core.js` is the scene model used by `tools/check_course.mjs`.
+- The course is a set of ordinary pages outside the app: `build.py` puts the lessons together, `build_site.py` writes the pages with the header, tab bar and footer cut from `template.html`, and `site.js` and `site.css` hold what only the website needs. Progress is kept in localStorage under `pt-learn`, and the light or dark choice is shared with the site (`pt-theme`, or the device's setting until one is picked). The look is locked (22 December 2026, in the site's greens since 23 December): notes on pale paper over a stadium seen from above, Newsreader for reading and Public Sans for labels, professional and never childish. The five badges and their descriptions are locked too. `js/board-core.js` is the scene model used by `tools/check_course.mjs`.
 - `template.html` is the single page template; `tools/build_pages.mjs` bakes one static page per route from it.
 - `css/site.css` holds all styles. Keep the brace count balanced: a broken rule silently disables everything after it.
 - `data/site.json` (managers, phases, moves), `data/articles.json` (the article source, built from `content/`), `data/concepts.json` and `data/m/*.json` (split from it), `data/real.json` (real goal moves).
@@ -28,7 +28,7 @@ Live: https://pitch-theory.spectre-dev-9.workers.dev/ (a Cloudflare Worker, depl
 - Never put player names on the pitch or in pitch captions. Names are fine in body text.
 - No club crests, kits, player photos or broadcast footage.
 - StatsBomb open data and Last Row tracking data are used with credit; keep the credits in the footer and on How it works.
-- The green theme is final: pitch greens, a mint pen inside the pitch screen, no yellow highlights. The Barlow font is final.
+- The look is final (23 December 2026): the whole site has the course's look in the site's own greens. Pages are pale sheets over a stadium seen from above (`js/stands.js`), with Newsreader for reading, Public Sans for labels and Barlow only for the name in the header. Pitch greens, a mint pen inside the pitch screen, no yellow highlights. `css/look.css` holds it, is loaded after `site.css`, and wins where the two differ.
 - The look is calm and hand-drawn, like a coach's chalkboard: little clutter, nothing that looks generic or machine-made.
 - Show every change to the owner for confirmation before anything is pushed to `main`.
 - Commit as `spectre-5 <spectre-5@users.noreply.github.com>`.
