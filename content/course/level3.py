@@ -132,7 +132,7 @@ N[k]=[
 
  pair(col(3,'A postcard from last week',ps('“Party on Friday!” it says. It is Sunday.','There was nothing wrong with the party. The news was <b>too slow</b>.'),A.postcard),
       col(4,'A pass from last week',ps('While the ball travels, they run. If it goes round the back with three touches each, they will be waiting when it arrives.'),explore('switches')),'It has to get there in time')
- +wide('A defender can run about seven metres in a second. A well-hit pass goes two or three times as fast. That difference is all you have, so don’t waste it.')
+ +wide('A well-hit pass travels much faster than anybody can run. That difference is all you have, so don’t waste it.')
  +band('Switch fast, or don’t bother.'),
 
  big(5,'From full-back to full-back',A.robbo,
@@ -479,7 +479,7 @@ N[k]=[
  +wide('Their manager, Gareth Southgate, had studied basketball and American football to see how players get free in a crowd. Good ideas don’t mind which sport they work in.')
  +band('Stand together, so that nobody can mark you one by one.'),
 
- '<div class="top" data-t="6"><h2>It isn’t only corners</h2><div class="two"><div>'+ps('In 2022–23, about <b>four in a hundred</b> crossed corners in the Premier League led to a goal. It doesn’t sound like much, until you remember that you get five or so in a match.')+'</div><div>'+ps('In 2025–26, Arsenal scored <b>nineteen</b> goals from corners, a Premier League record. The old one was sixteen. That is what practice looks like.')+'</div></div></div>'
+ '<div class="top" data-t="6"><h2>It isn’t only corners</h2><div class="two"><div>'+ps('In the Premier League in 2025–26, <b>185 goals</b> came from corners, more than in any season before. That is over one goal in six.')+'</div><div>'+ps('Arsenal scored <b>nineteen</b> of them, a record for one team. The old one was sixteen. That is what practice looks like.')+'</div></div></div>'
  +table('Three free chances',('','What helps','The price'),('Corner','A good kicker, and runs that don’t all go the same way','Your tall defenders are up there. Who is at home?'),('Free kick from the side','Offside still counts, so time the run','One runner too early spoils it'),('Long throw','You can’t be offside from a throw-in','You need somebody who can really throw'))
  +band('Always leave somebody at home.'),
 

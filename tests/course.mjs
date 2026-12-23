@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
 const base = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/?$/, '') : `http://localhost:${server.address().port}`;
-const QS = {}; for (const n of [1, 2, 3]) QS[n] = JSON.parse(await readFile(join(root, `content/course/questions${n > 1 ? n : ''}.json`), 'utf8'));
+const QS = {}; for (const n of [1, 2, 3, 4]) QS[n] = JSON.parse(await readFile(join(root, `content/course/questions${n > 1 ? n : ''}.json`), 'utf8'));
 const pages = (await readdir(join(root, 'course'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 
 const errs = [], br = await chromium.launch();
@@ -68,7 +68,7 @@ for (const name of Object.keys(SIZES)) {
     await p.click('#themeBtn'); const t = await p.evaluate(() => localStorage['pt-theme']); if (t !== (name === 'phone' ? 'light' : 'dark')) errs.push(`${name}: theme ${t}`);
     await cx.close();
   }
-  for (const n of [1, 2, 3]) {
+  for (const n of [1, 2, 3, 4]) {
     const { cx, p, shot, at, fits } = await visit(name, { fast: true }), seen = [], keys = name === 'desktop' && n === 3;
     await p.goto(base + '/course/'); await p.click(`.chal[data-lv="${n}"]`); await at(`/course/level-${n}-challenge/`);
     const play = async rights => {
@@ -76,7 +76,7 @@ for (const name of Object.keys(SIZES)) {
       for (let i = 0; i < 10; i++) {
         const h = (await p.textContent('.t-q h2')).trim(), q = QS[n].find(q => q.q === h), ok = i < rights; if (!q) throw new Error('unknown question: ' + h); seen.push(q.id);
         if (q.watch) await p.waitForSelector('.t-again'); await fits();
-        if (q.type === 'zone') await p.locator(`.cb-cell[data-k="${Object.keys(ok ? q.right : q.wrong)[0]}"]`).click({ position: { x: 12, y: 12 } });
+        if (q.type === 'zone') await p.locator(`.cb-cell[data-k="${Object.keys(ok ? q.right : q.wrong).find(Boolean)}"]`).click({ position: { x: 12, y: 12 } });
         else if (q.type === 'drag') {
           const to = (ok ? q.spots.find(s => s.ok === 2) : q.spots.find(s => !s.ok) || { at: [50, 34] }).at;
           if (keys) {
@@ -106,4 +106,4 @@ for (const name of Object.keys(SIZES)) {
 }
 await br.close(); server.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); process.exit(1); }
-console.log(`The course works at both sizes: the way in, ${pages.length + 1} pages and three challenges.`);
+console.log(`The course works at both sizes: the way in, ${pages.length + 1} pages and four challenges.`);
