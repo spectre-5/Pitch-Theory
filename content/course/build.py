@@ -1,10 +1,11 @@
 """Builds ../index.html: a lesson picker and the lessons. Each lesson is written twice, as notes and as easy-read slides:
-level1.py has seven lessons of Level 1 and level2.py nine of Level 2, level3.py the fourteen of Level 3. notes.py with slides.py has The pitch as a map and The third man. Run: python3 build.py"""
+level1.py has seven lessons of Level 1 and level2.py nine of Level 2, level3.py the fourteen of Level 3 and level4.py the nine of Level 4. notes.py with slides.py has The pitch as a map and The third man. Run: python3 build.py"""
 import json,pathlib,re
 import facts as X
 import level1 as L
 import level2 as L2
 import level3 as L3
+import level4 as L4
 from notes import third, pmap, move, grid
 from slides import slides_t, slides_m
 h=pathlib.Path(__file__).parent; R=lambda f:(h/f).read_text()
@@ -14,14 +15,16 @@ FACTS={'space-time-numbers':{3:X.seconds,4:X.shrink},'pitch-map':{3:X.halb,4:X.b
  'make-the-pitch-big':{4:X.stoke},'help-the-player-on-the-ball':{3:X.rondo},'when-to-go-forward':{4:X.lost37},'press-delay-cover':{3:X.streak},'compact-and-balanced':{2:X.sacchi},'offside-as-a-weapon':{3:X.nasl},
  'more-better-placed-or-better':{3:X.doku},'two-against-one':{2:X.kerb},'what-formations-give-and-cost':{4:X.wm},
  'the-spare-player':{4:X.goalkick},'through-around-or-over':{3:X.dropkick},'between-the-lines':{4:X.raum},'overload-and-switch':{4:X.forty4},'breaking-a-low-block':{2:X.parkbus},'cutbacks-and-crosses':{3:X.twelve},'high-mid-or-low':{4:X.bolt},'triggers-and-traps':{3:X.maslov},
- 'man-or-zone':{},'counter-press-or-drop':{4:X.km118},'rest-defence':{2:X.neuer},'the-counter-attack':{4:X.leicester},'attacking-set-plays':{4:X.throwin},'defending-set-plays':{4:X.delap}}
-N=dict(L.N,**L2.N,**L3.N,**{'pitch-map':pmap,'third-man':third}); S=dict(L.S,**L2.S,**L3.S,**{'pitch-map':slides_m,'third-man':slides_t})
-INFO=dict(L.INFO,**L2.INFO,**L3.INFO,**{'pitch-map':('The pitch as a map','How to say exactly where the ball is',grid),'third-man':('The third man','How to reach a player you can’t pass to',move)})
+ 'man-or-zone':{},'counter-press-or-drop':{4:X.km118},'rest-defence':{2:X.neuer},'the-counter-attack':{4:X.leicester},'attacking-set-plays':{4:X.throwin},'defending-set-plays':{4:X.delap},
+ 'the-game-model':{4:X.duel},'positional-play':{4:X.twenty},'relational-play':{2:X.lights},'the-high-press':{4:X.tick},'control-without-the-ball':{4:X.greece},'system-against-system':{2:X.shirts},'shots-and-xg':{4:X.holiday},'choosing-the-right-number':{4:X.helmet},'how-tactics-evolved':{4:X.eight}}
+N=dict(L.N,**L2.N,**L3.N,**L4.N,**{'pitch-map':pmap,'third-man':third}); S=dict(L.S,**L2.S,**L3.S,**L4.S,**{'pitch-map':slides_m,'third-man':slides_t})
+INFO=dict(L.INFO,**L2.INFO,**L3.INFO,**L4.INFO,**{'pitch-map':('The pitch as a map','How to say exactly where the ball is',grid),'third-man':('The third man','How to reach a player you can’t pass to',move)})
 SHELF=(('Level 1: The pitch',('space-time-numbers','pitch-map','centre-and-half-spaces')),('Level 1: The players',('positions-and-roles','reading-a-formation','why-the-shape-keeps-changing')),('Level 1: The match',('the-four-moments','how-to-watch-a-match')),('Level 2: Attacking',('make-the-pitch-big','help-the-player-on-the-ball','when-to-go-forward')),('Level 2: Defending',('press-delay-cover','compact-and-balanced','offside-as-a-weapon')),('Level 2: Winning an advantage',('more-better-placed-or-better','two-against-one','third-man','what-formations-give-and-cost')),
- ('Level 3: Build up and move forward',('the-spare-player','through-around-or-over','between-the-lines','overload-and-switch')),('Level 3: Make chances',('breaking-a-low-block','cutbacks-and-crosses')),('Level 3: Defend as a team',('high-mid-or-low','triggers-and-traps','man-or-zone')),('Level 3: When the ball changes hands',('counter-press-or-drop','rest-defence','the-counter-attack')),('Level 3: Set plays',('attacking-set-plays','defending-set-plays')))
+ ('Level 3: Build up and move forward',('the-spare-player','through-around-or-over','between-the-lines','overload-and-switch')),('Level 3: Make chances',('breaking-a-low-block','cutbacks-and-crosses')),('Level 3: Defend as a team',('high-mid-or-low','triggers-and-traps','man-or-zone')),('Level 3: When the ball changes hands',('counter-press-or-drop','rest-defence','the-counter-attack')),('Level 3: Set plays',('attacking-set-plays','defending-set-plays')),
+ ('Level 4: Ways to play',('the-game-model','positional-play','relational-play','the-high-press','control-without-the-ball')),('Level 4: Compare and judge',('system-against-system','shots-and-xg','choosing-the-right-number','how-tactics-evolved')))
 ORDER=[k for _,ks in SHELF for k in ks]
 # the levels that have a challenge, their first and last lessons, and their questions
-LEVELS={n:[k for t,ks in SHELF if t.startswith(f'Level {n}') for k in ks] for n in (1,2,3)}; CLOSES={ks[-1]:n for n,ks in LEVELS.items()}
+LEVELS={n:[k for t,ks in SHELF if t.startswith(f'Level {n}') for k in ks] for n in (1,2,3,4)}; CLOSES={ks[-1]:n for n,ks in LEVELS.items()}
 QS={n:json.loads(R(f'questions{n if n>1 else ""}.json')) for n in LEVELS}
 for q in sum(QS.values(),[]): assert q['idea'] in ORDER,f"{q['id']} asks about {q['idea']}, which isn't a lesson"
 # a formation, a score or “counter-press” never breaks across two lines: a word joiner goes in after each hyphen, in the text but not in the drawings
@@ -43,7 +46,7 @@ notes_js=R('notes.js').replace('const V=[',f"const QS={json.dumps(QS,ensure_asci
 html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pitch Theory visual notes</title>
-<meta name="claude:search" content="A preview of thirty-two football lessons for Pitch Theory: eight in Level 1, ten in Level 2 and fourteen in Level 3. A lesson picker leads to typeset notes with playable line drawings. An easy-read switch changes them to slides with one idea each. A ten-question challenge closes each level and earns an animated badge: Eyes Up, Find Space, then Get Stuck In.">
+<meta name="claude:search" content="A preview of forty-one football lessons for Pitch Theory: eight in Level 1, ten in Level 2, fourteen in Level 3 and nine in Level 4. A lesson picker leads to typeset notes with playable line drawings. An easy-read switch changes them to slides with one idea each. A ten-question challenge closes each level and earns an animated badge: Eyes Up, Find Space, Get Stuck In, then Work It Out. In Level 4 the ten questions are ten looks at one made-up team.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400..700&family=Shrikhand&display=swap">
 <script>{R("theme.js")}</script>
@@ -55,7 +58,7 @@ html=f'''<!DOCTYPE html>
 {"".join(book(k,INFO[k][0],N[k],S[k],FACTS[k]) for k in ORDER)}
 {"".join(f'<main data-k="level-{n}-challenge" hidden><div class="test"></div></main>' for n in LEVELS)}
 <script type="module">
-const M={R("moves.json").replace("</","<\\/")},L1={json.dumps({**json.loads(R("level1.json")),**json.loads(R("level2.json")),**json.loads(R("level3.json"))},ensure_ascii=False).replace("</","<\\/")};
+const M={R("moves.json").replace("</","<\\/")},L1={json.dumps({**json.loads(R("level1.json")),**json.loads(R("level2.json")),**json.loads(R("level3.json")),**json.loads(R("level4.json"))},ensure_ascii=False).replace("</","<\\/")};
 {R("board.js")}
 {R("stands.js")}
 {notes_js}</script>
