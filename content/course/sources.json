@@ -571,6 +571,66 @@
   "how-tactics-evolved-7": [
    "DFB: Fun fact: the 1974 squad numbers",
    "https://datencenter.dfb.de/en/competitions/fifa-world-cup/seasons/1974-in-germany/teams/netherlands"
+  ],
+  "build-around-your-players-1": [
+   "Sky Sports: Chelsea’s change of shape at Arsenal, and thirteen wins in a row",
+   "https://www.skysports.com/football/news/11668/10751410/was-chelsea-s-defeat-to-arsenal-the-day-they-won-the-premier-league"
+  ],
+  "build-around-your-players-2": [
+   "Sky Sports: Why the shape suited Luiz and Hazard",
+   "https://www.skysports.com/football/news/15116/10630125/why-contes-3-4-3-works"
+  ],
+  "build-around-your-players-3": [
+   "ESPN: Alonso, Moses and Azpilicueta in the new shape",
+   "https://global.espn.com/football/story/_/id/37460529/chelsea-switch-three-man-defence-most-intriguing-tactical-switch-season"
+  ],
+  "build-around-your-players-4": [
+   "Sky Sports: Moses’s three loans and new role",
+   "https://www.skysports.com/football/news/11668/10676972/victor-moses-becomes-an-unlikely-star-in-antonio-conte-s-chelsea"
+  ],
+  "scout-the-opponent-1": [
+   "DFB: Löw on Siegenthaler’s scouting and the plan (in German)",
+   "https://www.dfb.de/news/detail/loew-uebers-71-in-diesem-spiel-ging-alles-auf-262998/"
+  ],
+  "scout-the-opponent-2": [
+   "Sports Illustrated: The space behind Marcelo, the first chance and the first goal",
+   "https://www.si.com/soccer/2014/07/09/germany-brazil-world-cup-semifinal-5-goals-18-minutes-tactics"
+  ],
+  "the-plan-and-plan-b-1": [
+   "Sky Sports: Van Gaal on plan B, the cooling break and Kuyt up front",
+   "https://www.skysports.com/football/news/12021/9366005/world-cup-holland-coach-louis-van-gaal-admits-cooling-break-helped-in-win-over-mexico"
+  ],
+  "the-plan-and-plan-b-2": [
+   "Bleacher Report: The change to a 4-3-3, and Kuyt’s first two positions",
+   "https://bleacherreport.com/articles/2113598-netherlands-vs-mexico-van-gaals-4-3-3-switch-turns-the-gameagain"
+  ],
+  "the-plan-and-plan-b-3": [
+   "FourFourTwo: The corner, both goals and Huntelaar’s substitution",
+   "https://www.fourfourtwo.com/news/fifa-world-cup-netherlands-2-mexico-1"
+  ],
+  "change-the-match-1": [
+   "ESPN: Bright up front, and the equaliser",
+   "https://global.espn.com/football/story/_/id/37630269/england-comeback-win-vs-spain-shows-new-side-special-team-mindset-win-euro-2022"
+  ],
+  "change-the-match-2": [
+   "UEFA: The goals",
+   "https://www.uefa.com/womenseuro/news/0277-15abf45f1258-8ad0ad2739f5-1000--report-england-comeback-sinks-spain"
+  ],
+  "change-the-match-3": [
+   "StatsBomb open data: The positions, the cross and the minutes of the substitutions (match 3844384)",
+   "https://github.com/statsbomb/open-data"
+  ],
+  "review-it-honestly-1": [
+   "Sporting Life: Brighton 16th in the table and 5th by expected goals",
+   "https://www.sportinglife.com/football/news/a-table-that-tells-a-different-story/191957"
+  ],
+  "review-it-honestly-2": [
+   "StatsBomb: The size of the gap, and Mac Allister’s growing role",
+   "https://blogarchive.statsbomb.com/articles/soccer/brighton-hove-albion-season-preview-2021-22/"
+  ],
+  "review-it-honestly-3": [
+   "Wikipedia: Ninth, their highest finish",
+   "https://en.wikipedia.org/wiki/2021–22_Brighton_%26_Hove_Albion_F.C._season"
   ]
  },
  "used": {
@@ -807,6 +867,31 @@
    "how-tactics-evolved-5",
    "how-tactics-evolved-6",
    "how-tactics-evolved-7"
+  ],
+  "build-around-your-players": [
+   "build-around-your-players-1",
+   "build-around-your-players-2",
+   "build-around-your-players-3",
+   "build-around-your-players-4"
+  ],
+  "scout-the-opponent": [
+   "scout-the-opponent-1",
+   "scout-the-opponent-2"
+  ],
+  "the-plan-and-plan-b": [
+   "the-plan-and-plan-b-1",
+   "the-plan-and-plan-b-2",
+   "the-plan-and-plan-b-3"
+  ],
+  "change-the-match": [
+   "change-the-match-1",
+   "change-the-match-2",
+   "change-the-match-3"
+  ],
+  "review-it-honestly": [
+   "review-it-honestly-1",
+   "review-it-honestly-2",
+   "review-it-honestly-3"
   ]
  }
 }

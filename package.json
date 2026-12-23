@@ -10,7 +10,7 @@
     "test": "node tests/check-engine.mjs && node tests/site.mjs && node tests/course.mjs",
     "test:live": "node tests/site.mjs",
     "pages": "node tools/build_pages.mjs",
-    "course": "node tools/check_course.mjs && python3 content/course/build_site.py"
+    "course": "node tools/build_final.mjs && node tools/check_course.mjs && python3 content/course/build_site.py"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

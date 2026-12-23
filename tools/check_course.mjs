@@ -51,6 +51,7 @@ function question(w, q) {
   if (q.type === 'zone' || q.right) { if (Object.values(q.right).filter(x => x[0] === 2).length !== 1) errs.push(`${w}: needs one best answer`); if (!q.wrong['']) errs.push(`${w}: no default reason`); [...Object.keys(q.right), ...Object.keys(q.wrong).filter(Boolean)].forEach(c => { if (!CELLS.includes(c)) errs.push(`${w}: cell ${c}`); }); Object.entries(q.right).forEach(([c, x]) => plays(`${w} ${c}`, q.board, x[2])); return; }
   const o = q.opts, ok = o.map(x => Array.isArray(x) ? x[1] : x.ok), why = o.map(x => Array.isArray(x) ? x[2] : x.why);
   if (ok.filter(v => v === 2).length !== 1) errs.push(`${w}: needs exactly one best answer`); if (o.length < 3) errs.push(`${w}: fewer than three answers`); if (why.some(t => !t)) errs.push(`${w}: an answer has no reason`);
+  o.forEach((x, i) => { if (Array.isArray(x) && x[3]) plays(`${w} option ${i + 1}`, q.board, x[3]); });
   if (q.type === 'tap') o.forEach(x => { if (!q.board.T[x.on]) errs.push(`${w}: no player ${x.on}`); plays(`${w} ${x.on}`, q.board, x.play); });
 }
 /* discs must not touch on a phone, where they are drawn largest: 11.5 px on a board 340 px wide */
@@ -60,6 +61,7 @@ let n = 0;
 for (const file of files) {
   const qs = JSON.parse(await readFile(file, 'utf8')); n += qs.length;
   for (const q of qs) {
+    if (q.review) continue; // the last match's review is written by challenge.js
     if (/—|TODO/.test(JSON.stringify(q))) errs.push(q.id + ': dash or filler');
     let b = q.board; if (b) phone(q.id, b, start(b).P);
     if (q.watch) { /* the question is asked about the picture at the end */

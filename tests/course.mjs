@@ -1,7 +1,8 @@
 // Checks the course on the built site, at desktop and phone width: the way in from the homepage, every course page, and each level's
-// challenge played twice (six right, then nine right) by mouse, touch and keyboard.
+// challenge played twice (six right, then nine right) by mouse, touch and keyboard. In Level 5 the three instructions are marked in the match, and the last two questions depend on it.
 //
-//   node tests/course.mjs              SITE_URL=<address> tests a deployed copy, SHOTS=<folder> also saves pictures
+//   node tests/course.mjs              SITE_URL=<address> tests a deployed copy, SHOTS=<folder> also saves pictures,
+//                                       LEVEL=<n> plays only that level's challenge
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -16,7 +17,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
 const base = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/?$/, '') : `http://localhost:${server.address().port}`;
-const QS = {}; for (const n of [1, 2, 3, 4]) QS[n] = JSON.parse(await readFile(join(root, `content/course/questions${n > 1 ? n : ''}.json`), 'utf8'));
+const QS = {}; for (const n of [1, 2, 3, 4, 5]) QS[n] = JSON.parse(await readFile(join(root, `content/course/questions${n > 1 ? n : ''}.json`), 'utf8'));
 const pages = (await readdir(join(root, 'course'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 
 const errs = [], br = await chromium.launch();
@@ -68,13 +69,13 @@ for (const name of Object.keys(SIZES)) {
     await p.click('#themeBtn'); const t = await p.evaluate(() => localStorage['pt-theme']); if (t !== (name === 'phone' ? 'light' : 'dark')) errs.push(`${name}: theme ${t}`);
     await cx.close();
   }
-  for (const n of [1, 2, 3, 4]) {
+  for (const n of process.env.LEVEL ? [+process.env.LEVEL] : [1, 2, 3, 4, 5]) {
     const { cx, p, shot, at, fits } = await visit(name, { fast: true }), seen = [], keys = name === 'desktop' && n === 3;
     await p.goto(base + '/course/'); await p.click(`.chal[data-lv="${n}"]`); await at(`/course/level-${n}-challenge/`);
     const play = async rights => {
       await p.click('.test button.big');
       for (let i = 0; i < 10; i++) {
-        const h = (await p.textContent('.t-q h2')).trim(), q = QS[n].find(q => q.q === h), ok = i < rights; if (!q) throw new Error('unknown question: ' + h); seen.push(q.id);
+        const h = (await p.textContent('.t-q h2')).trim(), same = QS[n].filter(q => q.q === h), team = i && n > 3 ? seen.at(-1).slice(-1) : '', q = same.find(q => q.id.endsWith(team)) ?? QS[n].find(q => q.id === `${i + 1}${team}`), ok = i < rights, end = n === 5 && i > 7; if (!q && !end) throw new Error('unknown question: ' + h); seen.push(q.id);
         if (q.watch) await p.waitForSelector('.t-again'); await fits();
         if (q.type === 'zone') await p.locator(`.cb-cell[data-k="${Object.keys(ok ? q.right : q.wrong).find(Boolean)}"]`).click({ position: { x: 12, y: 12 } });
         else if (q.type === 'drag') {
@@ -90,8 +91,20 @@ for (const name of Object.keys(SIZES)) {
         } else if (q.type === 'tap') {
           const k = q.opts.find(x => ok ? x.ok === 2 : !x.ok).on;
           if (keys) { await p.locator(`.cb-tap[data-k="${k}"]`).focus(); await p.keyboard.press('Enter'); } else await p.click(`.t-ids [data-b="${k}"]`);
-        } else await p.click(`.t-opts [data-b="${q.opts.findIndex(x => ok ? x[1] === 2 : !x[1])}"]`);
+        } else await p.click(`.t-opts [data-b="${end ? ok ? 0 : 3 - (i - 8) : q.opts.findIndex(x => ok ? x[1] === 2 : !x[1])}"]`);
+        if (q.later) { /* locked in now, marked when the match shows it */
+          if (await p.locator('.t-why').count()) errs.push(`${name} ${q.id}: marked before the match`);
+          if (i === 4) await shot('level-5-instruction'); await p.click('.t-out .big');
+          if (i === 6) for (let k = 4; k < 7; k++) {
+            await p.waitForSelector('.t-why'); await fits(); if (k === 4) await shot('level-5-match');
+            const v = await p.textContent('.t-why b'), right = k < rights; if ((v === 'Yes.') !== right) errs.push(`${name} level 5, minute ${k}: "${v}"`);
+            if (k === 5) { await p.reload(); await p.waitForTimeout(200); if (!/8 of 10/.test(await p.textContent('.big'))) errs.push(`${name} level 5: does not carry on in the match`); await p.click('.big'); await p.waitForSelector('.t-why'); }
+            await p.click('.t-out .big');
+          }
+          continue;
+        }
         const v = await p.textContent('.t-why b'); if ((v === 'Yes.') !== ok) errs.push(`${name} ${q.id}: "${v}" to a ${ok ? 'right' : 'wrong'} answer`);
+        if (end) await shot(`level-5-review-${i - 7}`);
         if (i === 3) { await p.waitForTimeout(200); await p.reload(); await p.waitForTimeout(200); if (!/5 of 10/.test(await p.textContent('.big'))) errs.push(`${name} level ${n}: does not carry on after a reload`); await p.click('.big'); }
         else await p.click('.t-out .big');
       }
@@ -106,4 +119,4 @@ for (const name of Object.keys(SIZES)) {
 }
 await br.close(); server.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); process.exit(1); }
-console.log(`The course works at both sizes: the way in, ${pages.length + 1} pages and four challenges.`);
+console.log(`The course works at both sizes: the way in, ${pages.length + 1} pages and five challenges.`);

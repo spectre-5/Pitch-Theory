@@ -85,7 +85,7 @@ FIRST={n:ks[0] for n,ks in B.LEVELS.items()}; TITLES={k:B.INFO[k][:2] for k in B
 if out.exists(): shutil.rmtree(out)
 
 # ---------- the lessons
-BOARDS={**json.loads(R('level1.json')),**json.loads(R('level2.json')),**json.loads(R('level3.json')),**json.loads(R('level4.json'))}; MOVES=json.loads(R('moves.json'))
+BOARDS={**json.loads(R('level1.json')),**json.loads(R('level2.json')),**json.loads(R('level3.json')),**json.loads(R('level4.json')),**json.loads(R('level5.json'))}; MOVES=json.loads(R('moves.json'))
 level=lambda k:next(n for n,ks in B.LEVELS.items() if k in ks)
 for k in B.ORDER:
     t,sub=B.INFO[k][:2]; p=links(B.book(k,t,B.N[k],B.S[k],B.FACTS[k])).replace(' hidden>','>',1)
@@ -96,7 +96,7 @@ for k in B.ORDER:
     page(k,f'{t}: a football tactics lesson',f'{sub}{"" if sub.endswith("?") else "."} Lesson {B.ORDER.index(k)+1} of the football tactics course, with drawings and boards you can play.',p,{'L1':used,'M':MOVES if k in ('pitch-map','third-man') else {}})
 # ---------- the challenges
 for n in B.LEVELS:
-    page(f'level-{n}-challenge',f'The Level {n} challenge',f'Ten new football situations. Get eight right and you earn the Level {n} badge.',f'<main data-k="level-{n}-challenge"><div class="test"></div></main>',{'QS':{n:B.QS[n]}})
+    page(f'level-{n}-challenge',f'The Level {n} challenge',f'Ten new football situations. Get eight right and you earn the Level {n} badge.',f'<main data-k="level-{n}-challenge"><div class="test"></div></main>',{'QS':{n:B.QS[n]},**({'FINAL':B.FINAL} if n==5 else {})})
 # ---------- the course home
 k0=B.ORDER[0]
 home=f'''<main data-k=""><section class="pick"><h1>The course</h1><p>Learn to read a football match, one short lesson at a time. Start from nothing, or jump in anywhere.</p>
@@ -123,11 +123,11 @@ page('sources','Sources for the course','What we read to write the football tact
 notes=R('notes.js')
 notes=notes[:notes.index('/* light by default, whatever the device is set to')]
 notes=swap(notes,("document.querySelector('main:not([hidden])')","document.querySelector('main')"))
-chal=swap(R('challenge.js'),('href="#${k}"','href="/course/${k}/"'),('href="#${FIRST[N+1]}"','href="/course/${FIRST[N+1]}/"'),("a.hash.slice(1)","a.pathname.split('/')[2]"),
+chal=swap(R('challenge.js'),('href="#${k}"','href="/course/${k}/"'),('href="#${FIRST[N+1]}"','href="/course/${FIRST[N+1]}/"'),("'https://pitch-theory.spectre-dev-9.workers.dev/build-your-tactics/?t='","'/build-your-tactics/?t='"),("a.hash.slice(1)","a.pathname.split('/')[2]"),
  ("function shelfBadges(){","function shelfBadges(){if(!document.querySelector('.mine'))return;"))
 js=f'''/* Written by content/course/build_site.py from the files in content/course/. Edit those, then run npm run course.
    What a page needs (its boards or its questions) sits in the page itself, in #page. */
-const PAGE=JSON.parse(document.getElementById('page').textContent),{{M,L1,QS,FIRST,TITLES}}=PAGE;
+const PAGE=JSON.parse(document.getElementById('page').textContent),{{M,L1,QS,FINAL,FIRST,TITLES}}=PAGE;
 {R("board.js")}
 {R("stands.js")}
 {notes}

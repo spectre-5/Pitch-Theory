@@ -516,5 +516,40 @@
   "Total Football",
   "A way of playing in which anybody can take anybody’s place, best known from the Netherlands in 1974.",
   "how-tactics-evolved"
+ ],
+ "squad": [
+  "Squad",
+  "Everybody a manager can choose from, not only the first eleven.",
+  "build-around-your-players"
+ ],
+ "scouting-report": [
+  "Scouting report",
+  "What you have noticed about an opponent, and what you will do about it.",
+  "scout-the-opponent"
+ ],
+ "game-plan": [
+  "Game plan",
+  "How a team wants one match to go, against these opponents.",
+  "the-plan-and-plan-b"
+ ],
+ "plan-b": [
+  "Plan B",
+  "The next plan, decided before you need it.",
+  "the-plan-and-plan-b"
+ ],
+ "substitution": [
+  "Substitution",
+  "A new player comes on, and somebody goes off.",
+  "change-the-match"
+ ],
+ "state-of-the-match": [
+  "State of the match",
+  "The score and the time. Together they decide how much risk you can take.",
+  "change-the-match"
+ ],
+ "review": [
+  "Review",
+  "Looking back at a match, and keeping the decision apart from the result.",
+  "review-it-honestly"
  ]
 }
