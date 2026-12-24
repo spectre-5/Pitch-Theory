@@ -485,11 +485,11 @@ export function Motion() {
     else {
       const shot = (B.x > 103.5 || B.x < 1.5) && Math.abs(B.y - 34) < 6;
       const rd = R ? (R.opp ? pO : pT)[R.i].d1 : 0.92;
-      let tt = Math.min(0.7, (260 + dist(S.ball, B) * 15) / T) * (shot ? 0.55 : 1);
+      let tt = Math.min(0.7, (S.live ? 240 + dist(S.ball, B) * 24 : 260 + dist(S.ball, B) * 15) / T) * (shot ? 0.55 : 1);
       /* nobody has it (a step skipped mid-pass): it carries straight on to the next player instead of waiting */
       const e0 = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), e = H ? Math.min(e0, Math.max(shot ? 0.6 : 0.72, tt + 0.06)) : e0, s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
-      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot, high: clamp(0.5 + (L - 28) / 45, 0.5, 1.1), shot: !!(shot || st.shot) && !!H && !H.opp, out: (st.shot && st.shot.out) || 'goal' };
+      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot, high: clamp(0.5 + (L - 28) / 45, 0.5, 1.1), drag: shot ? 0.1 : clamp(0.1 + L / 70, 0.12, 0.5), shot: !!(shot || st.shot) && !!H && !H.opp, out: (st.shot && st.shot.out) || 'goal' };
     }
     /* Taking a man on: the dribbler bends his run around the defender instead of through him, and the defender holds his
        ground, jockeying back half a step, until the dribbler is on him; only then does he turn and chase, a stride behind. */
@@ -552,14 +552,14 @@ export function Motion() {
     if (b.kind === 'dribble') { const u = clamp(tc / hd, 0, 1), off = { x: tw.offA.x + (tw.offZ.x - tw.offA.x) * eIO(u), y: tw.offA.y + (tw.offZ.y - tw.offA.y) * eIO(u) }; S.ball = feet(tw, tw.H, off, tc, Math.min(tc, hd - tc) / 0.08); S.holder = tw.H; }
     else if (b.kind === 'still') { S.ball = { ...tw.B }; S.holder = null; }
     else if (tc < b.s) { S.ball = tw.H ? feet(tw, tw.H, tw.offA, tc, Math.min(tc, b.s - tc) / 0.08) : { ...b.a }; S.holder = tw.H; }
-    else if (tc < b.e) { const ub = (tc - b.s) / (b.e - b.s); S.inFlight = true; S.holder = null; S.ball = bez(b.a, b.c, b.z, b.loft ? ub : ub * (1.28 - 0.28 * ub)); S.loft = b.loft ? 4 * ub * (1 - ub) * b.high : 0; } /* a pass along the ground slows a little on the grass and still arrives with pace */
+    else if (tc < b.e) { const ub = (tc - b.s) / (b.e - b.s); S.inFlight = true; S.holder = null; S.ball = bez(b.a, b.c, b.z, b.loft ? ub : S.live ? ub * (1 + b.drag - b.drag * ub) : ub * (1.28 - 0.28 * ub)); S.loft = b.loft ? 4 * ub * (1 - ub) * b.high : 0; } /* a pass along the ground slows a little on the grass and still arrives with pace */
     else { S.ball = tw.R ? feet(tw, tw.R, tw.offZ, tc, Math.min(tc - b.e, tw.end - tc) / 0.08) : { ...tw.B }; S.holder = tw.R;
       if (b.loft) { const x = (tc - b.e) * tw.sec / 0.32; if (x < 1) S.loft = 0.36 * x * (1 - x); } /* a ball out of the air bounces once under his foot */
     }
     if (t >= tw.end && !tw.over) { tw.over = true; S.p = 9; tw.done && tw.done((tw.end - 1) * tw.T); }
     if (tw.over && t > tw.end + 3) S.tw = null;
   };
-  const drift = (i, opp, t) => { if (reduce || S.still) return { x: 0, y: 0 }; const j = i + (opp ? 31 : 0), A = i === 0 ? 0.18 : 0.5; return { x: A * (0.6 * Math.sin(t * (0.55 + rnd(j, 3) * 0.5) + rnd(j, 4) * 6.28) + 0.4 * Math.sin(t * (1.1 + rnd(j, 5) * 0.6) + rnd(j, 6) * 6.28)), y: A * (0.6 * Math.cos(t * (0.5 + rnd(j, 7) * 0.5) + rnd(j, 8) * 6.28) + 0.4 * Math.sin(t * (1 + rnd(j, 9) * 0.7) + rnd(j, 10) * 6.28)) }; };
+  const drift = (i, opp, t) => { if (reduce || S.still || S.live) return { x: 0, y: 0 }; const j = i + (opp ? 31 : 0), A = i === 0 ? 0.18 : 0.5; return { x: A * (0.6 * Math.sin(t * (0.55 + rnd(j, 3) * 0.5) + rnd(j, 4) * 6.28) + 0.4 * Math.sin(t * (1.1 + rnd(j, 5) * 0.6) + rnd(j, 6) * 6.28)), y: A * (0.6 * Math.cos(t * (0.5 + rnd(j, 7) * 0.5) + rnd(j, 8) * 6.28) + 0.4 * Math.sin(t * (1 + rnd(j, 9) * 0.7) + rnd(j, 10) * 6.28)) }; };
   S.frame = now => {
     const t = now / 1000;
     const T = S.team.map((p, i) => { const d = drift(i, false, t); return { x: p.x + d.x, y: p.y + d.y }; });

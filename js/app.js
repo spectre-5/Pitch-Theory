@@ -7,6 +7,7 @@ import { styleOf, fingerprints, fpSVG, fpWords, AXES } from './style.js';
 import { FORMS, PHASES, INSTR, QUIZ, POS, ROLES, newTactics, setForm, encode, decode, fmt, slots, roleOpts, roleOf, isOff, myProfile, theirProfile, managerTactics, buildShape, attackShape, buildSeq, attackSeq, loseSeq, winSeq, stockBuild, stockAttack, myPress, myBlock, turn, play, myRaw, summary, setFams, setStock, critique, axWord, DRAW, FAMILIAR, CONFUSION } from './tactics.js';
 import { buildReplay } from './replay.js';
 import { Stage, bind, wireMode } from './stage.js';
+import { Live } from './live.js';
 import { mountWhiteboard } from './whiteboard.js';
 import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read.js';
 
@@ -129,7 +130,7 @@ function boot(D) {
   $('hgrid').innerHTML = ['guardiola', 'klopp', 'luis-enrique', 'simeone'].filter(id => MG[id]).map(id => card(MG[id])).join('');
 
   /* ---------- profile ---------- */
-  const stP = Stage($('stP'), { shotcam: true, speed: true }), mP = Motion();
+  const stP = Stage($('stP'), { shotcam: true, speed: true }), mP = Live(Motion());
   let cur = null, ph = 'build', vi = 0, onP = false, rep = { on: false, t: 0, playing: false, last: 0 };
   const pP = bind(stP, mP, (i, n) => ({ bug: `${sname(cur)} · ${NAMES[ph]}${n > 1 ? ` · ${i + 1}/${n}` : ''}`, title: `${cur.name} — ${NAMES[ph]}${n > 1 ? `  ${i + 1}/${n}` : ''}` }), p => {
     $('pPlay').textContent = p.playing ? 'Pause' : (p.i >= p.list.length - 1 && p.list.length > 1 ? 'Replay' : 'Play');
@@ -146,13 +147,19 @@ function boot(D) {
   $('pPlay').onclick = () => pP.play(); $('pPrev').onclick = () => { pP.stop(); pP.show(pP.i - 1); }; $('pNext').onclick = () => { pP.stop(); pP.show(pP.i + 1); };
   $('pShadow').onchange = e => { stP.shadow = e.target.checked; }; $('pSpace').onchange = e => { stP.space = e.target.checked; };
   wireMode($('v-profile'), stP, () => { if (!rep.on) { pP.stop(); pP.show(pP.i, true); } });
+  /* the trial of players who react (live.js): on Klopp's attack only, with a switch to put it next to today's version */
+  const trial = document.createElement('div'); trial.className = 'row trial'; trial.hidden = true; let liveOn = true;
+  trial.innerHTML = '<div class="seg" role="group" aria-label="Trial of players who react"><button data-t="1" aria-pressed="true">Reacting players (trial)</button><button data-t="0" aria-pressed="false">Today’s movement</button></div>';
+  $('v-profile').querySelector('.ctl').after(trial);
+  const setTrial = () => { trial.hidden = !(cur && cur.id === 'klopp' && ph === 'attack'); mP.live = liveOn && !trial.hidden; };
+  trial.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; liveOn = b.dataset.t === '1'; trial.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); setTrial(); pP.stop(); pP.show(0, true); if (!reduce) pP.play(); };
   function setStats(r) {
     $('sLine').innerHTML = r ? `${Math.round(r.line)}<small>m</small>` : '–'; $('sLen').innerHTML = r ? `${Math.round(r.length)}<small>m</small>` : '–'; $('sWid').innerHTML = r ? `${Math.round(r.width)}<small>m</small>` : '–';
     $('s4l').textContent = r ? r.k : 'From the data'; $('s4').innerHTML = r ? `${r.v} <small>${r.u}</small>` : '–';
   }
   function phases(m) { return ['sheet', ...PH_ORDER.filter(k => m.moves[k]), ...(m.real ? ['real'] : [])]; }
   function setPhase(k, auto) {
-    ph = k; vi = 0; pP.stop(); repStop(); rep.on = k === 'real';
+    ph = k; vi = 0; pP.stop(); repStop(); rep.on = k === 'real'; setTrial();
     repaint($('pPh'), phases(cur).map(p => `<button class="btn" data-k="${p}" aria-pressed="${p === k}">${NAMES[p]}</button>`).join(''));
     $('pSeqCtl').hidden = rep.on; $('pRepCtl').hidden = !rep.on; $('rNar').hidden = !rep.on; $('sbRep').hidden = !rep.on; $('lrRep').hidden = true;
     $('phName').textContent = NAMES[k];
