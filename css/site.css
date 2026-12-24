@@ -877,5 +877,3 @@ header.top{view-transition-name:site-head}
 /* links from a manager or an article to the course; the course's own pages use css/course.css */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .inco{margin-top:12px}
-.trial{margin-top:12px}
-#v-profile .trial{max-width:min(100%,calc((100vh - 260px) * 16 / 9));margin-inline:auto}

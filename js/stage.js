@@ -206,7 +206,7 @@ export function Stage(host, opts = {}) {
       const vx = first ? 0 : (p.x - k.x) / dt, vy = first ? 0 : (p.y - k.y) / dt; k.x = p.x; k.y = p.y;
       if (first) { k.vx = k.vy = 0; k.tr.length = 0; } else { k.vx += (vx - k.vx) * kv; k.vy += (vy - k.vy) * kv; }
       k.v = Math.hypot(k.vx, k.vy);
-      const toBall = Math.atan2(B.y - p.y, B.x - p.x), run = Math.atan2(k.vy, k.vx), kick = F.kick && F.kick.opp === !home && F.kick.i === n % 11 && F.kick.ms < 380 && F.kick.ms > -260 ? F.kick : null;
+      const toBall = F.look && F.look[n] != null ? F.look[n] : Math.atan2(B.y - p.y, B.x - p.x), run = Math.atan2(k.vy, k.vx), kick = F.kick && F.kick.opp === !home && F.kick.i === n % 11 && F.kick.ms < 380 && F.kick.ms > -260 ? F.kick : null;
       const face = kick ? Math.atan2(kick.to.y - p.y, kick.to.x - p.x) : k.v > 3.4 || (k.v > 1.4 && Math.cos(run - toBall) > -0.2) ? run : toBall;
       k.f = k.f === null || first ? face : turnTo(k.f, face, 1 - Math.exp(-dt / (kick ? 0.07 : 0.13)));
       k.back = Math.cos(run - k.f) < -0.2 ? -1 : 1; k.kick = kick ? kick.ms : null;

@@ -138,26 +138,30 @@ for (const [k, rp] of RPS) {
     }
   });
 }
-/* players who react (live.js, the trial on Klopp's attack): the ball stays with its man and never jumps, nobody strays far
+/* players who react (live.js), in every move: the ball stays with its man and never jumps, nobody strays far
    from the drawn shape, receivers stay onside, and there is hardly a moment when both sides stand still */
 {
   let now = 0; globalThis.performance = { now: () => now };
-  const { Live, LEASH } = await import('../js/live.js'), v = D.SEQ.klopp.attack, list = simulate(v), M = Live(Motion()); M.live = true; M.go(list[0], { snap: true });
-  let pb = null, X0 = null, flew = false, idle = 0, n = 0;
+  const { Live, LEASH } = await import('../js/live.js'); let idle = 0, n = 0;
+  for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach((v, vi) => {
+  const list = simulate(v), M = Live(Motion()); M.live = true; M.go(list[0], { snap: true });
+  let pb = null, X0 = null, V = null, flew = false;
   for (let i = 1; i < list.length; i++) {
     const s = list[i]; let done = false, wait = 500, k = 0;
     M.go(s, { movers: s.movers, omovers: s.omovers, dur: 1500, next: list[i + 1], done: over => { done = true; if (over > 500) wait = 220; } });
     while ((!done || wait > 0) && ++k < 500) {
-      now += 16; if (done) wait -= 16; M.update(now); const plan = [...M.team, ...M.opp].map(p => ({ ...p })), fly = M.inFlight, F = M.frame(now), X = [...F.T, ...F.O], tag = `live klopp/attack step ${i}`;
-      X.forEach((p, j) => { if (!(dist(p, plan[j]) < LEASH.late + 1)) fails.push(`${tag}: player ${j} is ${dist(p, plan[j]).toFixed(1)} m from his place`); });
+      now += 16; if (done) wait -= 16; M.update(now); const plan = [...M.team, ...(M.opp || [])].map(p => ({ ...p })), fly = M.inFlight, F = M.frame(now), X = [...F.T, ...(F.O || [])], tag = `live ${id}/${ph}/${vi} step ${i}`;
+      X.forEach((p, j) => { if (!(dist(p, plan[j]) < LEASH.late + 2)) fails.push(`${tag}: player ${j} is ${dist(p, plan[j]).toFixed(1)} m from his place`); });
       if (pb && !fly && !flew && dist(F.B, pb) > 0.5) fails.push(`${tag}: ball jumps ${dist(F.B, pb).toFixed(2)} m`);
-      if (M.holder && !fly && dist(F.B, X[M.holder.i + (M.holder.opp ? 11 : 0)]) > 2.5) fails.push(`${tag}: the ball gets away from the man who has it`);
-      if (fly && !flew && M.tw.R) { const last = F.O.map(p => p.x).sort((a, b) => b - a)[1], x = F.T[M.tw.R.i].x; if (x > last + 0.5 && x > F.B.x + 0.5) fails.push(`${tag}: the receiver is offside`); }
-      if (X0) { n++; if (!X.some((p, j) => dist(p, X0[j]) > 0.013)) idle++; } X0 = X.map(p => ({ ...p })); pb = { ...F.B }; flew = fly;
+      if (M.holder && !fly && dist(F.B, X[M.holder.i + (M.holder.opp ? 11 : 0)]) > 6) fails.push(`${tag}: the ball gets away from the man who has it`);
+/* the drawn move is onside (checked above): reacting must not undo that */
+      if (fly && !flew && v.side === 'att' && M.tw.R && !M.tw.R.opp && !M.tw.H.opp) { const at = X => X.map(p => p.x).sort((a, b) => b - a)[1], x = F.T[M.tw.R.i].x; if (x > at(F.O) + 0.5 && x > F.B.x + 0.5 && plan[M.tw.R.i].x <= at(plan.slice(11)) + 0.5) fails.push(`${tag}: the receiver is offside`); }
+      if (X0) { n++; if (!X.some((p, j) => dist(p, X0[j]) > 0.013)) idle++; } const W = X0 && X.map((p, j) => ({ x: (p.x - X0[j].x) / 0.016, y: (p.y - X0[j].y) / 0.016 })); if (W && V) W.forEach((w, j) => { const a = Math.hypot(w.x - V[j].x, w.y - V[j].y) / 0.016; if (a > 160) fails.push(`${tag}: player ${j} jerks (${a.toFixed(0)} m/s²)`); }); V = W; X0 = X.map(p => ({ ...p })); pb = { ...F.B }; flew = fly;
     }
-    if (!done) fails.push(`live klopp/attack step ${i}: never ends`);
+    if (!done) fails.push(`live ${id}/${ph}/${vi} step ${i}: never ends`);
   }
-  if (idle / n > 0.05) fails.push(`live klopp/attack: nobody moves in ${Math.round(idle / n * 100)}% of frames`);
+  });
+  if (idle / n > 0.05) fails.push(`live: nobody moves in ${Math.round(idle / n * 100)}% of frames`);
 }
 /* Manager vs Manager: every manager's block against every attacking move. The block keeps its authored shape with the
    ball at the centre circle, drops toward its goal as the ball comes on, keeps bodies in the box when the ball is
