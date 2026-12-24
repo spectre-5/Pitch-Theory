@@ -877,3 +877,16 @@ header.top{view-transition-name:site-head}
 /* links from a manager or an article to the course; the course's own pages use css/course.css */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .inco{margin-top:12px}
+
+/* ---------- the Three.js trial: its canvas sits under the usual one, which carries the lettering ---------- */
+.screen.gl>canvas+canvas{cursor:grab;touch-action:pan-y}
+.screen.gl.full>canvas+canvas{touch-action:none}
+.screen.gl>canvas+canvas:active{cursor:grabbing}
+.pad3{position:absolute;right:22px;top:104px;z-index:3;display:grid;justify-items:end;gap:6px}
+.pad3 button{min-width:40px;height:40px;padding:0;border:1px solid rgba(255,255,255,.25);background:rgba(6,14,10,.55);color:#e9f3ec;font:500 20px/1 var(--ui);cursor:pointer}
+.pad3 button:hover{background:rgba(6,14,10,.8)}
+.pad3 .back{display:none;padding:0 12px;font-size:14px}
+.pad3.moved .back{display:block}
+@media(pointer:coarse){.pad3 [data-z]{display:none}}
+.trial{margin-top:12px}
+#v-profile .trial{max-width:min(100%,calc((100vh - 260px) * 16 / 9));margin-inline:auto}

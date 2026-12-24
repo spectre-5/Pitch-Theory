@@ -17,6 +17,7 @@ export function Stage(host, opts = {}) {
   const id = 'st' + (++stageN);
   host.innerHTML = `<div class="screen"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Whiteboard view of the move" hidden></svg>
     <div class="bug"><b></b><span></span></div><div class="tag"><span class="shp" hidden></span><span>Tactical cam</span><span class="slow" hidden>Slow-mo</span></div><div class="lower"><b></b><p></p></div><label class="spd" hidden><span>Speed</span><input type="range" min="0.5" max="3" step="0.25" aria-label="Playback speed"><b></b></label><button class="skipcam" type="button" hidden>Skip shot cam ›</button><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><p class="rot">Turn your phone sideways for a bigger pitch</p></div><div class="cap2"><b></b><p></p></div>`;
+  const X3 = { on: false, busy: false, failed: false, scene: null, cv: null };   /* the Three.js version of the 3D camera (a trial: see X.three) */
   if (opts.noCaption) host.classList.add('nocap');
   { const lab = host.querySelector('.spd'), rg = lab.querySelector('input'), out = lab.querySelector('b');
     if (opts.speed) { lab.hidden = false; const sync = () => { rg.value = speed.v; out.textContent = speed.v + '×'; }; sync(); speed.subs.push(sync); rg.oninput = () => setSpeed(+rg.value); } }
@@ -89,6 +90,36 @@ export function Stage(host, opts = {}) {
     floats = (s.float || []).map(() => el('circle', { r: 2.5, fill: 'none', stroke: '#2f9a5e', 'stroke-width': .26, 'stroke-dasharray': '.6 .45' }, gRing));
   }
   X.setMode = m => { X.mode = m; cv3.toggleAttribute('hidden', m !== '3d'); svg.toggleAttribute('hidden', m !== '2d'); scr.classList.toggle('flat', m === '2d'); host.classList.toggle('is-flat', m === '2d'); sizes(); };
+  /* ---------- the Three.js trial ----------
+     Same players, same camera, same moves; only the drawing is different. The library is fetched the first time it is
+     needed, and until it is ready, or if it cannot run on this device, the canvas version carries on. */
+  X.orbit = { yaw: 0, tilt: 0, zoom: 1, to: { yaw: 0, tilt: 0, zoom: 1 } };
+  X.three = on => { X3.on = on; if (!on) X.turn(null); if (X3.cv) X3.cv.hidden = true; if (X3.pad) X3.pad.hidden = true; };
+  X.turn = d => { const t = X.orbit.to; if (!d) { X.orbit.yaw = Math.atan2(Math.sin(X.orbit.yaw), Math.cos(X.orbit.yaw)); Object.assign(t, { yaw: 0, tilt: 0, zoom: 1 }); } else { t.yaw += d.yaw || 0; t.tilt = clamp(t.tilt + (d.tilt || 0), -.5, .9); t.zoom = clamp(t.zoom * (d.zoom || 1), .28, 1.35); } if (X3.pad) X3.pad.classList.toggle('moved', !!d); };
+  const want3 = () => X3.on && !X3.failed && (X.mode === '3d' || !!X.cine);
+  const load3 = () => {
+    X3.busy = true;
+    import('./stage3d.js').then(m => {
+      const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.hidden = true; X3.scene = m.Scene3(cv); X3.cv = cv; scr.insertBefore(cv, cv3);
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); drop3(); });
+      const pad = X3.pad = document.createElement('div'); pad.className = 'pad3'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', 'Camera');
+      pad.innerHTML = '<button type="button" data-z=".8" aria-label="Zoom in">+</button><button type="button" data-z="1.25" aria-label="Zoom out">−</button><button type="button" class="back">Reset view</button>';
+      pad.onclick = e => { const b = e.target.closest('button'); if (b) X.turn(b.dataset.z ? { zoom: +b.dataset.z } : null); }; scr.append(pad); drag3();
+    }).catch(e => { console.info('3D trial not available here:', e.message); drop3(); }).finally(() => { X3.busy = false; });
+  };
+  const drop3 = () => { X3.failed = true; X3.scene = null; if (X3.cv) X3.cv.remove(); if (X3.pad) X3.pad.remove(); X3.cv = X3.pad = null; X.on3 && X.on3(false); };
+  /* drag to turn, two fingers (or Ctrl and the wheel) to zoom. A swipe up or down on a phone still scrolls the page. */
+  const drag3 = () => {
+    const P = new Map(); let gap = 0; const live = () => X3.on && X3.scene && !X.cine;
+    cv3.addEventListener('pointerdown', e => { if (!live() || e.button) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); gap = 0; try { cv3.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv3.addEventListener('pointermove', e => {
+      const p = P.get(e.pointerId); if (!p || !live()) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (P.size === 1) X.turn({ yaw: -dx * .006, tilt: dy * .005 });
+      else { const [a, b] = [...P.values()], g = Math.hypot(a.x - b.x, a.y - b.y); if (gap) X.turn({ zoom: gap / g }); gap = g; }
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv3.addEventListener(t, e => { P.delete(e.pointerId); gap = 0; }));
+    cv3.addEventListener('wheel', e => { if (!live() || !(e.ctrlKey || scr.classList.contains('full'))) return; e.preventDefault(); X.turn({ zoom: Math.exp(clamp(e.deltaY, -60, 60) * .004) }); }, { passive: false });
+  };
   X.setTeam = (team, lab) => { X.team = team; X.lab = lab; const b = scr.querySelector('.bug b'); b.style.cssText = `background:${team.kit};color:${team.txt}`; b.textContent = team.abbr; paint2d(); };
   X.setLabels = v => { X.labels = v; paint2d(); };
   X.show = (s, info) => {
@@ -226,7 +257,8 @@ export function Stage(host, opts = {}) {
     if (lastNow) { const dt = now - lastNow; if (dt < 400 && !X.cine) { ema += (dt - ema) * .06; if (++nf > 90 && ema > 45 && ++slowFrames > 60) lag = true; } } lastNow = now;
     if (X.cine) { if (cineFrame(now)) return; }
     else if (F.shot && X.cineKey !== X.t0 && cineOK()) { X.cineKey = X.t0; startCine(F, now); if (X.cine && cineFrame(now)) return; }
-    if (X.mode === '2d') draw2d(F); else draw3d(F, now);
+    if (want3() && !X3.scene && !X3.busy) load3();
+    if (X.mode === '2d') { if (X3.cv) X3.cv.hidden = X3.pad.hidden = true; draw2d(F); } else draw3d(F, now);
   };
   function draw2d(F) {
     const sc = X.ms === 1 ? '' : ` scale(${f2(X.ms)})`;
@@ -258,7 +290,12 @@ export function Stage(host, opts = {}) {
        every screen, however fast it redraws */
     const go = (k, to, w) => { const v = k + 'v', d = X.dt || .016; if (reduce) { cam[k] = to; return; } const a = (to - cam[k]) * w * w - 2 * w * (cam[v] || 0); cam[v] = (cam[v] || 0) + a * d; cam[k] += cam[v] * d; };
     go('x', clamp((F.B.x + clamp(kb.vx, -14, 14) * .3) * 0.6 + focus.x * 0.4, 30, 75), 4.2); go('y', clamp(F.B.y * 0.5 + 17, 24, 44), 4.2); go('zoom', sp.length ? 1.3 : 1.05, 2.6); }
-    const C = K ? K.C : { x: cam.x, y: cam.y - 58, z: 40 }, tg = K ? K.tg : { x: cam.x, y: cam.y + 2, z: 0 };
+    let C = K ? K.C : { x: cam.x, y: cam.y - 58, z: 40 }; const tg = K ? K.tg : { x: cam.x, y: cam.y + 2, z: 0 };
+    const gl = X3.on && X3.scene, scr3 = scr.classList; if (X3.cv) { X3.cv.hidden = !gl; X3.pad.hidden = !gl || !!K; } scr3.toggle('gl', !!gl);
+    if (gl && !K) { /* the visitor's own turn, tilt and zoom, around whatever the camera is following */
+      const o = X.orbit, k = reduce ? 1 : 1 - Math.exp(-(X.dt || .016) / .11); ['yaw', 'tilt', 'zoom'].forEach(n => { o[n] += (o.to[n] - o[n]) * k; });
+      const r = 72.1 * o.zoom, up = .588 + o.tilt, a = -Math.PI / 2 + o.yaw; C = { x: tg.x + Math.cos(a) * Math.cos(up) * r, y: tg.y + Math.sin(a) * Math.cos(up) * r, z: Math.max(1.6, Math.sin(up) * r) };
+    }
     let fx = tg.x - C.x, fy = tg.y - C.y, fz = tg.z - C.z; const fl = Math.hypot(fx, fy, fz); fx /= fl; fy /= fl; fz /= fl;
     let rx = fy, ry = -fx; const rl = Math.hypot(rx, ry); rx /= rl; ry /= rl;
     const ux = ry * fz, uy = -rx * fz, uz = rx * fy - ry * fx, Fo = Math.min(W, H * 16 / 9) * 0.62 * (K ? K.zoom : cam.zoom) * (W / H < 1.5 ? 1.3 : 1); /* taller phone screens get a closer camera */
@@ -283,6 +320,15 @@ export function Stage(host, opts = {}) {
       const out = []; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], za = Z[i], zb = Z[(i + 1) % n]; if (za >= NEAR) out.push(a); if ((za >= NEAR) !== (zb >= NEAR)) out.push(cut(a, b, za, zb)); }
       out.forEach((p, k) => { const q = pr(p.x, p.y, p.z || 0); k ? c3.lineTo(q.x, q.y) : c3.moveTo(q.x, q.y); });
     };
+    const vignette = al => { const vg = c3.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${al})`); c3.fillStyle = vg; c3.fillRect(0, 0, W, H); };
+    if (gl) { /* Three.js draws the scene; this canvas lies on top with the lettering, the streak behind the ball and the letterbox */
+      const models = players.v === 'models' || !!K && K.swing > .5;
+      gl.draw({ X, F, K, C, aim: tg, fov: 2 * Math.atan(H / 2 / Fo) * 180 / Math.PI, now, K22, kb, models, w: W, h: H });
+      c3.clearRect(0, 0, W, H); vignette(.38);
+      if (!K && X.labels) F.T.forEach((q, i) => { const o = pr(q.x, q.y, models ? 2.75 : 2.3), r = o.s * .55; if (o.zc > 2 && r > 4) tagName(i, o.x, o.y, Math.min(r, H / 22)); });
+      if (K) { kExtras(); kOver(); } else ballStreak();
+      return;
+    }
     c3.fillStyle = '#0d3a1f'; c3.fillRect(0, 0, W, H);
     for (let k = -2; k < 13; k++) { poly(rect(k * 10.5, -12, 10.5, 92)); c3.fillStyle = k % 2 ? '#1f6b39' : '#236f3d'; c3.fill(); }
     if (X.space && F.O) {
@@ -345,11 +391,11 @@ export function Stage(host, opts = {}) {
       c3.globalAlpha = 1;
     });
     if (K) kExtras();
-    if (!K && kb.tr.length > 2 && F.lift < .02) { const n = kb.tr.length; c3.save(); c3.lineCap = 'round'; for (let i = 1; i < n; i++) { const a = pr(kb.tr[i - 1].x, kb.tr[i - 1].y, .15), b = pr(kb.tr[i].x, kb.tr[i].y, .15), u = 1 - (now - kb.tr[i].t) / 300; if (u <= 0) continue; c3.strokeStyle = `rgba(255,255,255,${(.4 * u).toFixed(3)})`; c3.lineWidth = Math.max(1.5, b.s * .3 * u); c3.beginPath(); c3.moveTo(a.x, a.y); c3.lineTo(b.x, b.y); c3.stroke(); } c3.restore(); }
+    if (!K) ballStreak();
     const BP = K ? K.ball : { x: F.B.x, y: F.B.y, z: .11 + F.lift * 5 }, bh = pr(BP.x, BP.y, BP.z), bg = pr(BP.x, BP.y, 0), br = Math.max(2, bg.s * (K ? .13 : .22));
     c3.fillStyle = 'rgba(0,0,0,.4)'; c3.beginPath(); c3.ellipse(bg.x, bg.y, br, br * .4, 0, 0, Math.PI * 2); c3.fill();
     c3.fillStyle = '#fff'; c3.beginPath(); c3.arc(bh.x, bh.y - br, br, 0, Math.PI * 2); c3.fill();
-    const vg = c3.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c3.fillStyle = vg; c3.fillRect(0, 0, W, H);
+    vignette(.5);
     if (K) kOver();
     /* one marker: a plain upright piece in the team colour. It tips a little into a run, and a short arc on the grass shows
        which way he is facing. */
@@ -399,6 +445,10 @@ export function Stage(host, opts = {}) {
       const hd = J(lean * 1.25 + .03, 0, 1.74 + bob), hr = Math.max(1.6, .155 * S * px); c3.fillStyle = skin; c3.beginPath(); c3.arc(hd.x, hd.y, hr, 0, Math.PI * 2); c3.fill();
       c3.fillStyle = HAIR[(i * 7 + (mine ? 0 : 3)) % HAIR.length]; const hb = J(lean * 1.25 - .02, 0, 1.79 + bob), an = Math.atan2(hb.y - hd.y, hb.x - hd.x); c3.beginPath(); c3.arc(hd.x, hd.y, hr * 1.04, an - 1.45, an + 1.45); c3.fill();
       if (!K && mine && X.labels && r > 4) tagName(i, g.x + (hd.x - g.x) * .8, pr(q.x, q.y, 1.95 * S).y - r * .5, r);
+    }
+    function ballStreak() {
+      if (kb.tr.length < 3 || F.lift >= .02) return;
+       const n = kb.tr.length; c3.save(); c3.lineCap = 'round'; for (let i = 1; i < n; i++) { const a = pr(kb.tr[i - 1].x, kb.tr[i - 1].y, .15), b = pr(kb.tr[i].x, kb.tr[i].y, .15), u = 1 - (now - kb.tr[i].t) / 300; if (u <= 0) continue; c3.strokeStyle = `rgba(255,255,255,${(.4 * u).toFixed(3)})`; c3.lineWidth = Math.max(1.5, b.s * .3 * u); c3.beginPath(); c3.moveTo(a.x, a.y); c3.lineTo(b.x, b.y); c3.stroke(); } c3.restore();
     }
     function kNet() {
       const nt = K.net;

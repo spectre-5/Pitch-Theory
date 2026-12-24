@@ -146,6 +146,14 @@ function boot(D) {
   $('pPlay').onclick = () => pP.play(); $('pPrev').onclick = () => { pP.stop(); pP.show(pP.i - 1); }; $('pNext').onclick = () => { pP.stop(); pP.show(pP.i + 1); };
   $('pShadow').onchange = e => { stP.shadow = e.target.checked; }; $('pSpace').onchange = e => { stP.space = e.target.checked; };
   wireMode($('v-profile'), stP, () => { if (!rep.on) { pP.stop(); pP.show(pP.i, true); } });
+  /* the Three.js trial: on Klopp's page only, with a switch to put it next to today's version */
+  const trial = document.createElement('div'); trial.className = 'row trial'; trial.hidden = true;
+  trial.innerHTML = '<div class="seg" role="group" aria-label="Trial of a new 3D camera"><button data-t="1" aria-pressed="true">New 3D (trial)</button><button data-t="0" aria-pressed="false">Today’s 3D</button></div><span class="small"></span>';
+  $('v-profile').querySelector('.ctl').after(trial);
+  let noTrial = false;
+  const setTrial = on => { if (noTrial) return; stP.three(on); trial.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.t === '1') === on))); trial.querySelector('span').textContent = on ? 'Drag the pitch to turn it. Pinch, or use + and −, to zoom.' : 'The version on the rest of the site.'; };
+  stP.on3 = () => { noTrial = true; trial.innerHTML = '<span class="small">The new 3D trial can’t run on this device, so this is today’s version.</span>'; };
+  trial.onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTrial(b.dataset.t === '1'); };
   function setStats(r) {
     $('sLine').innerHTML = r ? `${Math.round(r.line)}<small>m</small>` : '–'; $('sLen').innerHTML = r ? `${Math.round(r.length)}<small>m</small>` : '–'; $('sWid').innerHTML = r ? `${Math.round(r.width)}<small>m</small>` : '–';
     $('s4l').textContent = r ? r.k : 'From the data'; $('s4').innerHTML = r ? `${r.v} <small>${r.u}</small>` : '–';
@@ -280,7 +288,7 @@ function boot(D) {
   document.addEventListener('click', e => { const a = e.target.closest('a[data-jump]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
 
   function renderProfile(m) {
-    cur = m; renderDeep(m);
+    cur = m; trial.hidden = m.id !== 'klopp'; setTrial(!trial.hidden); renderDeep(m);
     $('pSchool').outerHTML = `<span class="school" id="pSchool" style="--sc:var(--sc-${m.school})">${esc(D.SCHOOLS[m.school].name)}${m.legend ? ' <span class="badge">Legend</span>' : ''}${m.real ? ' <span class="badge">Real move</span>' : ''}</span>`;
     $('pName').textContent = m.name; $('pVer').textContent = `Version shown: ${m.ver}`; $('pThesis').textContent = m.thesis || m.idea;
     $('pMeta').innerHTML = `<dt>${m.legend ? 'Today' : 'Now'}</dt><dd>${esc(m.now)}</dd><dt>Teamsheet</dt><dd>${esc(m.form || D.FAM[m.fam].name)}</dd><dt>Record</dt><dd>${esc(m.honours)}</dd>`;
