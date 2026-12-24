@@ -853,7 +853,7 @@ header.top{view-transition-name:site-head}
 #v-lost:not([hidden]){min-height:calc(100vh - 280px)}
 
 /* shot cam: skip button, chalk-board style */
-.screen .skipcam{position:absolute;left:10px;bottom:10px;z-index:4;padding:.45em .8em;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(6,14,10,.6);color:#e9f3ec;font:700 .95rem/1 Kalam,cursive;cursor:pointer;min-height:40px}
+.screen .skipcam{position:absolute;left:2.2%;bottom:calc(4% + 5em);z-index:4;padding:.45em .8em;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(6,14,10,.6);color:#e9f3ec;font:700 .95rem/1 Kalam,cursive;cursor:pointer;min-height:40px}
 .screen .skipcam:hover{background:rgba(6,14,10,.85)}
 .screen .skipcam[hidden]{display:none}
 .screen.full .skipcam{left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px))}

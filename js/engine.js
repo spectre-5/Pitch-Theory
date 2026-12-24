@@ -414,32 +414,71 @@ export function shapeOk(sh, withBall) {
   return f[0] >= 3 && f[0] <= 5 && (f[n - 1] <= 3 || sh === '4-2-4');
 }
 
+/* How far along his run a player is, as a share of it, after a share u of its time: he builds up speed, holds it, then
+   slows into his spot (a and b are the shares of the time spent speeding up and slowing down). With e above 0 he is
+   still moving at that share of his top speed when he gets there, because the next step takes him on the same way. */
+const ramp = x => x * x * x * (1 - x / 2);
+export function pace(u, a, b, e = 0) {
+  const A = 1 - a / 2 - (1 - e) * b / 2;
+  if (u < a) return a * ramp(u / a) / A;
+  if (u < 1 - b) return (u - a / 2) / A;
+  const w = (u - 1 + b) / b; return (1 - b - a / 2 + b * (w - (1 - e) * ramp(w))) / A;
+}
+/* the sprint speed runs are timed by (m/s), the time to reach it and to slow down again (s), and how long a player who
+   is already moving takes to give up his old direction, or to coast to a walk (s) */
+const VMAX = 8.6, UP = 0.42, DOWN = 0.5, TURN = 0.5, COAST = 0.4;
+
 export function Motion() {
   const S = { team: null, opp: null, ball: { x: 52.5, y: 34 }, tw: null, holder: null, loft: 0, inFlight: false, p: 9, passAt: 0, T: 1 };
   const findHolder = (T, O, B) => { let best = null, bd = 3; T.forEach((p, i) => { const d = dist(p, B); if (d < bd) { bd = d; best = { i, opp: false }; } }); if (O) O.forEach((p, i) => { const d = dist(p, B); if (d < bd) { bd = d; best = { i, opp: true }; } }); return best; };
   S.go = (st, o = {}) => {
-    const toT = cp(st.team), toO = st.opp ? cp(st.opp) : null, B = st.ball;
-    if (!S.team || o.snap || reduce) { S.tw = null; S.team = toT; S.opp = toO; S.ball = { ...B }; S.loft = 0; S.inFlight = false; S.p = 9; S.passAt = 0; S.T = 1; S.holder = findHolder(toT, toO, B); o.done && o.done(); return; }
+    const toT = cp(st.team), toO = st.opp ? cp(st.opp) : null, B = st.ball, glide = o.snap && o.glide && S.team && !reduce && !!S.opp === !!toO;
+    if (!S.team || (o.snap && !glide) || reduce) { S.tw = null; S.team = toT; S.opp = toO; S.ball = { ...B }; S.loft = 0; S.inFlight = false; S.p = 9; S.passAt = 0; S.T = 1; S.holder = findHolder(toT, toO, B); o.done && o.done(); return; }
     if (toO && !S.opp) S.opp = cp(toO);
     if (!toO) S.opp = null;
-    const mv = o.movers || new Set(), om = o.omovers || new Set(), T = (o.dur || 1700) * (o.slow || 1);
+    /* everyone keeps the speed he has when a new step begins, so one step runs into the next without a dead stop */
+    const nowT = performance.now(), vel = S.tw ? S.tw.vel(nowT) : null;
+    if (glide) {
+      /* a new phase or a restart: both sides move across to their new places instead of jumping there */
+      const T = 620, pl = (from, to) => from.map((a, i) => ({ a: { ...a }, z: to[i], d0: 0, d1: 1, up: 0.5, dn: 0.5, e: 0 })), pT = pl(S.team, toT), pO = toO ? pl(S.opp, toO) : null, R = findHolder(toT, toO, B), a = { ...S.ball };
+      S.passAt = 0; S.passDur = 0; S.passArrow = null; S.T = 1;
+      S.tw = { t0: nowT, T, pT, pO, at: (h, t) => pos((h.opp ? pO : pT)[h.i], t), ball: { kind: 'glide', a, s: 1, e: 1 }, H: null, R, B: { ...B }, end: 1, glide: true, vel: () => null };
+      S.p = 9; S.holder = null; S.inFlight = false; S.loft = 0; o.done && o.done(0); return;
+    }
+    const mv = o.movers || new Set(), om = o.omovers || new Set(), T = (o.dur || 1700) * (o.slow || 1), sec = T * (o.rate || 1) / 1000;
+    /* the share of the step a run of d metres needs at a realistic speed */
+    const need = d => (d / VMAX + (UP + DOWN) / 2 * Math.min(1, d / 6)) / sec;
+    /* fit the speeding up and slowing down to the time he has, and see whether his next run carries on the same way */
+    const fit = (p, n) => {
+      const D = Math.max(0.05, (p.d1 - p.d0) * sec), k = Math.min(1, 0.92 * D / (UP + DOWN)); p.up = UP * k / D; p.dn = DOWN * k / D; p.e = 0; p.ve = null;
+      if (n) p.n = n; if (!p.n) return p;
+      const f = p.c || p.a, ax = p.z.x - f.x, ay = p.z.y - f.y, bx = p.n.x - p.z.x, by = p.n.y - p.z.y, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if (la > 2 && lb > 3) {
+        const cos = (ax * bx + ay * by) / la / lb; if (cos < 0.2) return p;
+        p.e = 0.4 * cos * Math.min(1, lb / 8); const w = p.e / (1 - p.up / 2 - (1 - p.e) * p.dn / 2) / (p.d1 - p.d0) * (p.c ? 2 : 1); p.ve = { x: ax * w, y: ay * w };
+      }
+      return p;
+    };
     /* runs do not all start on the same beat: the mover nearest the ball goes first, the next a moment later, so one run
        draws a defender and the next goes into the space he leaves */
     const rank = (from, set) => new Map([...set].sort((i, j) => dist(from[i], B) - dist(from[j], B)).map((i, k) => [i, k]));
     const mvRank = rank(S.team, mv), omRank = S.opp ? rank(S.opp, om) : new Map();
     const plan = (from, to, isT) => from.map((a, i) => {
       const z = to[i], mover = isT ? mv.has(i) : om.has(i), c = (isT && st.ctl && st.ctl[i]) || curveCtl(a, z, B, mover);
-      /* a run takes as long as a sprint would (about 8 m a second): a long one is still going when a short one has ended */
-      if (mover) { const d0 = Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055); return { a: { ...a }, z, c, d0, d1: Math.min(1.8, Math.max(0.9, d0 + dist(a, z) / 8 / (T / 1000))), mover }; }
+      /* a run takes as long as a sprint would (about 8.6 m a second): a long one is still going when a short one has ended */
+      if (mover) { const d0 = Math.min(0.22, (isT ? mvRank : omRank).get(i) * 0.055); return { a: { ...a }, z, c, d0, d1: Math.min(1.8, Math.max(0.9, d0 + need(dist(a, z)))), mover }; }
       const j = i + (isT ? 0 : 20), d0 = clamp(0.05 + dist(a, B) / 70 * 0.34 + rnd(j, 1) * 0.07, 0.04, 0.46);
-      return { a: { ...a }, z, c, d0, d1: d0 + (1 - d0) * (0.7 + 0.3 * rnd(j, 2)), mover: false };
+      return { a: { ...a }, z, c, d0, d1: Math.min(1.6, Math.max(d0 + (1 - d0) * (0.7 + 0.3 * rnd(j, 2)), d0 + need(dist(a, z)))), mover: false };
+    }).map((p, i) => {
+      const v = vel && (isT ? vel.T : vel.O); if (v && v[i]) p.v = { x: v[i].x * T, y: v[i].y * T, t: TURN / sec };
+      p.coast = COAST / sec; const n = o.next && (isT ? o.next.team : o.next.opp); return fit(p, n && n[i]);
     });
     const pT = plan(S.team, toT, true), pO = S.opp && toO ? plan(S.opp, toO, false) : null;
     /* The ball belongs to someone: the player who has it carries it (ball a stride ahead of his feet), releases it from
        wherever he has got to, and it travels to the spot where the receiver will be when it arrives. */
-    const at = (h, t) => { const p = (h.opp ? pO : pT)[h.i], u = clamp((t - p.d0) / (p.d1 - p.d0), 0, 1); return bez(p.a, p.c, p.z, p.mover ? eIO(u) : eOut(u)); };
+    const at = (h, t) => pos((h.opp ? pO : pT)[h.i], t);
     const H = findHolder(S.team, pO ? S.opp : null, S.ball), R = findHolder(toT, pO ? toO : null, B);
-    const offA = H ? { x: S.ball.x - at(H, 0).x, y: S.ball.y - at(H, 0).y } : null, offZ = R ? { x: B.x - at(R, 9).x, y: B.y - at(R, 9).y } : null;
+    const offA = H ? { x: S.ball.x - at(H, 0).x, y: S.ball.y - at(H, 0).y } : null, offZ = R ? (q => ({ x: B.x - q.x, y: B.y - q.y }))((R.opp ? pO : pT)[R.i].z) : null;
     let ball;
     if (H && R && H.i === R.i && H.opp === R.opp) ball = { kind: 'dribble', s: 1, e: 1 };
     else if (!H && !R && dist(S.ball, B) < 0.6) ball = { kind: 'still', s: 1, e: 1 };
@@ -450,7 +489,7 @@ export function Motion() {
       /* nobody has it (a step skipped mid-pass): it carries straight on to the next player instead of waiting */
       const e0 = H ? clamp(rd - 0.04, tt + 0.06, Math.max(0.94, rd - 0.04)) : clamp(tt, 0.15, 0.94), e = H ? Math.min(e0, Math.max(shot ? 0.6 : 0.72, tt + 0.06)) : e0, s = H ? Math.max(0.04, e - tt) : 0; tt = e - s;
       const a = H ? add(at(H, s), offA) : { ...S.ball }, z = R ? add(at(R, e), offZ) : { ...B }, L = dist(a, z);
-      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot, shot: !!(shot || st.shot) && !!H && !H.opp, out: (st.shot && st.shot.out) || 'goal' };
+      ball = { kind: 'pass', s, e, a, z, c: L > 28 ? curveCtl(a, z, { x: 52, y: 34 }, false) : null, loft: L > 28 && !shot, high: clamp(0.5 + (L - 28) / 45, 0.5, 1.1), shot: !!(shot || st.shot) && !!H && !H.opp, out: (st.shot && st.shot.out) || 'goal' };
     }
     /* Taking a man on: the dribbler bends his run around the defender instead of through him, and the defender holds his
        ground, jockeying back half a step, until the dribbler is on him; only then does he turn and chase, a stride behind. */
@@ -461,7 +500,7 @@ export function Motion() {
         const sd = (q.a.x - mx) * px + (q.a.y - my) * py >= 0 ? -1 : 1, bend = Math.min(4.5, 1.2 + L * 0.3);
         if (L > 2) h.c = { x: mx + px * bend * sd, y: my + py * bend * sd };
         const back = toward(q.a, q.z, Math.min(1.5, dist(q.a, q.z) * 0.3));
-        q.c = back; q.d0 = 0.42; q.d1 = 1; q.mover = true;
+        q.c = back; q.d0 = 0.42; q.d1 = Math.min(1.6, Math.max(1, 0.42 + need(dist(q.a, q.z)))); q.mover = true;
       }
     }
     /* The side without the ball reacts to the pass; it does not read it in advance. Until the ball is released a defender
@@ -474,19 +513,29 @@ export function Motion() {
         if (R && R.opp !== H.opp && R.i === i) return;
         const far = dist(p.a, p.z); if (far < 0.8 || (dist(p.z, ball.a) < 7 && dist(p.z, ball.a) < dist(p.z, B))) return;
         const j = i + (H.opp ? 0 : 20), d0 = ball.s + 0.03 + Math.min(0.1, dist(from[i], ball.z) / 60 * 0.1) + rnd(j, 11) * 0.03;
-        p.d0 = d0; p.d1 = Math.min(1.6, d0 + Math.max(0.28, far / 8.5 / (T / 1000))); end = Math.max(end, p.d1);
+        p.d0 = d0; p.d1 = Math.min(1.7, d0 + Math.max(0.28, need(far))); end = Math.max(end, p.d1);
       });
     }
+    [...pT, ...(pO || [])].forEach(p => fit(p)); end = Math.max(1, ...pT.map(p => p.d1), ...(pO || []).map(p => p.d1));
     S.passAt = ball.kind === 'pass' ? ball.s : 0; S.passDur = ball.kind === 'pass' ? ball.e - ball.s : 0;
     S.passArrow = ball.kind === 'pass' ? { a: ball.a, z: ball.z, c: ball.c } : null; S.T = T;
-    S.tw = { t0: performance.now(), T, pT, pO, ball, H, R, offA, offZ, at, B: { ...B }, end, done: o.done };
+    const vel1 = (P, t) => P && P.map(p => { const a = pos(p, Math.max(0, t - 0.01)), b = pos(p, t + 0.01), w = (t < 0.01 ? t + 0.01 : 0.02) * T; return { x: (b.x - a.x) / w, y: (b.y - a.y) / w }; });
+    S.tw = { t0: nowT, T, sec, pT, pO, ball, H, R, offA, offZ, at, B: { ...B }, end, done: o.done, vel: now => { const t = (now - S.tw.t0) / T; return { T: vel1(pT, t), O: vel1(pO, t) }; } };
     S.update(S.tw.t0);
+  };
+  /* where a player is at time t of the step: his run, plus what is left of the speed he brought into it, plus the few
+     strides he coasts on after it when his next run goes the same way */
+  const pos = (p, t) => {
+    const q = bez(p.a, p.c, p.z, pace(clamp((t - p.d0) / (p.d1 - p.d0), 0, 1), p.up, p.dn, p.e));
+    if (p.v && t < p.v.t) { const k = t * (1 - t / p.v.t) ** 2; q.x += p.v.x * k; q.y += p.v.y * k; }
+    if (p.ve && t > p.d1) { const k = p.coast * (1 - Math.exp((p.d1 - t) / p.coast)); q.x += p.ve.x * k; q.y += p.ve.y * k; }
+    return q;
   };
   const add = (p, o) => ({ x: p.x + o.x, y: p.y + o.y });
   S.set = (team, opp, ball) => { S.tw = null; S.team = team; S.opp = opp; S.ball = ball; S.loft = 0; S.holder = null; S.p = 9; };
   /* with the ball at his feet a running player pushes it a little ahead and catches up, about two touches a second */
   const feet = (tw, h, off, t, ramp = 1) => {
-    const p = tw.at(h, t), q = tw.at(h, Math.min(tw.end, t + 0.05)), r = tw.at(h, Math.max(0, t - 0.05));
+    const p = tw.at(h, t), q = tw.at(h, t + 0.05), r = tw.at(h, Math.max(0, t - 0.05));
     const vx = q.x - r.x, vy = q.y - r.y, v = Math.hypot(vx, vy), sp = v / (0.1 * tw.T / 1000);
     if (sp < 1.5 || reduce) return add(p, off);
     const k = clamp(ramp, 0, 1) * Math.min(1, (sp - 1.5) / 4) * (0.4 + 0.6 * Math.abs(Math.sin(t * tw.T / 1000 * Math.PI * 2.1)));
@@ -494,17 +543,21 @@ export function Motion() {
   };
   S.update = now => {
     const tw = S.tw; if (!tw) return;
-    const t = (now - tw.t0) / tw.T; S.p = t;
-    const run = (P0, arr) => arr.forEach((p, i) => { const u = clamp((t - p.d0) / (p.d1 - p.d0), 0, 1); P0[i] = bez(p.a, p.c, p.z, p.mover ? eIO(u) : eOut(u)); });
+    const t = Math.max(0, now - tw.t0) / tw.T; S.p = tw.over || tw.glide ? 9 : t;
+    const run = (P0, arr) => arr.forEach((p, i) => { P0[i] = pos(p, t); });
     run(S.team, tw.pT); if (tw.pO && S.opp) run(S.opp, tw.pO);
-    const b = tw.ball, tc = clamp(t, 0, tw.end), hd = tw.H ? Math.max(1, (tw.H.opp ? tw.pO : tw.pT)[tw.H.i].d1) : 1;
+    if (tw.glide) { const u = pace(clamp(t, 0, 1), 0.5, 0.5); S.ball = bez(tw.ball.a, null, tw.B, u); if (t >= 1) { S.ball = { ...tw.B }; S.tw = null; S.holder = tw.R; } return; }
+    const b = tw.ball, tc = t, hd = tw.H ? Math.max(1, (tw.H.opp ? tw.pO : tw.pT)[tw.H.i].d1) : 1;
     S.inFlight = false; S.loft = 0;
     if (b.kind === 'dribble') { const u = clamp(tc / hd, 0, 1), off = { x: tw.offA.x + (tw.offZ.x - tw.offA.x) * eIO(u), y: tw.offA.y + (tw.offZ.y - tw.offA.y) * eIO(u) }; S.ball = feet(tw, tw.H, off, tc, Math.min(tc, hd - tc) / 0.08); S.holder = tw.H; }
     else if (b.kind === 'still') { S.ball = { ...tw.B }; S.holder = null; }
     else if (tc < b.s) { S.ball = tw.H ? feet(tw, tw.H, tw.offA, tc, Math.min(tc, b.s - tc) / 0.08) : { ...b.a }; S.holder = tw.H; }
-    else if (tc < b.e) { const ub = (tc - b.s) / (b.e - b.s); S.inFlight = true; S.holder = null; S.ball = bez(b.a, b.c, b.z, b.loft ? ub : eOut(ub)); S.loft = b.loft ? Math.sin(Math.PI * ub) : 0; }
-    else { S.ball = tw.R ? feet(tw, tw.R, tw.offZ, tc, Math.min(tc - b.e, tw.end - tc) / 0.08) : { ...tw.B }; S.holder = tw.R; }
-    if (t >= tw.end) { S.ball = { ...tw.B }; S.tw = null; S.inFlight = false; S.loft = 0; S.p = 9; S.holder = tw.R || (b.kind === 'dribble' ? tw.H : null); tw.done && tw.done(); }
+    else if (tc < b.e) { const ub = (tc - b.s) / (b.e - b.s); S.inFlight = true; S.holder = null; S.ball = bez(b.a, b.c, b.z, b.loft ? ub : ub * (1.28 - 0.28 * ub)); S.loft = b.loft ? 4 * ub * (1 - ub) * b.high : 0; } /* a pass along the ground slows a little on the grass and still arrives with pace */
+    else { S.ball = tw.R ? feet(tw, tw.R, tw.offZ, tc, Math.min(tc - b.e, tw.end - tc) / 0.08) : { ...tw.B }; S.holder = tw.R;
+      if (b.loft) { const x = (tc - b.e) * tw.sec / 0.32; if (x < 1) S.loft = 0.36 * x * (1 - x); } /* a ball out of the air bounces once under his foot */
+    }
+    if (t >= tw.end && !tw.over) { tw.over = true; S.p = 9; tw.done && tw.done((tw.end - 1) * tw.T); }
+    if (tw.over && t > tw.end + 3) S.tw = null;
   };
   const drift = (i, opp, t) => { if (reduce || S.still) return { x: 0, y: 0 }; const j = i + (opp ? 31 : 0), A = i === 0 ? 0.18 : 0.5; return { x: A * (0.6 * Math.sin(t * (0.55 + rnd(j, 3) * 0.5) + rnd(j, 4) * 6.28) + 0.4 * Math.sin(t * (1.1 + rnd(j, 5) * 0.6) + rnd(j, 6) * 6.28)), y: A * (0.6 * Math.cos(t * (0.5 + rnd(j, 7) * 0.5) + rnd(j, 8) * 6.28) + 0.4 * Math.sin(t * (1 + rnd(j, 9) * 0.7) + rnd(j, 10) * 6.28)) }; };
   S.frame = now => {
@@ -513,8 +566,10 @@ export function Motion() {
     const O = S.opp ? S.opp.map((p, i) => { const d = drift(i, true, t); return { x: p.x + d.x, y: p.y + d.y }; }) : null;
     let B = { ...S.ball }; if (S.holder && !S.inFlight) { const d = drift(S.holder.i, S.holder.opp, t); B.x += d.x; B.y += d.y; }
     /* a shot has been released this step: the stage may play its shot cam (stage.js) */
-    const tw = S.tw, sb = tw && tw.ball, sh = sb && sb.shot && !S.still && S.p >= sb.s && tw.H ? { a: sb.a, z: sb.z, who: tw.H.i, out: sb.out } : null;
-    return { T, O, B, lift: S.loft, p: S.p, shot: sh };
+    const tw = S.tw, sb = tw && !tw.over && !tw.glide && tw.ball, sh = sb && sb.shot && !S.still && S.p >= sb.s && tw.H ? { a: sb.a, z: sb.z, who: tw.H.i, out: sb.out } : null;
+    /* who strikes the ball in this step, and how long until he does (ms; negative once he has) */
+    const kick = sb && sb.kind === 'pass' && tw.H ? { i: tw.H.i, opp: tw.H.opp, ms: (sb.s - S.p) * tw.sec * 1000, to: sb.z } : null;
+    return { T, O, B, lift: S.loft, p: S.p, shot: sh, kick };
   };
   return S;
 }
