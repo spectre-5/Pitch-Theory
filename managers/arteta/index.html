@@ -108,7 +108,7 @@
     <div class="row" id="pSeqCtl"><button class="btn" id="pPrev" aria-label="Previous step">←</button><button class="btn" id="pPlay">Pause</button><button class="btn" id="pNext" aria-label="Next step">→</button><span class="small" id="pStepNo">Step 2 of 6</span></div>
     <div class="row" id="pRepCtl" hidden="" style="flex:1 1 360px"><button class="btn" id="rPlay">Play</button><input class="scrub" id="rScrub" type="range" min="0" max="1000" value="0" aria-label="Move timeline"><span class="small" id="rTime">0.0 s</span><select class="sel" id="rSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected="">1×</option><option value="2">2×</option></select><a class="btn" id="rYT" href="https://www.youtube.com" target="_blank" rel="noopener">Watch the goal ↗</a></div>
     <div class="row">
-      <div class="seg" role="group" aria-label="View"><button data-mode="3d" aria-pressed="true">3D camera</button><button data-mode="2d" aria-pressed="false">Whiteboard</button></div>
+      <div class="seg" role="group" aria-label="View"><button data-mode="3d" aria-pressed="true">3D camera</button><button data-mode="2d" aria-pressed="false">Whiteboard</button></div><div class="seg looks" role="group" aria-label="Players"><button data-players="markers" aria-pressed="true">Markers</button><button data-players="models" aria-pressed="false">Player models</button></div>
       <label class="chk"><input type="checkbox" id="pShadow" checked=""> Cover shadows</label>
       <label class="chk"><input type="checkbox" id="pSpace"> Space map</label>
     </div>
@@ -146,7 +146,7 @@
   <div id="stV"></div>
   <div class="ctl">
     <div class="row"><button class="btn" id="vPrev" aria-label="Previous step">←</button><button class="btn" id="vPlay">Play</button><button class="btn" id="vNext" aria-label="Next step">→</button></div>
-    <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="3d" aria-pressed="true">3D camera</button><button data-mode="2d" aria-pressed="false">Whiteboard</button></div><label class="chk"><input type="checkbox" id="vShadow" checked> Cover shadows</label><label class="chk"><input type="checkbox" id="vSpace" checked> Space map</label></div>
+    <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="3d" aria-pressed="true">3D camera</button><button data-mode="2d" aria-pressed="false">Whiteboard</button></div><div class="seg looks" role="group" aria-label="Players"><button data-players="markers" aria-pressed="true">Markers</button><button data-players="models" aria-pressed="false">Player models</button></div><label class="chk"><input type="checkbox" id="vShadow" checked> Cover shadows</label><label class="chk"><input type="checkbox" id="vSpace" checked> Space map</label></div>
   </div>
   <div class="vs-out">
     <div><p id="vsHead"></p><p class="big" id="vsBig"></p><p id="vsVerdict" class="muted"></p></div>
@@ -222,7 +222,7 @@
   <div class="page-head"><h1>How it works</h1><p>What the pictures are, where the information comes from, and what the site can and cannot use.</p></div>
   <div class="prose">
     <h2>A match camera, and a whiteboard</h2>
-    <p>Every manager plays on the same stage. The 3D view follows the ball like a broadcast camera, slows down and draws on the key moment, and shows cover shadows: the passing lanes each defender blocks just by where he stands. The whiteboard shows exactly the same move from above, drawn in marker, for anyone who prefers a flat diagram.</p>
+    <p>Every manager plays on the same stage. The 3D view follows the ball like a broadcast camera, slows down and draws on the key moment, and shows cover shadows: the passing lanes each defender blocks just by where he stands. You can watch with plain markers, which keep the team’s shape easy to read, or switch to player models that run and pass. The whiteboard shows exactly the same move from above, drawn in marker, for anyone who prefers a flat diagram.</p>
     <p>Every manager has full moves of three to six steps for every phase, with versions such as Arteta’s 2023–24 and 2025–26 build-ups. The Legends section adds ten retired or late coaches, from Rinus Michels to Louis van Gaal, built the same way and dated to the team they are best known for.</p>
     <h2>How players move</h2>
     <p>Runners start first and move along curved paths. Players near the ball react sooner than those far away. A pass is timed to reach the runner as he arrives, and long balls lift off the pitch. As the ball moves up the pitch, the players behind it follow: a team attacking the box keeps its rest defence up around the halfway line, not back near its own box. A defending side never drops behind its six-yard line; the block squeezes instead. The keeper stands between his line and about 20 m out, depending on his back line.</p>

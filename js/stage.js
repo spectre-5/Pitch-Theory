@@ -10,6 +10,9 @@ try { const q = parseFloat(localStorage.getItem('pt-speed')); if (q >= .5 && q <
 export const setSpeed = v => { speed.v = clamp(v, .5, 3); try { localStorage.setItem('pt-speed', String(speed.v)); } catch (_) {} speed.subs.forEach(f => f()); };
 const HAIR = ['#2a1d14', '#15110e', '#4a3322', '#1d1713', '#6b4a2c'];
 const shades = {}, shade = (h, k) => shades[h + k] || (shades[h + k] = `rgb(${hex(h).map(v => Math.round(v * k)).join()})`);
+/* how players are drawn on the 3D camera, on every page: 'markers' or 'models' */
+export const players = { v: 'markers' };
+try { if (localStorage.getItem('pt-players') === 'models') players.v = 'models'; } catch (_) {}
 export function Stage(host, opts = {}) {
   const id = 'st' + (++stageN);
   host.innerHTML = `<div class="screen"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Whiteboard view of the move" hidden></svg>
@@ -170,7 +173,7 @@ export function Stage(host, opts = {}) {
     let zoom = c.z0 + (zoom1 - c.z0) * swing; zoom *= 1 + .05 * clamp((t - TS) / THOLD, 0, 1) + .12 * fe;
     const hitAge = t - tHit; if (hitAge > 0 && c.out === 'goal') { const sh = Math.exp(-hitAge / 160) * Math.sin(hitAge / 18) * .05; C.x += sh * -c.v.y; C.y += sh * c.v.x; C.z += sh * .6; }
     const trail = []; if (tf > 0) for (let i = 0; i < 14; i++) { const q = ballAt(c, t - i * 30); if (t - i * 30 < TS + THOLD) break; trail.push(q); }
-    const K = { C, tg, zoom, ball, trail, bars: swing * clamp((tEnd - t) / 250, 0, 1), net: null, label: null };
+    const K = { C, tg, zoom, ball, trail, swing, bars: swing * clamp((tEnd - t) / 250, 0, 1), net: null, label: null };
     if (c.out === 'goal' && hitAge > 0) K.net = { gx: c.gx, d: c.d, y: c.e.y, z: clamp(c.e.z, .2, 1.9), age: hitAge, amp: 1.1 * Math.exp(-hitAge / 420) };
     const lt = c.out === 'goal' ? tHit + 120 : TS + THOLD + TF + 100;
     if (t > lt) K.label = { text: { goal: 'Goal!', saved: 'Saved', blocked: 'Blocked', wide: 'Wide' }[c.out] || '', age: t - lt };
@@ -333,7 +336,14 @@ export function Stage(host, opts = {}) {
     (dc.float || []).forEach(i => { const q = F.T[i]; c3.save(); c3.strokeStyle = 'rgba(143,240,180,.85)'; c3.lineWidth = Math.max(1.5, W / 420); c3.setLineDash([W / 160, W / 200]); poly(circlePts(q.x, q.y, 2.3)); c3.stroke(); c3.restore(); });
     const figs = [...F.T.map((q, i) => ({ q, mine: true, i })), ...(F.O || []).map((q, i) => ({ q, mine: false, i }))].map(o => ({ ...o, z: pr(o.q.x, o.q.y).s })).sort((a, b) => a.z - b.z);
     if (K) kNet();
-    figs.forEach(({ q, mine, i }) => figure(q, mine, i));
+    /* markers or player models, as the visitor chose. The shot cam is close enough to need bodies, so it always ends up on
+       the models: they fade in for the markers while the camera swings down. */
+    const body = players.v === 'models' ? 1 : K ? clamp((K.swing - .3) / .4, 0, 1) : 0;
+    figs.forEach(({ q, mine, i }) => {
+      if (body < 1) { c3.globalAlpha = 1 - body; marker(q, mine, i); }
+      if (body > 0) { c3.globalAlpha = body; figure(q, mine, i); }
+      c3.globalAlpha = 1;
+    });
     if (K) kExtras();
     if (!K && kb.tr.length > 2 && F.lift < .02) { const n = kb.tr.length; c3.save(); c3.lineCap = 'round'; for (let i = 1; i < n; i++) { const a = pr(kb.tr[i - 1].x, kb.tr[i - 1].y, .15), b = pr(kb.tr[i].x, kb.tr[i].y, .15), u = 1 - (now - kb.tr[i].t) / 300; if (u <= 0) continue; c3.strokeStyle = `rgba(255,255,255,${(.4 * u).toFixed(3)})`; c3.lineWidth = Math.max(1.5, b.s * .3 * u); c3.beginPath(); c3.moveTo(a.x, a.y); c3.lineTo(b.x, b.y); c3.stroke(); } c3.restore(); }
     const BP = K ? K.ball : { x: F.B.x, y: F.B.y, z: .11 + F.lift * 5 }, bh = pr(BP.x, BP.y, BP.z), bg = pr(BP.x, BP.y, 0), br = Math.max(2, bg.s * (K ? .13 : .22));
@@ -341,6 +351,23 @@ export function Stage(host, opts = {}) {
     c3.fillStyle = '#fff'; c3.beginPath(); c3.arc(bh.x, bh.y - br, br, 0, Math.PI * 2); c3.fill();
     const vg = c3.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c3.fillStyle = vg; c3.fillRect(0, 0, W, H);
     if (K) kOver();
+    /* one marker: a plain upright piece in the team colour. It tips a little into a run, and a short arc on the grass shows
+       which way he is facing. */
+    function marker(q, mine, i) {
+      const k = K22[mine ? i : i + 11], f = k.f || 0, tip = k.amp * .32 * k.back, g = pr(q.x, q.y), hd = pr(q.x + Math.cos(f) * tip, q.y + Math.sin(f) * tip, 1.9), r = Math.max(2, g.s * .55); if (K && (g.zc < 3.5 || hd.zc < 3.5)) return;
+      const col = mine ? (i ? X.team.kit : X.team.gk) : (i ? X.team.opp3 : '#f2c300');
+      c3.lineCap = 'round';
+      c3.fillStyle = 'rgba(0,0,0,.35)'; c3.beginPath(); c3.ellipse(g.x + r * .6, g.y + r * .15, r * 1.3, r * .5, 0, 0, Math.PI * 2); c3.fill();
+      c3.strokeStyle = 'rgba(255,255,255,.62)'; c3.lineWidth = Math.max(1.2, r * .2); poly(circlePts(q.x, q.y, 1.35, f - .62, f + .62, 10), 1); c3.stroke();
+      c3.strokeStyle = col; c3.lineWidth = r * 1.5; c3.beginPath(); c3.moveTo(g.x, g.y - r * .4); c3.lineTo(hd.x, hd.y + r * .9); c3.stroke();
+      if (lum(col) > 0.85) { c3.strokeStyle = 'rgba(0,0,0,.18)'; c3.lineWidth = Math.max(1, r * .18); c3.beginPath(); c3.moveTo(g.x + r * .75, g.y - r * .4); c3.lineTo(hd.x + r * .75, hd.y + r * .9); c3.stroke(); }
+      c3.fillStyle = mine ? '#f0c8a8' : '#d9b08c'; c3.beginPath(); c3.arc(hd.x, hd.y, r * .62, 0, Math.PI * 2); c3.fill();
+      if (!K && mine && X.labels && r > 4) tagName(i, hd.x, hd.y - r * 1.1, r);
+    }
+    function tagName(i, x, y, r) {
+      c3.font = `700 ${Math.round(Math.max(r * 1.2, 10 * (cv3.width / cv3.clientWidth || 1)))}px "Big Shoulders",sans-serif`; /* never under 10 px on screen */
+      c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', x, y);
+    }
     /* one player: legs, body, arms and head from a handful of strokes. Drawn a little larger than life so the shape of a
        run still reads from the stand; plain team colours only. */
     function figure(q, mine, i) {
@@ -371,7 +398,7 @@ export function Stage(host, opts = {}) {
       hand(near);
       const hd = J(lean * 1.25 + .03, 0, 1.74 + bob), hr = Math.max(1.6, .155 * S * px); c3.fillStyle = skin; c3.beginPath(); c3.arc(hd.x, hd.y, hr, 0, Math.PI * 2); c3.fill();
       c3.fillStyle = HAIR[(i * 7 + (mine ? 0 : 3)) % HAIR.length]; const hb = J(lean * 1.25 - .02, 0, 1.79 + bob), an = Math.atan2(hb.y - hd.y, hb.x - hd.x); c3.beginPath(); c3.arc(hd.x, hd.y, hr * 1.04, an - 1.45, an + 1.45); c3.fill();
-      if (!K && mine && X.labels && r > 4) { c3.font = `700 ${Math.round(Math.max(r * 1.2, 10 * (cv3.width / cv3.clientWidth || 1)))}px "Big Shoulders",sans-serif`; /* never under 10 px on screen */ c3.textAlign = 'center'; c3.fillStyle = '#fff'; c3.fillText(X.lab[i] || '', g.x + (hd.x - g.x) * .8, pr(q.x, q.y, 1.95 * S).y - r * .5); }
+      if (!K && mine && X.labels && r > 4) tagName(i, g.x + (hd.x - g.x) * .8, pr(q.x, q.y, 1.95 * S).y - r * .5, r);
     }
     function kNet() {
       const nt = K.net;
@@ -434,9 +461,12 @@ export function bind(stage, motion, getInfo, ui, end) {
 }
 export let savedMode = '3d'; try { savedMode = localStorage.getItem('pt-mode') || '3d'; } catch (_) {}
 export function wireMode(root, stage, onChange) {
-  const btns = root.querySelectorAll('.seg button');
-  const set = m => { stage.setMode(m); btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m))); };
+  const btns = root.querySelectorAll('[data-mode]'), looks = root.querySelector('.looks');
+  /* the whiteboard has its own discs, so the choice of players only shows with the 3D camera */
+  const set = m => { stage.setMode(m); looks.hidden = m !== '3d'; btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m))); };
   btns.forEach(b => b.onclick = () => { set(b.dataset.mode); savedMode = b.dataset.mode; try { localStorage.setItem('pt-mode', b.dataset.mode); } catch (_) {} onChange && onChange(); });
-  set(savedMode);
+  const mark = () => document.querySelectorAll('[data-players]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.players === players.v)));
+  looks.onclick = e => { const b = e.target.closest('[data-players]'); if (!b) return; players.v = b.dataset.players; try { localStorage.setItem('pt-players', players.v); } catch (_) {} mark(); };
+  mark(); set(savedMode);
   return set;
 }

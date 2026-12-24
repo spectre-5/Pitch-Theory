@@ -57,6 +57,14 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > w) errs.push(`${v} scrolls sideways at ${w}px (${sw}px wide)`);
   }
+  /* markers or player models: markers first, the choice is kept from page to page, and it hides on the whiteboard */
+  const looks = v => pg.evaluate(v => { const e = document.querySelector(`#${v} .looks`); return e.hidden ? 'hidden' : e.querySelector('[aria-pressed="true"]').dataset.players; }, v);
+  await go('/managers/klopp/', 600); await pg.click('#v-profile [data-mode="3d"]');
+  if (await looks('v-profile') !== 'markers') errs.push('players do not start as markers');
+  await pg.click('#v-profile [data-players="models"]'); await pg.waitForTimeout(200);
+  await go('/versus/', 600); if (await looks('v-versus') !== 'models') errs.push('the choice of player models was not kept');
+  await pg.click('#v-versus [data-mode="2d"]'); if (await looks('v-versus') !== 'hidden') errs.push('the choice of players shows on the whiteboard');
+  await pg.click('#v-versus [data-mode="3d"]'); await pg.click('#v-versus [data-players="markers"]');
   /* an address with no page: a 404 status and the "Off the pitch" page with the site's navigation */
   probing = true;
   for (const p of ['/managers/nope/', '/no-such-page']) {
