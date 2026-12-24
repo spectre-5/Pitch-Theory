@@ -110,7 +110,8 @@ k0=B.ORDER[0]
 home=f'''<main data-k=""><section class="pick"><h1>The course</h1><p>Learn to read a football match, one short lesson at a time. Start from nothing, or jump in anywhere.</p>
 <a class="now" href="{url(k0)}"><span>Start here</span><b>{B.INFO[k0][0]}</b></a>{links(B.shelf)}{B.MINE}
 <p class="also"><a href="/course/glossary/">Glossary</a> <a href="/course/sources/">Sources</a></p><p class="fine">These are lessons for fans, not a coaching qualification. The moves are examples we drew, unless a lesson names the match.</p></section></main>'''
-page('','Learn football tactics: the course',f'Learn to read a football match in {len(B.ORDER)} short lessons, with drawings, boards you can play, and a badge to earn at the end of each level.',home,start=True)
+BEST=[q for q in B.QS[1] if q['id'] in ('9a','2a','5a','4a','1b','1a','10a')] # the ones the coat's moment can play back
+page('','Learn football tactics: the course',f'Learn to read a football match in {len(B.ORDER)} short lessons, with drawings, boards you can play, and a badge to earn at the end of each level.',home,{'best':BEST},start=True)
 # ---------- the glossary: a term, what it means, and the lesson that teaches it
 terms=json.loads(R('terms.json')); rows=''
 for i,(t,d,l,*x) in sorted(terms.items(),key=lambda e:e[1][0].lower()):
@@ -132,10 +133,14 @@ notes=R('notes.js')
 notes=notes[:notes.index('/* light by default, whatever the device is set to')]
 notes=swap(notes,("document.querySelector('main:not([hidden])')","document.querySelector('main')"))
 chal=swap(R('challenge.js'),('href="#${k}"','href="/course/${k}/"'),('href="#${FIRST[N+1]}"','href="/course/${FIRST[N+1]}/"'),("'https://pitch-theory.spectre-dev-9.workers.dev/build-your-tactics/?t='","'/build-your-tactics/?t='"),("a.hash.slice(1)","a.pathname.split('/')[2]"),
+ ("won(true,got,miss);shelfBadges()}","shelfBadges();const end=()=>won(true,got,miss);if(N!==1)return end();MO().then(m=>m.play(KIT,{questions:QS[1],right:r.ids.filter((_,i)=>r.res[i]),got},end)).catch(end)}\n/* on a preview, ?moment=1 plays the moment without the challenge */\nconst tryIt=()=>{if(location.hostname==='pitch-theory.spectre-dev-9.workers.dev'||N!==1||new URLSearchParams(location.search).get('moment')!=='1')return;save(p=>{p.badges={...p.badges,1:Date.now()}});MO().then(m=>m.play(KIT,{questions:QS[1],right:['9a'],got:8},()=>won(true,8,[])))};"),
+ ("page.used=false;intro()}","page.used=false;intro();tryIt()}"),
+ ("What it opens: ${Badges.OPENS[N-1]}","Something to play: ${Badges.OPENS[N-1]}"),
+ ("const h=TL().querySelector('.won').firstElementChild,go=()=>{","const h=TL().querySelector('.won').firstElementChild;if(N===1){const b=TL().querySelector('.won button');b.textContent='Live it again';b.onclick=()=>MO().then(m=>{const r=my(load());m.play(KIT,{questions:QS[1],right:r?r.ids.filter((_,i)=>r.res[i]):['9a'],got},()=>won(true,got,miss))});MO().then(m=>m.hang(KIT,h));return}const go=()=>{"),
  ("It isn’t ready yet, and it will open here when it is.</p>",'</p><p><a class="big" href="/course/${OPEN[N-1]}/">Open ${Badges.OPENS[N-1]}</a></p>'),
- ("<small>${b[k+1]?'Earned':'Level '+(k+1)}</small></li>","<small>${b[k+1]?'Earned':'Level '+(k+1)}</small><a href=\"/course/${OPEN[k]}/\">${b[k+1]?'Open':'Opens'} ${Badges.OPENS[k].replace(' 37','\\u00a037')}</a></li>"),
- ("const PASS=8,","const OPEN=['ball-hidden','repair-shop','tied-hands','mystery-manager','manager-37'],PASS=8,"),
- ("function shelfBadges(){","function shelfBadges(){if(!document.querySelector('.mine'))return;"))
+ ("<small>${b[k+1]?'Earned':'Level '+(k+1)}</small></li>","<small>${b[k+1]?'Earned':'Level '+(k+1)}</small><a href=\"/course/${OPEN[k]}/\">${b[k+1]?'Play':'Unlocks'} ${Badges.OPENS[k].replace(' 37','\\u00a037')}</a></li>"),
+ ("const PASS=8,","const MO=()=>import('./course-moment.js'),KIT={Board,start,run,esc,Badges},OPEN=['ball-hidden','repair-shop','tied-hands','mystery-manager','manager-37'],PASS=8,"),
+ ("function shelfBadges(){","function shelfBadges(){const mine=document.querySelector('.mine');if(!mine)return;let g=mine.querySelector('.pegs');if(!g){g=document.createElement('div');g.className='pegs';mine.querySelector('p').after(g)}const me=load(),again=()=>MO().then(m=>m.play(KIT,{questions:PAGE.best,right:me.t1?.res.length===10?me.t1.ids.filter((_,i)=>me.t1.res[i]):['9a'],got:Math.max(8,(me.t1?.res||[]).filter(Boolean).length)},()=>shelfBadges()));MO().then(m=>m.peg(KIT,g,again)).catch(()=>{});"))
 js=f'''/* Written by content/course/build_site.py from the files in content/course/. Edit those, then run npm run course.
    What a page needs (its boards or its questions) sits in the page itself, in #page. */
 const PAGE=JSON.parse(document.getElementById('page').textContent),{{M,L1,QS,FINAL,FIRST,TITLES}}=PAGE;
@@ -144,5 +149,5 @@ const PAGE=JSON.parse(document.getElementById('page').textContent),{{M,L1,QS,FIN
 {notes}
 {R("badges.js")}{chal}{R("site.js")}'''
 (root/'js/course.js').write_text(js)
-(root/'css/course.css').write_text('/* Written by content/course/build_site.py from notes.css, challenge.css, site.css and rewards.css in content/course/. Edit those, then run npm run course. */\n'+R('notes.css')+R('challenge.css')+R('site.css')+R('rewards.css'))
+(root/'css/course.css').write_text('/* Written by content/course/build_site.py from notes.css, challenge.css, site.css, rewards.css and moment.css in content/course/. Edit those, then run npm run course. */\n'+R('notes.css')+R('challenge.css')+R('site.css')+R('rewards.css')+R('moment.css'))
 print(f'{len(B.ORDER)} lessons, {len(B.LEVELS)} challenges, {len(terms)} glossary terms, {len(LINKS)} managers and articles linked.')

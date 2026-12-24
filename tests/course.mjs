@@ -111,9 +111,16 @@ for (const name of Object.keys(SIZES)) {
     };
     await play(6); if (!/Six out of ten/.test(await p.textContent('.test h1'))) errs.push(`${name} level ${n}: six right should not pass`);
     const first = seen.splice(0); if (n === 1) await shot('6-missed', true);
-    await play(9); await p.waitForTimeout(700); await fits(); if (seen.some(x => first.includes(x))) errs.push(`${name} level ${n}: the second try repeats a question`);
+    await play(9);
+    if (n === 1) { /* the evening the coat arrives, by keyboard: nothing behind it can be reached, and the name is sewn on */
+      await p.waitForSelector('.mo-door .big'); if (!await p.evaluate(() => document.activeElement.matches('.mo-door .big'))) errs.push(`${name}: the moment does not take the focus`);
+      await p.keyboard.press('Shift+Tab'); if (!await p.evaluate(() => !!document.activeElement.closest('.mo'))) errs.push(`${name}: Tab leaves the moment`); await p.click('.mo-door .big');
+      await p.waitForSelector('.mo form', { timeout: 25000 }); await p.fill('[name=n]', '  '); await p.keyboard.press('Enter'); if (!await p.textContent('.mo-e')) errs.push(`${name}: a coat without a name`); await p.fill('[name=n]', 'Nut & <b>'); await p.keyboard.press('Enter'); await p.waitForSelector('.mo-b'); await shot('7-coat'); await p.click('.mo-b .big');
+      await p.waitForSelector('.won .coat'); if (!/Nut & <b>/.test(await p.textContent('.won .c-sew'))) errs.push(`${name}: the name is not on the coat`); if (await p.locator('.mo').count()) errs.push(`${name}: the moment stays open`);
+    }
+    await p.waitForTimeout(700); await fits(); if (seen.some(x => first.includes(x))) errs.push(`${name} level ${n}: the second try repeats a question`);
     await shot(`7-badge-${n}`); const won = await p.evaluate(() => Object.keys(JSON.parse(localStorage['pt-learn']).badges).join()); if (won !== String(n)) errs.push(`${name} level ${n}: badge ${won}`);
-    await p.click('#back'); await at('/course/'); if (n === 1) await shot('8-course-badge', true);
+    await p.click('#back'); await at('/course/'); if (n === 1) { await p.waitForSelector('.peg [data-p=pic]'); await shot('8-course-badge', true); }
     await cx.close();
   }
 }
