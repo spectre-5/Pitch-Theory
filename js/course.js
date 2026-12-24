@@ -67,6 +67,10 @@ function arrow([p, q, k], r, z) {
   return `<g class="cb-a a-${k}"><path class="cb-ln" d="${line}"/>${head}</g>`;
 }
 
+/* a player speeds up, runs, and slows into place; a pass leaves at once and slows a little on the way */
+const stride = u => { const g = x => x * x * x * (1 - x / 2), a = .3, b = .42, A = 1 - (a + b) / 2; return u < a ? a * g(u / a) / A : u < 1 - b ? (u - a / 2) / A : (1 - b - a / 2 + b * ((u - 1 + b) / b - g((u - 1 + b) / b))) / A; };
+const roll = u => u * (1.28 - .28 * u);
+
 class Board {
   constructor(host, sc, { max } = {}) {
     this.sc = sc; this.host = host; this.tok = 0; this.max = max;
@@ -90,6 +94,15 @@ class Board {
     this.ball.setAttribute('r', f(this.r * .46)); this.place(this.st); if (this.onsize) this.onsize();
   }
   at(id, p) { this.el[id].setAttribute('transform', `translate(${f(p[0])} ${f(p[1])})`); }
+  /* new arrows, zones and marks are drawn in rather than switched on */
+  drawIn(zones) {
+    if (reduce || !this.ga.animate) return;
+    const slow = { duration: 420, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' };
+    this.ga.querySelectorAll('.a-run .cb-ln,.a-press .cb-ln').forEach(e => { const L = e.getTotalLength() / this.k * 1.05; e.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }], slow); });
+    this.ga.querySelectorAll('.cb-h,.cb-bar').forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 300, fill: 'backwards' }));
+    this.ga.querySelectorAll('.a-pass .cb-ln,.a-carry .cb-ln,.a-ray .cb-ln').forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'backwards' }));
+    [...(zones ? this.gz.children : []), ...this.gg.children].forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }));
+  }
   bpos(st, p) { return st.P[st.hold].s === 'O' ? [p[0] - this.r * .95, p[1] + this.r * .75] : [p[0] + this.r * .95, p[1] + this.r * .75]; }
   setBall(p) { this.ball.style.display = p ? '' : 'none'; if (p) { this.ball.setAttribute('cx', f(p[0])); this.ball.setAttribute('cy', f(p[1])); } }
   marks(st) {
@@ -106,11 +119,26 @@ class Board {
   /* move from the state on the board to the next one */
   async to(st, ms) {
     const a = this.st; if (reduce || !a) { this.show(st); return true; }
-    const tok = ++this.tok, far = Math.max(0, ...st.arrows.map(x => Math.hypot(x[1][0] - x[0][0], x[1][1] - x[0][1]))), T = ms || (far ? clamp(500 + far * 45, 700, 1500) : 0);
-    this.st = st; this.marks(st);
+    const tok = ++this.tok, far = Math.max(0, ...st.arrows.map(x => Math.hypot(x[1][0] - x[0][0], x[1][1] - x[0][1]))), T = ms || (far ? clamp(520 + far * 45, 720, 1600) : 0), was = this.gz.innerHTML;
+    this.st = st; this.marks(st); this.drawIn(this.gz.innerHTML !== was);
     if (T && a.hold && st.hold) {
-      const A = this.bpos(a, a.P[a.hold].p), Z = this.bpos(st, st.P[st.hold].p);
-      await new Promise(done => { const t0 = performance.now(), go = now => { if (this.tok !== tok) return done(); const u = clamp((now - t0) / T, 0, 1), e = eIO(u); for (const id in st.P) this.at(id, mix(a.P[id].p, st.P[id].p, e)); this.setBall(mix(A, Z, e)); if (u < 1) requestAnimationFrame(go); else done(); }; requestAnimationFrame(go); });
+      /* The player on the ball goes first, the others a moment later and the opponents last, because they are reacting.
+         A pass is let go early and meets the receiver where they are by then, so nobody waits for the ball to stop. */
+      const from = a.hold, to = st.hold, pass = from !== to, ids = Object.keys(st.P), A = this.bpos(a, [0, 0]), Z = this.bpos(st, [0, 0]);
+      const wait = {}; let n = 0; ids.forEach(id => { wait[id] = id === from || id === to ? 0 : st.P[id].s === 'O' ? .13 + .03 * (n++ % 3) : .04 + .03 * (n++ % 3); });
+      const where = (id, u) => mix(a.P[id].p, st.P[id].p, stride(clamp((u - wait[id]) / (1 - wait[id]), 0, 1))), add = (p, o) => [p[0] + o[0], p[1] + o[1]];
+      const long = Math.hypot(st.P[to].p[0] - a.P[from].p[0], st.P[to].p[1] - a.P[from].p[1]), s0 = .06, s1 = pass ? clamp(s0 + (220 + long * 17) / T, .4, .94) : 1, off = add(where(from, s0), A), end = add(where(to, s1), Z);
+      const carried = !pass && Math.hypot(st.P[to].p[0] - a.P[to].p[0], st.P[to].p[1] - a.P[to].p[1]) > 2, dir = carried ? [st.P[to].p[0] - a.P[to].p[0], st.P[to].p[1] - a.P[to].p[1]].map(v => v / Math.hypot(st.P[to].p[0] - a.P[to].p[0], st.P[to].p[1] - a.P[to].p[1])) : null;
+      await new Promise(done => {
+        const t0 = performance.now(), go = now => {
+          if (this.tok !== tok) return done();
+          const u = clamp((now - t0) / T, 0, 1); for (const id of ids) this.at(id, where(id, u));
+          let b;
+          if (pass) b = u < s0 ? add(where(from, u), A) : u < s1 ? mix(off, end, roll((u - s0) / (s1 - s0))) : add(where(to, u), Z);
+          else { b = add(where(to, u), Z); if (carried) { const k = this.r * .55 * Math.abs(Math.sin(u * T / 1000 * Math.PI * 2)) * Math.sin(Math.PI * u); b = add(b, [dir[0] * k, dir[1] * k]); } }
+          this.setBall(b); if (u < 1) requestAnimationFrame(go); else done();
+        }; requestAnimationFrame(go);
+      });
       if (this.tok !== tok) return false;
     }
     for (const id in st.P) this.at(id, st.P[id].p); this.setBall(st.hold ? this.bpos(st, st.P[st.hold].p) : null);
@@ -245,7 +273,7 @@ function fieldArt(cv, seed) {
 /* Every picture in the book. A plate is <figure class="plate" data-p="name">; the matching function here draws it.
    Gold always marks the thing being passed: the note, the ball, the baton, the cake. */
 const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,60):ms));
-const tween=(ms,f,ok=()=>true)=>new Promise(r=>{if(reduce){f(1);return r(true)}const t0=performance.now(),go=n=>{if(!ok())return r(false);const u=clamp((n-t0)/ms,0,1);f(eIO(u));u<1?requestAnimationFrame(go):r(true)};requestAnimationFrame(go)});
+const tween=(ms,f,ok=()=>true)=>new Promise(r=>{if(reduce){f(1);return r(true)}const t0=performance.now(),go=n=>{if(!ok())return r(false);const u=clamp((n-t0)/ms,0,1);f(eIO(u),u);u<1?requestAnimationFrame(go):r(true)};requestAnimationFrame(go)});
 const mv=(e,x,y,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r})`),lerp=(a,b,t)=>a+(b-a)*t,bold=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const svg=(w,h,alt,x)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(alt)}">${x}</svg>`;
 /* people: from above (shoulders and head) and from the front */
@@ -343,8 +371,8 @@ function player(f){const home=new Map(),cones=[...f.querySelectorAll('[data-cone
  /* everybody starts where their own first path starts */
  const seen=new Set();beats.flat().forEach(([id,p,dx=0,dy=0])=>{if(seen.has(id))return;seen.add(id);const q=part(p).getPointAtLength(0);if(typeof dx!=='number'){dx=dy=0}mv(part(id),q.x+dx,q.y+dy)});
  if(cones.length){const q=at(part('b'));aim(...q)}if(out)out.textContent='';await wait(250);
- for(const b of beats){if(!ok())return;const T=b.map(([id,p,dx,dy])=>{const e=part(id),q=part(p),L=q.getTotalLength();return{e,q,L,from:at(e),z:q.getPointAtLength(0),c:dx==='cones',dx:typeof dx==='number'?dx:0,dy:dy||0}});
-  if(!await tween(clamp(400+Math.max(...T.map(t=>t.L))*3.4,600,1300),u=>T.forEach(t=>{const p=t.q.getPointAtLength(t.L*u),x=p.x+t.dx+(t.from[0]-t.z.x-t.dx)*(1-u),y=p.y+t.dy+(t.from[1]-t.z.y-t.dy)*(1-u);mv(t.e,x,y);if(t.c)aim(x,y)}),ok))return;await wait(200)}
+ for(const b of beats){if(!ok())return;const T=b.map(([id,p,dx,dy])=>{const e=part(id),q=part(p),L=q.getTotalLength();return{e,q,L,ball:id==='b'&&typeof dx!=='number'&&!b.some(o=>o[0]!=='b'&&o[1]===p),from:at(e),z:q.getPointAtLength(0),c:dx==='cones',dx:typeof dx==='number'?dx:0,dy:dy||0}});
+  if(!await tween(clamp(400+Math.max(...T.map(t=>t.L))*3.4,600,1300),(e,raw)=>T.forEach(t=>{/* a ball that is played on its own rolls off at once; people, and a ball at their feet, speed up and slow down */const u=t.ball?roll(raw):e,p=t.q.getPointAtLength(t.L*u),x=p.x+t.dx+(t.from[0]-t.z.x-t.dx)*(1-u),y=p.y+t.dy+(t.from[1]-t.z.y-t.dy)*(1-u);mv(t.e,x,y);if(t.c)aim(x,y)}),ok))return;await wait(200)}
  if(end&&ok()){if(!out){out=document.createElement('p');out.setAttribute('aria-live','polite');out.style.cssText='flex:1 0 100%;margin:0;min-height:0';f.querySelector('.ctl').append(out)}out.textContent=end}}}
 document.querySelectorAll('figure').forEach(f=>{const b=f.querySelectorAll('[data-play]');if(!b.length)return;const go=player(f);b.forEach(x=>x.onclick=()=>go(JSON.parse(x.dataset.play)))});
 document.querySelectorAll('.timing').forEach(h=>{/* when to run */
@@ -608,7 +636,11 @@ nextUp();openPage(here);
 /* a page brought back with the Back button shows what has been read since */
 addEventListener('pageshow',e=>{if(e.persisted){nextUp();openPage(here)}});
 /* the site's own light and dark button */
-document.getElementById('themeBtn').onclick=()=>{const m=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=m;try{localStorage.setItem('pt-theme',m)}catch{}};
+document.getElementById('themeBtn').onclick=()=>{const m=root.dataset.theme==='dark'?'light':'dark',go=()=>{root.dataset.theme=m};try{localStorage.setItem('pt-theme',m)}catch{}if(document.startViewTransition&&!reduce)document.startViewTransition(go);else go()};
+/* leaving before the fade between two pages has finished is fine, not an error */
+addEventListener('pageswap',e=>{const v=e.viewTransition;if(v)[v.ready,v.finished].forEach(p=>p.catch(()=>{}))});
+/* a caption's new words fade in under the board */
+if(!reduce)new MutationObserver(l=>{const seen=new Set();for(const m of l){const p=(m.target.nodeType===1?m.target:m.target.parentNode)?.closest?.('.cap p,.t-say');if(p&&!seen.has(p)&&p.animate){seen.add(p);p.animate([{opacity:.15,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})}}}).observe(document.querySelector('main'),{childList:true,subtree:true});
 /* the glossary's search box */
 {const f=document.getElementById('find');if(f)f.oninput=()=>{const q=f.value.trim().toLowerCase();let n=0;document.querySelectorAll('.list dl>div').forEach(d=>{d.hidden=!!q&&!d.textContent.toLowerCase().includes(q);n+=!d.hidden});document.getElementById('none').hidden=n>0}}
 fieldArt(document.querySelector('.lx-bg'),2);

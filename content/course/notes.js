@@ -1,7 +1,7 @@
 /* Every picture in the book. A plate is <figure class="plate" data-p="name">; the matching function here draws it.
    Gold always marks the thing being passed: the note, the ball, the baton, the cake. */
 const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,60):ms));
-const tween=(ms,f,ok=()=>true)=>new Promise(r=>{if(reduce){f(1);return r(true)}const t0=performance.now(),go=n=>{if(!ok())return r(false);const u=clamp((n-t0)/ms,0,1);f(eIO(u));u<1?requestAnimationFrame(go):r(true)};requestAnimationFrame(go)});
+const tween=(ms,f,ok=()=>true)=>new Promise(r=>{if(reduce){f(1);return r(true)}const t0=performance.now(),go=n=>{if(!ok())return r(false);const u=clamp((n-t0)/ms,0,1);f(eIO(u),u);u<1?requestAnimationFrame(go):r(true)};requestAnimationFrame(go)});
 const mv=(e,x,y,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r})`),lerp=(a,b,t)=>a+(b-a)*t,bold=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const svg=(w,h,alt,x)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(alt)}">${x}</svg>`;
 /* people: from above (shoulders and head) and from the front */
@@ -99,8 +99,8 @@ function player(f){const home=new Map(),cones=[...f.querySelectorAll('[data-cone
  /* everybody starts where their own first path starts */
  const seen=new Set();beats.flat().forEach(([id,p,dx=0,dy=0])=>{if(seen.has(id))return;seen.add(id);const q=part(p).getPointAtLength(0);if(typeof dx!=='number'){dx=dy=0}mv(part(id),q.x+dx,q.y+dy)});
  if(cones.length){const q=at(part('b'));aim(...q)}if(out)out.textContent='';await wait(250);
- for(const b of beats){if(!ok())return;const T=b.map(([id,p,dx,dy])=>{const e=part(id),q=part(p),L=q.getTotalLength();return{e,q,L,from:at(e),z:q.getPointAtLength(0),c:dx==='cones',dx:typeof dx==='number'?dx:0,dy:dy||0}});
-  if(!await tween(clamp(400+Math.max(...T.map(t=>t.L))*3.4,600,1300),u=>T.forEach(t=>{const p=t.q.getPointAtLength(t.L*u),x=p.x+t.dx+(t.from[0]-t.z.x-t.dx)*(1-u),y=p.y+t.dy+(t.from[1]-t.z.y-t.dy)*(1-u);mv(t.e,x,y);if(t.c)aim(x,y)}),ok))return;await wait(200)}
+ for(const b of beats){if(!ok())return;const T=b.map(([id,p,dx,dy])=>{const e=part(id),q=part(p),L=q.getTotalLength();return{e,q,L,ball:id==='b'&&typeof dx!=='number'&&!b.some(o=>o[0]!=='b'&&o[1]===p),from:at(e),z:q.getPointAtLength(0),c:dx==='cones',dx:typeof dx==='number'?dx:0,dy:dy||0}});
+  if(!await tween(clamp(400+Math.max(...T.map(t=>t.L))*3.4,600,1300),(e,raw)=>T.forEach(t=>{/* a ball that is played on its own rolls off at once; people, and a ball at their feet, speed up and slow down */const u=t.ball?roll(raw):e,p=t.q.getPointAtLength(t.L*u),x=p.x+t.dx+(t.from[0]-t.z.x-t.dx)*(1-u),y=p.y+t.dy+(t.from[1]-t.z.y-t.dy)*(1-u);mv(t.e,x,y);if(t.c)aim(x,y)}),ok))return;await wait(200)}
  if(end&&ok()){if(!out){out=document.createElement('p');out.setAttribute('aria-live','polite');out.style.cssText='flex:1 0 100%;margin:0;min-height:0';f.querySelector('.ctl').append(out)}out.textContent=end}}}
 document.querySelectorAll('figure').forEach(f=>{const b=f.querySelectorAll('[data-play]');if(!b.length)return;const go=player(f);b.forEach(x=>x.onclick=()=>go(JSON.parse(x.dataset.play)))});
 document.querySelectorAll('.timing').forEach(h=>{/* when to run */

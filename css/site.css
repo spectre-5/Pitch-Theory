@@ -814,9 +814,18 @@ header.top{view-transition-name:site-head}
 .tabbar{view-transition-name:site-tabs}
 ::view-transition-group(root){animation-duration:.24s}
 ::view-transition-old(root){animation:.16s ease-out both pt-out}
-::view-transition-new(root){animation:.26s cubic-bezier(.2,.7,.2,1) both pt-in}
+::view-transition-new(root){animation:.28s cubic-bezier(.2,.7,.2,1) both pt-in}
+/* the same fade runs between the app and the course, which are separate pages: each page opts in at the top of its head,
+   before any stylesheet has loaded */
 @keyframes pt-out{to{opacity:0}}
-@keyframes pt-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes pt-in{from{opacity:0}}
+@keyframes pt-grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+  #vsRank i{transform-origin:left;animation:pt-grow .6s cubic-bezier(.2,.7,.2,1)}
+  .iopts button,.tsteps button,.xi button,.tabbar a,.toc a{transition:background-color .22s ease,border-color .22s ease,color .22s ease,opacity .22s ease}
+  .iopts button::before{transition:background-color .22s ease,border-color .22s ease}
+  .screen>canvas,.screen>svg{animation:pt-in .28s ease-out}
+}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* phones: the managers page shows two to a row, so the 36 fit in a few swipes instead of a very long scroll */

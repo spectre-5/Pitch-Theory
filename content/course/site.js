@@ -10,7 +10,11 @@ nextUp();openPage(here);
 /* a page brought back with the Back button shows what has been read since */
 addEventListener('pageshow',e=>{if(e.persisted){nextUp();openPage(here)}});
 /* the site's own light and dark button */
-document.getElementById('themeBtn').onclick=()=>{const m=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=m;try{localStorage.setItem('pt-theme',m)}catch{}};
+document.getElementById('themeBtn').onclick=()=>{const m=root.dataset.theme==='dark'?'light':'dark',go=()=>{root.dataset.theme=m};try{localStorage.setItem('pt-theme',m)}catch{}if(document.startViewTransition&&!reduce)document.startViewTransition(go);else go()};
+/* leaving before the fade between two pages has finished is fine, not an error */
+addEventListener('pageswap',e=>{const v=e.viewTransition;if(v)[v.ready,v.finished].forEach(p=>p.catch(()=>{}))});
+/* a caption's new words fade in under the board */
+if(!reduce)new MutationObserver(l=>{const seen=new Set();for(const m of l){const p=(m.target.nodeType===1?m.target:m.target.parentNode)?.closest?.('.cap p,.t-say');if(p&&!seen.has(p)&&p.animate){seen.add(p);p.animate([{opacity:.15,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})}}}).observe(document.querySelector('main'),{childList:true,subtree:true});
 /* the glossary's search box */
 {const f=document.getElementById('find');if(f)f.oninput=()=>{const q=f.value.trim().toLowerCase();let n=0;document.querySelectorAll('.list dl>div').forEach(d=>{d.hidden=!!q&&!d.textContent.toLowerCase().includes(q);n+=!d.hidden});document.getElementById('none').hidden=n>0}}
 fieldArt(document.querySelector('.lx-bg'),2);

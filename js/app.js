@@ -17,7 +17,7 @@ import { inline, sectionsHTML, tocHTML, figSVG, figThumb, minutes } from './read
   const label = () => btn.setAttribute('aria-label', current() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   if (btn) {
     label();
-    btn.addEventListener('click', () => { const t = current() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('pt-theme', t); } catch (_) {} label(); });
+    btn.addEventListener('click', () => { const t = current() === 'dark' ? 'light' : 'dark', flip = () => { document.documentElement.dataset.theme = t; label(); }; try { localStorage.setItem('pt-theme', t); } catch (_) {} if (document.startViewTransition && !reduce) document.startViewTransition(flip); else flip(); });
     if (mq && mq.addEventListener) mq.addEventListener('change', label);
   }
 }
@@ -72,6 +72,17 @@ function boot(D) {
     if (r.u === 'players' && r.v === 1) r.u = 'player';
     return r;
   }
+  /* new words settle in; a repainted row of buttons keeps its buttons, so the pressed state can fade from one to the next */
+  const rise = (...els) => { if (!reduce) els.forEach(e => e && e.animate && e.animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.2,1)' })); };
+  const sync = (a, b, top) => {
+    if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    if (!top) { [...a.attributes].forEach(x => { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); }); [...b.attributes].forEach(x => { if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); }); }
+    const A = [...a.childNodes], B = [...b.childNodes];
+    if (A.length !== B.length || A.some((n, i) => n.nodeName !== B[i].nodeName)) a.innerHTML = b.innerHTML; else A.forEach((n, i) => sync(n, B[i]));
+  };
+  const repaint = (el, html) => { const t = el.cloneNode(false); t.innerHTML = html; sync(el, t, true); };
+  /* leaving before the fade to a course page has finished is fine, not an error */
+  addEventListener('pageswap', e => { const v = e.viewTransition; if (v) [v.ready, v.finished].forEach(p => p.catch(() => {})); });
   const loops = [];
   requestAnimationFrame(function tick(now) { loops.forEach(f => f(now)); requestAnimationFrame(tick); });
 
@@ -103,7 +114,7 @@ function boot(D) {
   const byReal = (a, b) => (!!b.real - !!a.real);
   const card = m => `<a class="card" href="${href('m-' + m.id)}">${thumb(m)}<span class="r">${sideTag(m.school)}${m.real ? `<span class="badge">${m.reals.length > 1 ? m.reals.length + ' Real moves' : 'Real move'}</span>` : ''}</span><span class="ct"><span class="tx"><h3>${esc(m.name)}</h3><span class="v">${esc(m.ver)} · ${esc(m.form || D.FAM[m.fam].name)}</span></span>${FP ? `<span class="fpc" title="Style fingerprint">${fpSVG(FP.F[m.id], FP.avg)}</span>` : ''}</span><span class="now">${m.legend ? esc(m.now) : `Now: <b>${esc(m.now)}</b>`}</span></a>`;
   function renderGrid() {
-    $('chips').innerHTML = [['all', 'All'], ['real', 'With a Real move'], ...Object.keys(D.SCHOOLS).map(k => [k, D.SCHOOLS[k].name])].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(n)}</button>`).join('');
+    repaint($('chips'), [['all', 'All'], ['real', 'With a Real move'], ...Object.keys(D.SCHOOLS).map(k => [k, D.SCHOOLS[k].name])].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(n)}</button>`).join(''));
     const q = $('search').value.trim().toLowerCase();
     const keep = m => (filter === 'all' || (filter === 'real' ? !!m.real : m.school === filter)) && (!q || (m.name + ' ' + m.ver + ' ' + m.now).toLowerCase().includes(q));
     const list = D.M.filter(m => !m.legend && keep(m)).sort(byReal), legends = D.M.filter(m => m.legend && keep(m)).sort(byReal);
@@ -111,7 +122,7 @@ function boot(D) {
     $('grid').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">Nobody by that name. Try a club, or just a surname.</p>';
     $('legends').hidden = !legends.length; $('lgrid').innerHTML = legends.map(card).join('');
   }
-  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderGrid(); });
+  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderGrid(); rise($('grid'), $('lgrid'), $('schoolNote')); });
   $('search').addEventListener('input', renderGrid);
   renderGrid();
   /* the homepage shows a few managers and sends the rest to /managers/ */
@@ -142,7 +153,7 @@ function boot(D) {
   function phases(m) { return ['sheet', ...PH_ORDER.filter(k => m.moves[k]), ...(m.real ? ['real'] : [])]; }
   function setPhase(k, auto) {
     ph = k; vi = 0; pP.stop(); repStop(); rep.on = k === 'real';
-    $('pPh').innerHTML = phases(cur).map(p => `<button class="btn" data-k="${p}" aria-pressed="${p === k}">${NAMES[p]}</button>`).join('');
+    repaint($('pPh'), phases(cur).map(p => `<button class="btn" data-k="${p}" aria-pressed="${p === k}">${NAMES[p]}</button>`).join(''));
     $('pSeqCtl').hidden = rep.on; $('pRepCtl').hidden = !rep.on; $('rNar').hidden = !rep.on; $('sbRep').hidden = !rep.on; $('lrRep').hidden = true;
     $('phName').textContent = NAMES[k];
     if (k === 'real') { cur.real = cur.reals[0]; realButtons(); startReplay(); return; }
@@ -156,6 +167,7 @@ function boot(D) {
     $('phText').textContent = ph === 'sheet' ? `${cur.form || D.FAM[cur.fam].name} on the teamsheet. Switch phases to see what the same eleven actually do.` : (v && v.desc) || (cur.ph[ph] ? cur.ph[ph].t : '');
     $('phNote').textContent = cur.animated || ph === 'sheet' ? '' : 'One shape for this phase, with opponents in place. Step-by-step moves for this manager are coming in a later batch.';
     stP.setTeam(cur.team, famLab(cur));
+    rise($('phName'), $('phText'));
     pP.load(ph === 'sheet' ? [sheetState(cur)] : v.states);
     if (auto && !reduce && pP.list.length > 1) pP.play();
   }
@@ -348,6 +360,7 @@ function boot(D) {
     $('vsAll').onclick = () => { const all = $('vsRank').classList.toggle('all'); $('vsAll').textContent = all ? 'Show fewer' : `Show all ${N} defences`; };
     const pick = [scores[N - 1], mine, scores[0]].filter((x, i, a) => a.indexOf(x) === i);
     $('vsShapes').innerHTML = pick.map(x => `<figure class="mini"><svg viewBox="-2 -2 109 72" role="img" aria-label="${esc(x.m.name)}’s defence at the final ball">${miniPitch(x.st, MG[aid].team)}</svg><figcaption><b>${x === scores[N - 1] ? 'Toughest' : x === scores[0] ? 'Most open' : 'Selected'}</b> ${esc(x.m.name)} · ${x.cut ? `cut out on pass ${x.cut.n}` : pctOf(x)}</figcaption></figure>`).join('');
+    rise($('vsHead'), $('vsBig'), $('vsVerdict'), $('vsShapes'));
     pV.load(runs[did].list); if (play && !reduce) pV.play();
   }
   /* a still of one moment: the pitch, the attackers filled in their colours, the defenders hollow, the ball */
@@ -439,16 +452,16 @@ function boot(D) {
     box.innerHTML = `<div class="rh"><b>${esc(labs()[tSel])} · ${esc(POS[s.t])}</b><button class="linkbtn" data-close>Done</button></div><div class="iopts" role="radiogroup" aria-label="Role for the ${esc(labs()[tSel])}">${opts.map(o => `<button role="radio" aria-checked="${o.v === cur}" data-role="${o.v}"><span class="ot">${esc(o.t)}</span></button>`).join('')}</div><div class="slot">${opts.map(o => `<p${o.v === cur ? ' class="on"' : ''}>${esc(o.x)}</p>`).join('')}</div>`;
   }
   function paintIns() {
-    $('tForm').innerHTML = FORMS.map((f, i) => `<button class="btn" data-f="${i}" aria-pressed="${i === T.f}">${f.name}</button>`).join('');
-    $('tPh').innerHTML = PHASES.map((p, n) => `<li><button data-ph="${p.k}"${p.k === tPh ? ' aria-current="step"' : ''}${PHASES.findIndex(q => q.k === tPh) > n ? ' class="past"' : ''}><span>${String(n + 1).padStart(2, '0')}</span><em>${p.t}</em></button></li>`).join('');
+    repaint($('tForm'), FORMS.map((f, i) => `<button class="btn" data-f="${i}" aria-pressed="${i === T.f}">${f.name}</button>`).join(''));
+    repaint($('tPh'), PHASES.map((p, n) => `<li><button data-ph="${p.k}"${p.k === tPh ? ' aria-current="step"' : ''}${PHASES.findIndex(q => q.k === tPh) > n ? ' class="past"' : ''}><span>${String(n + 1).padStart(2, '0')}</span><em>${p.t}</em></button></li>`).join(''));
     const Y = myProfile(T), half = v => v % 1 ? `${Math.floor(v)}½` : v;
     const rd = { build: Y.back % 1 ? `From your roles: ${half(Y.back)} in your first line. The keeper counts as half a player: with the team pushed up he stands further from the centre-backs, so he is a passing option less often.` : `From your roles: ${Y.back} in your first line, counting the keeper.`, attack: `From your roles: about ${Math.round(Y.arrive)} ${Math.round(Y.arrive) === 1 ? 'arrives' : 'arrive'} in the box and ${Math.round(Y.rest)} ${Math.round(Y.rest) === 1 ? 'stays' : 'stay'} behind the ball.`, press: '', block: '', trans: `From your roles: ${Math.round(Y.rest)} ${Math.round(Y.rest) === 1 ? 'stays' : 'stay'} behind the ball when you attack, and ${half(Y.outlets)} ${Y.outlets === 1 ? 'is' : 'are'} left up for counters${Y.outlets % 1 ? ': the forwards left up, plus half for each fast runner' : ''}.` }[tPh];
     $('tPhD').innerHTML = esc(PHASES.find(p => p.k === tPh).d) + (rd ? `<span class="rd">${esc(rd)}</span>` : '');
     const list = INSTR.filter(i => i.ph === tPh);
-    $('tIns').innerHTML = list.map((i, n) => {
+    repaint($('tIns'), list.map((i, n) => {
       const cur = T.c[i.ph][i.id], t = i.t, off = isOff(T, i.ph, i.id);
       return `<section class="ins${off ? ' off' : ''}"><div class="ins-h"><span class="ins-n">${n + 1}</span><h3 id="ih-${i.id}">${t}</h3></div><div class="iopts" role="radiogroup" aria-labelledby="ih-${i.id}">${i.o.map(x => `<button role="radio" aria-checked="${x.v === cur}" data-id="${i.id}" data-v="${x.v}"${off ? ' disabled' : ''}><span class="ot">${esc(x.t)}</span></button>`).join('')}</div><div class="slot">${off ? '<p class="on">Only used when you press.</p>' : i.o.map(x => `<p${x.v === cur ? ' class="on"' : ''}>${esc(x.x)}</p>`).join('')}</div></section>`;
-    }).join('');
+    }).join(''));
     const n = PHASES.findIndex(p => p.k === tPh); $('tPrev').disabled = n === 0; $('tNext').textContent = n === PHASES.length - 1 ? 'Finish' : `Next: ${PHASES[n + 1].t}`;
     $('tTr').hidden = tPh !== 'trans'; [...$('tTr').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tr === tTr)));
     const dragged = Object.keys(T.d[tPh] || {}).length;

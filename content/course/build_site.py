@@ -46,6 +46,7 @@ def page(k,title,desc,body,data=None,start=False):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{{navigation:auto}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{a(title)} · Pitch Theory</title>
 <meta name="description" content="{a(desc)}">

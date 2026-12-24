@@ -117,6 +117,27 @@ for (const [k, rp] of RPS) {
   });
   for (const [k, rp] of RPS) { const r = buildReplay(rp); for (let n = 1; n < r.B.length; n++) { const v = dist(r.B[n], r.B[n - 1]) / r.DT; if (v > 36) fails.push(`replay ${k}: ball moves at ${v.toFixed(0)} m/s at ${(n * r.DT).toFixed(1)} s`); } }
 }
+/* movement looks like running: played back to back as the page does it, nobody starts or stops dead, and nobody moves
+   faster than a very quick sprint sped up for the screen */
+{
+  let now = 0; globalThis.performance = { now: () => now };
+  for (const id in D.SEQ) for (const ph in D.SEQ[id]) (D.SEQ[id][ph].variants || [D.SEQ[id][ph]]).forEach((v, vi) => {
+    const list = simulate(v), M = Motion(); now = 0; M.go(list[0], { snap: true }); let P = null, V = null;
+    for (let i = 1; i < list.length; i++) {
+      const s = list[i]; let done = false, wait = 400, k = 0;
+      M.go(s, { movers: s.movers, omovers: s.omovers, dur: 1500, next: list[i + 1], done: () => { done = true; } });
+      while ((!done || wait > 0) && ++k < 400) {
+        now += 16; if (done) wait -= 16; M.update(now);
+        const X = [...M.team, ...(M.opp || [])].map(p => ({ x: p.x, y: p.y })), W = P && X.map((p, j) => ({ x: (p.x - P[j].x) / 0.016, y: (p.y - P[j].y) / 0.016 }));
+        if (W) W.forEach((w, j) => {
+          const sp = Math.hypot(w.x, w.y), ac = V ? Math.hypot(w.x - V[j].x, w.y - V[j].y) / 0.016 : 0, tag = `${id}/${ph}${vi ? ' v' + vi : ''} step ${i} player ${j}`;
+          if (sp > 26) fails.push(`${tag}: moves at ${sp.toFixed(0)} m/s`); if (ac > 160) fails.push(`${tag}: jerks into or out of a run (${ac.toFixed(0)} m/s²)`);
+        });
+        V = W; P = X;
+      }
+    }
+  });
+}
 /* Manager vs Manager: every manager's block against every attacking move. The block keeps its authored shape with the
    ball at the centre circle, drops toward its goal as the ball comes on, keeps bodies in the box when the ball is
    there, picks up runners, and stays a realistic size (not crushed onto the goal line, not stretched to halfway). */

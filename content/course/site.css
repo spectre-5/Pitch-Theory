@@ -46,3 +46,13 @@ body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}body>footer .wr
 :root{--ground:light-dark(#edf2eb,#0a120e);--dim:light-dark(#d3dfd1,#060c09);--paper:light-dark(#fbfcfa,#111c16);--sheet:light-dark(#fbfcfa,#111c16);--wash:light-dark(#edf2eb,#17251d);--ink:light-dark(#12201a,#e7efe9);--soft:light-dark(#4a5d51,#a9bbb0);
 --line:light-dark(#cbd6c8,#2b4235);--accent:light-dark(#15623c,#5cc48b);--tint:light-dark(#d9e8dc,#1c3527);--on:light-dark(#fff,#07130c);--red:light-dark(#b8361f,#f07a62);--mark:light-dark(rgba(21,80,48,.24),rgba(200,235,212,.15));--glow:light-dark(rgba(21,98,60,.5),rgba(92,196,139,.45))}
 header.top{background:var(--ground)}body>footer{background:var(--ground)}.tabbar{background:var(--ground)}
+/* ---------- motion ---------- */
+header.top{view-transition-name:site-head}.tabbar{view-transition-name:site-tabs}
+::view-transition-group(root){animation-duration:.24s}::view-transition-old(root){animation:.16s ease-out both pt-out}::view-transition-new(root){animation:.28s cubic-bezier(.2,.7,.2,1) both pt-in}
+@keyframes pt-out{to{opacity:0}}@keyframes pt-in{from{opacity:0}}@keyframes pt-rise{from{opacity:0;transform:translateY(8px)}}@keyframes pt-line{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+.test>.sheet{animation:pt-rise .38s cubic-bezier(.2,.7,.2,1)}.t-why{animation:pt-rise .34s cubic-bezier(.2,.7,.2,1)}
+:is(.btns button,.t-ids button,.t-opts button,.big,.pick a,.theme-btn,nav.main a,.next){transition:background-color .22s ease,border-color .22s ease,color .22s ease,transform .12s ease}:is(.btns button,.t-ids button,.t-opts button,.big,.pick .now,.theme-btn):active:not(:disabled){transform:scale(.985)}
+.cb-men>g{transition:opacity .3s ease}.cb-tap .ring{transition:stroke-width .15s ease}.now b::after{display:inline-block;transition:transform .25s ease}.now:hover b::after{transform:translateX(5px)}
+.t-pips i,.pips i{transition:background-color .3s ease}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
