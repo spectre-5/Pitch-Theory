@@ -2,7 +2,7 @@
 // challenge played twice (six right, then nine right) by mouse, touch and keyboard. In Level 5 the three instructions are marked in the match, and the last two questions depend on it.
 //
 //   node tests/course.mjs              SITE_URL=<address> tests a deployed copy, SHOTS=<folder> also saves pictures,
-//                                       LEVEL=<n> plays only that level's challenge
+//                                       LEVEL=<n> plays only that level's challenge, LEVEL=rewards only what the badges open
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -69,7 +69,7 @@ for (const name of Object.keys(SIZES)) {
     await p.click('#themeBtn'); const t = await p.evaluate(() => localStorage['pt-theme']); if (t !== (name === 'phone' ? 'light' : 'dark')) errs.push(`${name}: theme ${t}`);
     await cx.close();
   }
-  for (const n of process.env.LEVEL ? [+process.env.LEVEL] : [1, 2, 3, 4, 5]) {
+  for (const n of process.env.LEVEL === 'rewards' ? [] : process.env.LEVEL ? [+process.env.LEVEL] : [1, 2, 3, 4, 5]) {
     const { cx, p, shot, at, fits } = await visit(name, { fast: true }), seen = [], keys = name === 'desktop' && n === 3;
     await p.goto(base + '/course/'); await p.click(`.chal[data-lv="${n}"]`); await at(`/course/level-${n}-challenge/`);
     const play = async rights => {
@@ -117,6 +117,41 @@ for (const name of Object.keys(SIZES)) {
     await cx.close();
   }
 }
+/* what the badges open: closed without the badge, and each one played with it */
+if (!process.env.LEVEL || process.env.LEVEL === 'rewards') await Promise.all(Object.keys(SIZES).map(async name => {
+  const { cx, p, shot, fits } = await visit(name, { fast: true }), D = () => p.evaluate(() => JSON.parse(document.getElementById('page').textContent).data);
+  const open = async k => { await p.goto(`${base}/course/${k}/`); await p.waitForSelector('.bdg'); await fits(); };
+  for (const [k, n] of [['ball-hidden', 1], ['repair-shop', 2], ['tied-hands', 3], ['mystery-manager', 4], ['manager-37', 5]]) { await open(k); if (await p.locator(`a.big[href="/course/level-${n}-challenge/"]`).count() !== 1) errs.push(`${name} ${k}: open without the badge`); }
+  await p.evaluate(() => localStorage.setItem('pt-learn', JSON.stringify({ badges: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 } })));
+  /* Ball Hidden: every goal, right each time; the first by keyboard */
+  await open('ball-hidden'); const goals = (await D()).ball;
+  for (const [i, g] of goals.entries()) {
+    await p.click(`[data-g="${i}"]`);
+    for (const s of g.stops) { await p.waitForSelector(`[data-t="${s.i}"]`); if (i) await p.click(`[data-t="${s.i}"]`); else { await p.locator(`.cb-tap[data-k="t${s.i}"]`).focus(); await p.keyboard.press('Enter'); } if (!/^Yes/.test(await p.textContent('.t-why b'))) errs.push(`${name} ${g.id}: the right player is marked wrong`); await fits(); await p.click('.t-out .big'); }
+    await p.waitForSelector('.r-re'); await fits(); if (!i) await shot('ball-hidden', true); await p.click('.r-back');
+  }
+  if (await p.getByText(/^Found/).count() !== goals.length) errs.push(`${name} ball-hidden: not every goal is kept`);
+  /* The Repair Shop: every team, a wrong player first */
+  await open('repair-shop'); const jobs = (await D()).repair;
+  for (let i = 0; i < jobs.length; i += 2) {
+    const [a, d] = [jobs[i], jobs[i + 1]]; await p.click(`[data-g="${i / 2}"]`); await p.waitForSelector('.t-ids [data-t]');
+    await p.click(`[data-t="${a.opts.find(o => o.ok !== 2).on}"]`); if (!/^Not/.test(await p.textContent('.t-why b'))) errs.push(`${name} ${a.name}: a wrong player is marked right`);
+    await p.click(`[data-t="${a.opts.find(o => o.ok === 2).on}"]`); await p.click('.t-out .big');
+    const to = d.spots.find(s => s.ok === 2).at, xy = await p.locator('.cb-svg').evaluate((e, q) => { e.scrollIntoView({ block: 'center' }); const m = e.getScreenCTM(); return [q[0] * m.a + m.e, q[1] * m.d + m.f]; }, to);
+    await p.mouse.click(...xy); await p.click('.t-ids button'); if (await p.textContent('.t-why b') !== 'Fixed.') errs.push(`${name} ${a.name}: the repair does not work`); await fits(); if (!i) await shot('repair-shop', true); await p.click('.r-back');
+  }
+  if (await p.getByText('Fixed', { exact: true }).count() !== jobs.length / 2) errs.push(`${name} repair-shop: not every repair is kept`);
+  /* Tied Hands: the rule can't be broken, and the starting plan doesn't win */
+  await open('tied-hands'); const ties = (await D()).tied;
+  for (const [i, x] of ties.entries()) { await p.click(`[data-g="${i}"]`); for (const [k, v] of Object.entries(x.no)) for (const o of v) if (!await p.locator(`[name="${k}"][value="${o}"]`).isDisabled()) errs.push(`${name} ${x.id}: ${k} ${o} is allowed`); await p.click('.r-go'); if (/You beat/.test(await p.textContent('.t-why b'))) errs.push(`${name} ${x.id}: the first plan wins`); await fits(); if (!i) { await shot('tied-hands', true); await p.locator('[name="f"][value="3"]').check({ force: true }); if (await p.locator('.r-plan legend', { hasText: 'striker' }).count() !== 2) errs.push(`${name} tied-hands: 4-4-2 has two strikers`); } await p.click('.r-back'); }
+  /* Mystery Manager: four wrong guesses at most, and the answer is always still on the list */
+  await open('mystery-manager'); await p.click('.big'); for (let i = 0; i < 4 && !await p.locator('.r-pick .big').count(); i++) { if (i === 1) await shot('mystery-manager', true); await p.locator('.r-pick button:not(:disabled)').last().click(); } if (!/^(Yes|It was)/.test(await p.textContent('h2'))) errs.push(`${name} mystery-manager: no end after four guesses`); await fits();
+  /* Manager No. 37: a name with HTML in it stays text, and the shared link shows the same page to somebody else */
+  await open('manager-37'); const code = Object.values((await D()).codes.a)[0]; await p.click('.big'); if (!await p.textContent('.r-err')) errs.push(`${name} manager-37: takes an empty form`);
+  await p.fill('[name=n]', 'Nutmeg <img src=x>'); await p.fill('[name=l]', `https://example.com/build-your-tactics/?t=${code}`); await p.click('.big'); await p.waitForSelector('.r-me'); await fits(); await shot('manager-37', true); if (await p.textContent('h1') !== 'Nutmeg <img src=x>') errs.push(`${name} manager-37: the name is wrong`);
+  await cx.close();
+  const o = await visit(name); await o.p.goto(`${base}/course/manager-37/#t=${code}&n=Nutmeg`); await o.p.waitForSelector('.r-me'); if (await o.p.textContent('h1') !== 'Nutmeg' || await o.p.locator('.r-edit').count()) errs.push(`${name} manager-37: the shared link is wrong`); await o.cx.close();
+}));
 await br.close(); server.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); process.exit(1); }
-console.log(`The course works at both sizes: the way in, ${pages.length + 1} pages and five challenges.`);
+console.log(`The course works at both sizes: the way in, ${pages.length + 1} pages, five challenges and what the badges open.`);

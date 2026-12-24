@@ -460,6 +460,8 @@ return{badge,tick,START,NAME:N[0],SAY,OPENS:RW}})();
    Level 5 is one match against a real manager. The reader's three instructions (later: true) are locked in unmarked, with null in res, and marked when the match shows them.
    FINAL has every way the match can go (tools/build_final.mjs). The last two questions are written here, because they depend on it.
    A new level needs its questions in QS, an entry in LEVELS and a line in WHY for each lesson. */
+/* scroll just far enough to see the next button, above the phone's tab bar, without losing the start of the answer */
+const reach=(nx,out)=>{const low=innerHeight-(document.querySelector('.tabbar')?.offsetHeight||0),e=nx.getBoundingClientRect().bottom;if(e>low-12)scrollBy({top:Math.min(e-low+20,out.getBoundingClientRect().top-90),behavior:reduce?'auto':'smooth'})};
 const openPage=(()=>{
 const LEVELS={
 1:{can:'follow a match without just following the ball.',opens:'Goals with the ball taken out of the picture. You work out where it is from everybody else.',next:'Level 2, Understand the principles'},
@@ -470,7 +472,7 @@ const LEVELS={
 5:{can:'build a plan, change it during a match and explain why.',opens:'Your own page, next to the thirty-six managers on the site. Your shape, your plan, your name at the top.',cases:{a:'Aston Villa',b:'Chelsea'},
  about:['One match, and you’re the manager. Scout a real team, choose your shape, give three instructions, and see what they do on Saturday. Then say honestly why it went the way it did.','You can lose the match and still win the badge. The team is real, the moves are drawn by us, and the result comes from the same rules as Build your tactics.'],card:'One match, and you’re the manager.'}};
 const BUILD='/build-your-tactics/?t=';
-const PASS=8,KEY='pt-learn';let kept={};
+const OPEN=['ball-hidden','repair-shop','tied-hands','mystery-manager','manager-37'],PASS=8,KEY='pt-learn';let kept={};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||kept}catch{return kept}};
 const save=f=>{kept=load();f(kept);try{localStorage.setItem(KEY,JSON.stringify(kept))}catch{/* private window: it works until the page is closed */}};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -489,8 +491,6 @@ const wake=()=>{if(!ticking&&moving.length){ticking=true;requestAnimationFrame(s
 const TL=()=>document.querySelector(`main[data-k="level-${N}-challenge"]`).firstElementChild;let board1=null;
 const page=(html,focus='h1')=>{if(board1){board1.stop();board1=null}TL().innerHTML=html;const f=TL().querySelector(focus);if(f&&page.used){f.tabIndex=-1;f.focus({preventScroll:true});scrollTo(0,0)}page.used=true};
 
-/* scroll just far enough to see the next button, above the phone's tab bar, without losing the start of the answer */
-const reach=(nx,out)=>{const low=innerHeight-(document.querySelector('.tabbar')?.offsetHeight||0),e=nx.getBoundingClientRect().bottom;if(e>low-12)scrollBy({top:Math.min(e-low+20,out.getBoundingClientRect().top-90),behavior:reduce?'auto':'smooth'})};
 function intro(){const p=load(),won=p.badges?.[N],on=my(p)&&my(p).res.length<10;
  page(`<div class="sheet"><div class="t-in"><div><h1>The Level ${N} challenge</h1>${LV().cases?`<p>${LV().about[0]}</p><p>Get eight right and the ${BN()} badge is yours. There is no clock. ${LV().about[1]}</p>`:`<p>Ten new moments, drawn for this challenge. ${N>1?'Some you watch first, and in some you move a player yourself.':'Look at each one and decide.'} Get eight right and the ${BN()} badge is yours.</p><p>There is no clock. If you miss, you get ten different ones next time.</p>`}<button type="button" class="big">${on?`Carry on from ${my(p).res.length+1} of 10`:won?'Play it again':'Start'}</button></div><div></div></div></div>`);
  pin(TL().querySelector('.t-in').lastElementChild,N-1,{off:!won,move:true});wake();
@@ -582,14 +582,14 @@ function result(){const r=my(load()),got=r.res.filter(Boolean).length,miss=r.ids
 const after=m=>`<p class="t-after">It finished ${m.g.join('–')}, with chances of ${m.you.toFixed(2)} to ${m.them.toFixed(2)}. ${m.res<0?'You lost, and you know why. That’s what the badge is for.':m.res>0?'You won, and you know why. The second part is the harder one.':'A draw, and you know why.'}</p>`;
 function won(earn,got,miss){
  page(`<div class="won"><div></div><div><small>${num2[got]} out of ten. Badge earned.</small><h1>${BN()}</h1><p class="say2">${esc(Badges.SAY[N-1])}</p><p class="can"><b>You can now</b> ${LV().can}</p><button type="button">See it again</button></div></div>
- <div class="sheet">${LV().cases?`<div class="t-notes t-full"><h2>Your notes on ${team(my(load()).ids)}</h2>${notes(my(load()).ids)}${N===5?after(game(my(load()))):''}</div>`:''}<div class="t-two"><div><h2>What it opens: ${Badges.OPENS[N-1]}</h2><p>${LV().opens} It isn’t ready yet, and it will open here when it is.</p></div>${LV().next?`<div><h2>What’s next</h2><p>${LV().next}, and the ${Badges.NAME[N]} badge.${FIRST[N+1]?'':' It isn’t ready yet.'}</p>${FIRST[N+1]?`<p><a class="big" href="/course/${FIRST[N+1]}/">Go to Level ${N+1}</a></p>`:''}</div>`:`<div><h2>That was the last level</h2><p>Here is your plan, the way you finished the match. Open it in Build your tactics, change what you like, and try it on anybody you want.</p><p><a class="big" href="${BUILD}${game(my(load())).code}">Take your plan with you</a></p></div>`}</div>${miss.length?`<div class="t-back" style="margin-top:34px"><h2>The ${miss.length===1?'one':'two'} you missed</h2>${reread(miss)}</div>`:''}</div>`);
+ <div class="sheet">${LV().cases?`<div class="t-notes t-full"><h2>Your notes on ${team(my(load()).ids)}</h2>${notes(my(load()).ids)}${N===5?after(game(my(load()))):''}</div>`:''}<div class="t-two"><div><h2>What it opens: ${Badges.OPENS[N-1]}</h2><p>${LV().opens} </p><p><a class="big" href="/course/${OPEN[N-1]}/">Open ${Badges.OPENS[N-1]}</a></p></div>${LV().next?`<div><h2>What’s next</h2><p>${LV().next}, and the ${Badges.NAME[N]} badge.${FIRST[N+1]?'':' It isn’t ready yet.'}</p>${FIRST[N+1]?`<p><a class="big" href="/course/${FIRST[N+1]}/">Go to Level ${N+1}</a></p>`:''}</div>`:`<div><h2>That was the last level</h2><p>Here is your plan, the way you finished the match. Open it in Build your tactics, change what you like, and try it on anybody you want.</p><p><a class="big" href="${BUILD}${game(my(load())).code}">Take your plan with you</a></p></div>`}</div>${miss.length?`<div class="t-back" style="margin-top:34px"><h2>The ${miss.length===1?'one':'two'} you missed</h2>${reread(miss)}</div>`:''}</div>`);
  const h=TL().querySelector('.won').firstElementChild,go=()=>{pin(h,N-1,{earn:true,move:true});wake()};go();TL().querySelector('.won button').onclick=go}
 
 /* the lesson picker: the challenge card, all five badges, and which lessons have been read */
 function shelfBadges(){if(!document.querySelector('.mine'))return;const p=load(),b=p.badges||{};
  document.querySelectorAll('.chal').forEach(c=>{const n=+c.dataset.lv,t=p['t'+n],L=LEVELS[n],name=Badges.NAME[n-1];pin(c.querySelector('[data-pin]'),n-1,{small:true,off:!b[n]});
  c.querySelector('h3').textContent=b[n]?name+', earned':`The Level ${n} challenge`;c.querySelector('p').textContent=b[n]?'You can '+L.can:L.cases?`${L.card} Get eight right and the ${name} badge is yours.`:`Ten new moments. Get eight right and the ${name} badge is yours.`;c.querySelector('.go2').textContent=b[n]?'See the challenge':t&&t.res.length&&t.res.length<10?'Carry on':'Take the challenge'});
- document.querySelector('.mine ul').innerHTML=Badges.NAME.map((n,k)=>`<li><div></div>${n}<small>${b[k+1]?'Earned':'Level '+(k+1)}</small></li>`).join('');document.querySelectorAll('.mine li>div').forEach((h,k)=>pin(h,k,{small:true,off:!b[k+1]}));
+ document.querySelector('.mine ul').innerHTML=Badges.NAME.map((n,k)=>`<li><div></div>${n}<small>${b[k+1]?'Earned':'Level '+(k+1)}</small><a href="/course/${OPEN[k]}/">${b[k+1]?'Open':'Opens'} ${Badges.OPENS[k].replace(' 37','\u00a037')}</a></li>`).join('');document.querySelectorAll('.mine li>div').forEach((h,k)=>pin(h,k,{small:true,off:!b[k+1]}));
  document.querySelectorAll('.pick a[href]').forEach(a=>a.classList.toggle('done',!!(p.done||{})[a.pathname.split('/')[2]]))}
 /* a lesson counts as read once the reader reaches its end */
 const ends=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&scrollY>400){const k=e.target.closest('main').dataset.k;save(p=>{p.done={...(p.done||{}),[k]:1}});ends.unobserve(e.target)}}));
@@ -605,6 +605,8 @@ const nextUp=()=>{const p=saved0(),done=p.done||{},won=p.badges||{},now=document
  const begun=Object.keys(done).length||Object.keys(won).length;now.hidden=!to;if(to){now.href=to[0];now.firstElementChild.textContent=begun?'Carry on':'Start here';now.lastElementChild.textContent=to[1]}};
 if(PAGE.TITLES[here])plates(document.querySelector('main'));
 nextUp();openPage(here);
+/* the pages the badges open have their own script */
+if(PAGE.reward)import('./course-rewards.js').then(m=>m.open(PAGE.reward,{data:PAGE.data,Board,start,run,spotFor,esc,Badges,reach}));
 /* a page brought back with the Back button shows what has been read since */
 addEventListener('pageshow',e=>{if(e.persisted){nextUp();openPage(here)}});
 /* the site's own light and dark button */

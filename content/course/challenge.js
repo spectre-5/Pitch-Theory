@@ -4,6 +4,8 @@
    Level 5 is one match against a real manager. The reader's three instructions (later: true) are locked in unmarked, with null in res, and marked when the match shows them.
    FINAL has every way the match can go (tools/build_final.mjs). The last two questions are written here, because they depend on it.
    A new level needs its questions in QS, an entry in LEVELS and a line in WHY for each lesson. */
+/* scroll just far enough to see the next button, above the phone's tab bar, without losing the start of the answer */
+const reach=(nx,out)=>{const low=innerHeight-(document.querySelector('.tabbar')?.offsetHeight||0),e=nx.getBoundingClientRect().bottom;if(e>low-12)scrollBy({top:Math.min(e-low+20,out.getBoundingClientRect().top-90),behavior:reduce?'auto':'smooth'})};
 const openPage=(()=>{
 const LEVELS={
 1:{can:'follow a match without just following the ball.',opens:'Goals with the ball taken out of the picture. You work out where it is from everybody else.',next:'Level 2, Understand the principles'},
@@ -33,8 +35,6 @@ const wake=()=>{if(!ticking&&moving.length){ticking=true;requestAnimationFrame(s
 const TL=()=>document.querySelector(`main[data-k="level-${N}-challenge"]`).firstElementChild;let board1=null;
 const page=(html,focus='h1')=>{if(board1){board1.stop();board1=null}TL().innerHTML=html;const f=TL().querySelector(focus);if(f&&page.used){f.tabIndex=-1;f.focus({preventScroll:true});scrollTo(0,0)}page.used=true};
 
-/* scroll just far enough to see the next button, above the phone's tab bar, without losing the start of the answer */
-const reach=(nx,out)=>{const low=innerHeight-(document.querySelector('.tabbar')?.offsetHeight||0),e=nx.getBoundingClientRect().bottom;if(e>low-12)scrollBy({top:Math.min(e-low+20,out.getBoundingClientRect().top-90),behavior:reduce?'auto':'smooth'})};
 function intro(){const p=load(),won=p.badges?.[N],on=my(p)&&my(p).res.length<10;
  page(`<div class="sheet"><div class="t-in"><div><h1>The Level ${N} challenge</h1>${LV().cases?`<p>${LV().about[0]}</p><p>Get eight right and the ${BN()} badge is yours. There is no clock. ${LV().about[1]}</p>`:`<p>Ten new moments, drawn for this challenge. ${N>1?'Some you watch first, and in some you move a player yourself.':'Look at each one and decide.'} Get eight right and the ${BN()} badge is yours.</p><p>There is no clock. If you miss, you get ten different ones next time.</p>`}<button type="button" class="big">${on?`Carry on from ${my(p).res.length+1} of 10`:won?'Play it again':'Start'}</button></div><div></div></div></div>`);
  pin(TL().querySelector('.t-in').lastElementChild,N-1,{off:!won,move:true});wake();

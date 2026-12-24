@@ -97,6 +97,14 @@ for k in B.ORDER:
 # ---------- the challenges
 for n in B.LEVELS:
     page(f'level-{n}-challenge',f'The Level {n} challenge',f'Ten new football situations. Get eight right and you earn the Level {n} badge.',f'<main data-k="level-{n}-challenge"><div class="test"></div></main>',{'QS':{n:B.QS[n]},**({'FINAL':B.FINAL} if n==5 else {})})
+# ---------- what the badges open (js/course-rewards.js)
+RW=json.loads(R('rewards.json'))
+for k,n,name,what,d in [('ball-hidden',1,'Ball Hidden','Seven real goals with the ball taken out. Work out who has it from the way everybody else moves.',{'ball':RW['ball']}),
+ ('repair-shop',2,'The Repair Shop','Six football teams, each with one player in the wrong place. Find the player, then move them.',{'repair':json.loads(R('repair.json'))}),
+ ('tied-hands',3,'Tied Hands','Six matches against real football managers, each with a rule against you.',{'tied':RW['tied']}),
+ ('mystery-manager',4,'Mystery Manager','You get the shape of a football team and nothing else. Name the manager.',{'mystery':RW['mystery'],'labs':RW['labs'],'schools':RW['schools']}),
+ ('manager-37',5,'Manager No. 37','Your own page next to the thirty-six managers on the site, with your shape and your plan.',{'codes':{c:{p:g[5] for p,g in v.items()} for c,v in B.FINAL.items()}})]:
+    page(k,name,what,f'<main data-k="{k}"><div class="test"><div class="sheet"><h1>{name}</h1><p>{what}</p></div></div></main>',{'reward':['ball','repair','tied','mystery','me'][n-1],'data':d})
 # ---------- the course home
 k0=B.ORDER[0]
 home=f'''<main data-k=""><section class="pick"><h1>The course</h1><p>Learn to read a football match, one short lesson at a time. Start from nothing, or jump in anywhere.</p>
@@ -124,6 +132,9 @@ notes=R('notes.js')
 notes=notes[:notes.index('/* light by default, whatever the device is set to')]
 notes=swap(notes,("document.querySelector('main:not([hidden])')","document.querySelector('main')"))
 chal=swap(R('challenge.js'),('href="#${k}"','href="/course/${k}/"'),('href="#${FIRST[N+1]}"','href="/course/${FIRST[N+1]}/"'),("'https://pitch-theory.spectre-dev-9.workers.dev/build-your-tactics/?t='","'/build-your-tactics/?t='"),("a.hash.slice(1)","a.pathname.split('/')[2]"),
+ ("It isn’t ready yet, and it will open here when it is.</p>",'</p><p><a class="big" href="/course/${OPEN[N-1]}/">Open ${Badges.OPENS[N-1]}</a></p>'),
+ ("<small>${b[k+1]?'Earned':'Level '+(k+1)}</small></li>","<small>${b[k+1]?'Earned':'Level '+(k+1)}</small><a href=\"/course/${OPEN[k]}/\">${b[k+1]?'Open':'Opens'} ${Badges.OPENS[k].replace(' 37','\\u00a037')}</a></li>"),
+ ("const PASS=8,","const OPEN=['ball-hidden','repair-shop','tied-hands','mystery-manager','manager-37'],PASS=8,"),
  ("function shelfBadges(){","function shelfBadges(){if(!document.querySelector('.mine'))return;"))
 js=f'''/* Written by content/course/build_site.py from the files in content/course/. Edit those, then run npm run course.
    What a page needs (its boards or its questions) sits in the page itself, in #page. */
@@ -133,5 +144,5 @@ const PAGE=JSON.parse(document.getElementById('page').textContent),{{M,L1,QS,FIN
 {notes}
 {R("badges.js")}{chal}{R("site.js")}'''
 (root/'js/course.js').write_text(js)
-(root/'css/course.css').write_text('/* Written by content/course/build_site.py from notes.css, challenge.css and site.css in content/course/. Edit those, then run npm run course. */\n'+R('notes.css')+R('challenge.css')+R('site.css'))
+(root/'css/course.css').write_text('/* Written by content/course/build_site.py from notes.css, challenge.css, site.css and rewards.css in content/course/. Edit those, then run npm run course. */\n'+R('notes.css')+R('challenge.css')+R('site.css')+R('rewards.css'))
 print(f'{len(B.ORDER)} lessons, {len(B.LEVELS)} challenges, {len(terms)} glossary terms, {len(LINKS)} managers and articles linked.')

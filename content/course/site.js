@@ -7,6 +7,8 @@ const nextUp=()=>{const p=saved0(),done=p.done||{},won=p.badges||{},now=document
  const begun=Object.keys(done).length||Object.keys(won).length;now.hidden=!to;if(to){now.href=to[0];now.firstElementChild.textContent=begun?'Carry on':'Start here';now.lastElementChild.textContent=to[1]}};
 if(PAGE.TITLES[here])plates(document.querySelector('main'));
 nextUp();openPage(here);
+/* the pages the badges open have their own script */
+if(PAGE.reward)import('./course-rewards.js').then(m=>m.open(PAGE.reward,{data:PAGE.data,Board,start,run,spotFor,esc,Badges,reach}));
 /* a page brought back with the Back button shows what has been read since */
 addEventListener('pageshow',e=>{if(e.persisted){nextUp();openPage(here)}});
 /* the site's own light and dark button */

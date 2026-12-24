@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { gap, start, states, run, zone, inZone, nearest, CELLS } from '../js/board-core.js';
 
 const dir = fileURLToPath(new URL('../content/course/', import.meta.url)), errs = [], r1 = v => Math.round(v * 10) / 10;
-const named = process.argv.slice(2), files = named.length ? named : (await readdir(dir)).filter(f => /^questions\d*\.json$/.test(f)).map(f => dir + f);
+const named = process.argv.slice(2), files = named.length ? named : (await readdir(dir)).filter(f => /^(questions\d*|repair)\.json$/.test(f)).map(f => dir + f);
 
 /* ---------- the football ---------- */
 function facts(w, st, list) {
